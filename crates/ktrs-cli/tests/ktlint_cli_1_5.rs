@@ -951,3 +951,56 @@ fn parameter_list_parentheses_keep_version_specific_quotes_and_positions() {
         assert_eq!(p.read("A.kt"), fixed);
     }
 }
+
+#[test]
+fn annotation_spacing_distinguishes_modifier_children_from_following_comments() {
+    let internal = "@Blue\n// paint\nprivate val pot = 4\n";
+    let moved = "// paint\n@Blue\nprivate val pot = 4\n";
+    let sibling = "@Orange // red\n// shift\nval shape = 4\n";
+    let fixed = "// shift\n@Orange // red\nval shape = 4\n";
+    let p = Project::new("annotation-comments", &[(".editorconfig", EC)]);
+    for flag in [V15, "--ktlint-version=1.8", "--ktlint-version=2.0"] {
+        let modern = flag == "--ktlint-version=2.0";
+        let args = [
+            flag,
+            "--log-level=none",
+            "--relative",
+            "--reporter=json",
+            "A.kt",
+            "B.kt",
+        ];
+        p.write("A.kt", internal);
+        p.write("B.kt", sibling);
+        let check = p.run(&args);
+        assert_eq!((check.exit_code, check.err.as_str()), (1, ""), "{flag}");
+        let rows: serde_json::Value = serde_json::from_str(&check.out).unwrap();
+        let rule = "standard:annotation-spacing";
+        let expected = if modern {
+            let msg = "No comment(s) expected between annotation and the annotated construct (can be auto-corrected)";
+            serde_json::json!([
+                {"file":"A.kt","errors":[{"line":2,"column":1,"rule":rule,"message":msg}]},
+                {"file":"B.kt","errors":[{"line":2,"column":1,"rule":rule,"message":msg}]}
+            ])
+        } else {
+            serde_json::json!([{"file":"B.kt","errors":[
+                {"line":1,"column":8,"rule":rule,"message":"Annotations should occur immediately before the annotated construct"}
+            ]}])
+        };
+        assert_eq!(rows, expected, "{flag}");
+        assert_eq!(p.read("A.kt"), internal);
+        assert_eq!(p.read("B.kt"), sibling);
+        for _ in 0..2 {
+            let run = p.run(&[&args[..], &["-F"]].concat());
+            run.assert_normal_exit_code().assert_error_output_is_empty();
+            assert_eq!(
+                p.read("A.kt"),
+                if modern { moved } else { internal },
+                "{flag}"
+            );
+            assert_eq!(p.read("B.kt"), fixed, "{flag}");
+            p.run(&args)
+                .assert_normal_exit_code()
+                .assert_error_output_is_empty();
+        }
+    }
+}

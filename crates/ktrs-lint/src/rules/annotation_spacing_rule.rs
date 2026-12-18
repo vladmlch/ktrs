@@ -39,8 +39,8 @@ impl RuleV2 for AnnotationSpacingRule {
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        if self.ktlint_version.is_1_8() {
-            return before_visit_child_nodes_1_8(ast, node, emit);
+        if self.ktlint_version.is_1_x() {
+            return before_visit_child_nodes_1_x(ast, node, emit);
         }
         if ast.element_type(node) != MODIFIER_LIST {
             return;
@@ -108,8 +108,8 @@ fn fix_comments_between_annotations_and_annotated_construct(ast: &mut Ast, node:
     }
 }
 
-/// ktlint 1.8.0's `beforeVisitChildNodes` (unchanged up to 2.0.0-ALPHA-4).
-fn before_visit_child_nodes_1_8(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+/// ktlint 1.5 and 1.8 inspect siblings of the modifier list, not comments inside it.
+fn before_visit_child_nodes_1_x(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
     if ast.element_type(node) != MODIFIER_LIST && ast.element_type(node) != FILE_ANNOTATION_LIST {
         return;
     }

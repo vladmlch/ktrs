@@ -96,11 +96,13 @@ impl ExpressionOperandWrappingRule {
 }
 
 fn is_multiline(ast: &Ast, node: NodeId) -> bool {
-    if is_multiline_operand(ast, left_hand_side(ast, node)) || is_multiline_operand(ast, right_hand_side(ast, node)) {
-        return true;
-    }
+    has_multiline_operand(ast, node)
+        || any_parent_binary_expression(ast, node, |parent| ast.children(parent).any(|it| ast.is_white_space_with_newline(it)))
+}
 
-    any_parent_binary_expression(ast, node, |parent| ast.children(parent).any(|it| ast.is_white_space_with_newline(it)))
+/// Both the 1.5 condition rule and its successor check the leaves of the outer operands.
+pub(super) fn has_multiline_operand(ast: &Ast, node: NodeId) -> bool {
+    is_multiline_operand(ast, left_hand_side(ast, node)) || is_multiline_operand(ast, right_hand_side(ast, node))
 }
 
 fn left_hand_side(ast: &Ast, node: NodeId) -> Option<NodeId> {

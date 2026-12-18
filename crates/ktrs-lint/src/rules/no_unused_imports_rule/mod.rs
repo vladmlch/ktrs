@@ -1,10 +1,10 @@
-//! Port of ktlint-ruleset-standard `NoUnusedImportsRule.kt`. Opt-in (`OnlyWhenEnabledInEditorconfig`), as an
+//! Port of ktlint-ruleset-standard `NoUnusedImportsRule.kt`. Opt-in since 1.8 (`OnlyWhenEnabledInEditorconfig`), as an
 //! import is occasionally falsely marked as unused (ktlint#3038); it ignores ktlint suppressions, so imports only
 //! used in suppressed code are not reported. Split in upstream order: this file (up to `isUnusedImport`) and
 //! `references.rs` (`ignoreProvideDelegate` to the end).
 //!
 //! 2.0.0 collects imports and references in one walk of the file when the FILE node is left, as other rules may
-//! have refactored the code by then; 1.8 collects them in `beforeVisitChildNodes` and reports a repeated import there.
+//! have refactored the code by then; 1.x collects them in `beforeVisitChildNodes` and reports a repeated import there.
 
 mod references;
 
@@ -28,7 +28,7 @@ use crate::rule::{About, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
 use crate::rules::internal::kotlin_string::{is_blank, remove_surrounding, substring_after, substring_before, substring_before_last};
 
-/// What 1.8's `beforeVisitChildNodes` acts on (2.0.0 has no such hook).
+/// What 1.x's `beforeVisitChildNodes` acts on (2.0.0 has no such hook).
 const VISITED_TYPES: TokenSet = TokenSet::create(&[
     PACKAGE_DIRECTIVE,
     IMPORT_DIRECTIVE,
@@ -105,7 +105,7 @@ impl RuleV2 for NoUnusedImportsRule {
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        if !self.ktlint_version.is_1_8() {
+        if !self.ktlint_version.is_1_x() {
             return;
         }
         self.find_import_or_reference_or_parent_expression(ast, node);
@@ -121,7 +121,7 @@ impl RuleV2 for NoUnusedImportsRule {
 
     fn after_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         if ast.element_type(node) == FILE {
-            if !self.ktlint_version.is_1_8() {
+            if !self.ktlint_version.is_1_x() {
                 self.find_imports_and_references_and_parent_expressions(ast, node);
             }
             self.find_unused_imports(ast, emit);

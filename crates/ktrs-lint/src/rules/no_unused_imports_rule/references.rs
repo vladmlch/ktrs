@@ -19,7 +19,7 @@ impl NoUnusedImportsRule {
     }
 }
 
-/// Between other imports 1.8 looks at the next leaf, 2.0.0 at the next sibling.
+/// Between other imports 1.x looks at the next leaf, 2.0.0 at the next sibling.
 pub(super) fn remove_import_directive(ast: &mut Ast, this: NodeId, ktlint_version: KtlintVersion) {
     assert!(ast.element_type(this) == IMPORT_DIRECTIVE, "IllegalArgumentException: Failed requirement.");
     let parent = ast.parent(this);
@@ -27,7 +27,7 @@ pub(super) fn remove_import_directive(ast: &mut Ast, this: NodeId, ktlint_versio
         ast.next_sibling(this)
     } else if parent.and_then(|p| ast.last_child_node(p)) == Some(this) {
         ast.prev_sibling(this)
-    } else if ktlint_version.is_1_8() {
+    } else if ktlint_version.is_1_x() {
         ast.next_leaf(this)
     } else {
         ast.next_sibling(this)
@@ -61,11 +61,11 @@ impl NoUnusedImportsRule {
         }
     }
 
-    /// 1.8 requires a second import with the prefix of the static import; 2.0.0's `any` is satisfied by the static
+    /// 1.x requires a second import with the prefix of the static import; 2.0.0's `any` is satisfied by the static
     /// import itself.
     fn are_parent_and_static_imports_both_present(&self, method_call_expression: &str) -> bool {
         let paths = &self.import_paths;
-        let required = if self.ktlint_version.is_1_8() { 2 } else { 1 };
+        let required = if self.ktlint_version.is_1_x() { 2 } else { 1 };
         paths
             .iter()
             .filter(|it| it.ends_with(&format!(".{method_call_expression}")))

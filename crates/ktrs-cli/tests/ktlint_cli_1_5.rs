@@ -275,3 +275,323 @@ fn required_wrapping_dependency_is_enforced_in_15() {
         assert!(run.err.contains(&detail), "{run:?}");
     }
 }
+
+#[test]
+fn condition_15_wraps_boolean_operands_only() {
+    let before = "val a = true && false ||\n    true\n";
+    let p = Project::new("cond15", &[(".editorconfig", EC), ("A.kt", before)]);
+    let row = p.run(&[V15, "--log-level=none", "--relative", "A.kt"]);
+    assert_eq!(row.exit_code, 1, "{row:?}");
+    assert!(
+        row.out
+            .contains("1:17: Newline expected before operand in multiline condition"),
+        "{row:?}"
+    );
+    assert!(row.out.contains("(standard:condition-wrapping)"), "{row:?}");
+    assert_eq!(p.read("A.kt"), before);
+    p.run(&[V15, "-F", "A.kt"]).assert_normal_exit_code();
+    assert_eq!(p.read("A.kt"), "val a = true &&\n    false ||\n    true\n");
+    for clean in [
+        "val a = true && false || false\n",
+        "val a = 1 + 2 +\n    3\n",
+    ] {
+        p.write("A.kt", clean);
+        p.run(&[V15, "A.kt"]).assert_normal_exit_code();
+        p.run(&[V15, "-F", "A.kt"]).assert_normal_exit_code();
+        assert_eq!(p.read("A.kt"), clean);
+    }
+}
+
+#[test]
+fn condition_15_honors_binary_ancestors_operand_leaves_and_comments() {
+    let p = Project::new("cond15-ast", &[(".editorconfig", EC)]);
+    for (before, pos, after) in [
+        (
+            "val a = true && false ==\n    true\n",
+            "1:17",
+            "val a = true &&\n    false ==\n    true\n",
+        ),
+        (
+            "val a = (true &&\n    false) || false\n",
+            "2:15",
+            "val a = (\n    true &&\n        false\n    ) ||\n    false\n",
+        ),
+        (
+            "val a = true && // foo\n    false\n",
+            "1:17",
+            "val a = true &&\n    // foo\n    false\n",
+        ),
+        (
+            "val a = true&&false ||\n    true\n",
+            "1:15",
+            "val a = true &&\n    false ||\n    true\n",
+        ),
+    ] {
+        p.write("A.kt", before);
+        let row = p.run(&[V15, "--log-level=none", "--relative", "A.kt"]);
+        assert_eq!(row.exit_code, 1, "{row:?}");
+        assert!(
+            row.out.contains(&format!(
+                "{pos}: Newline expected before operand in multiline condition"
+            )),
+            "{row:?}"
+        );
+        p.run(&[V15, "-F", "A.kt"]).assert_normal_exit_code();
+        assert_eq!(p.read("A.kt"), after);
+    }
+    // A block comment spanning two lines is not multiline whitespace in an operand.
+    p.write("A.kt", "val a = true && /* foo\n    bar */ false\n");
+    let row = p.run(&[V15, "--log-level=none", "A.kt"]);
+    assert!(row.out.contains("standard:comment-wrapping"), "{row:?}");
+    assert!(!row.out.contains("standard:condition-wrapping"), "{row:?}");
+}
+
+#[test]
+fn condition_15_can_be_disabled_and_is_not_the_18_placeholder() {
+    let disabled = format!("{EC}ktlint_standard_condition-wrapping = disabled\n");
+    let before = "val a = true && false &&\n    true\n";
+    let p = Project::new(
+        "cond15-off",
+        &[(".editorconfig", &disabled), ("A.kt", before)],
+    );
+    p.run(&[V15, "A.kt"]).assert_normal_exit_code();
+    p.run(&[V15, "-F", "A.kt"]).assert_normal_exit_code();
+    assert_eq!(p.read("A.kt"), before);
+    let p = Project::new("cond15-on", &[(".editorconfig", EC), ("A.kt", before)]);
+    for v in ["--ktlint-version=1.8", "--ktlint-version=2.0"] {
+        p.run(&[v, "-F", "A.kt"]).assert_normal_exit_code();
+        assert_eq!(p.read("A.kt"), before);
+    }
+    p.run(&[V15, "-F", "A.kt"]).assert_normal_exit_code();
+    assert_eq!(p.read("A.kt"), "val a = true &&\n    false &&\n    true\n");
+}
+
+fn import_15(before: &str, expected: &[(&str, &str, &str)], after: &str) {
+    let p = Project::new("imports15", &[(".editorconfig", EC)]);
+    let check = p.run_with_stdin(
+        &[
+            V15,
+            "--log-level=none",
+            "--relative",
+            "--stdin",
+            "--stdin-path",
+            "A.kt",
+        ],
+        before.as_bytes(),
+    );
+    assert_eq!(
+        check.exit_code,
+        i32::from(!expected.is_empty()),
+        "{check:?}"
+    );
+    assert!(check.out.is_empty(), "{check:?}");
+    if expected.is_empty() {
+        check.assert_error_output_is_empty();
+    }
+    let errors: Vec<_> = check
+        .err
+        .lines()
+        .filter(|s| s.starts_with("<stdin>:"))
+        .collect();
+    assert_eq!(errors.len(), expected.len(), "{check:?}");
+    for (line, (pos, message, rule)) in errors.iter().zip(expected) {
+        assert!(
+            line.starts_with(&format!("<stdin>:{pos}: {message} ")),
+            "{line:?}"
+        );
+        assert!(line.ends_with(&format!("(standard:{rule})")), "{line:?}");
+    }
+    let fmt = p.run_with_stdin(
+        &[
+            V15,
+            "--log-level=none",
+            "--relative",
+            "-F",
+            "--stdin",
+            "--stdin-path",
+            "A.kt",
+        ],
+        before.as_bytes(),
+    );
+    fmt.assert_normal_exit_code().assert_error_output_is_empty();
+    assert_eq!(fmt.out, after, "{before:?}");
+}
+
+#[test]
+fn imports_15_preserve_alias_same_package_kdoc_delegate_and_lone_static_import() {
+    for clean in [
+        "import kotlin.math.abs as absolute\n\nval a = absolute(-1)\n",
+        "package demo\n\nimport demo.Other\n\nval a = 1\n",
+        "import kotlin.math.abs\n\n/** Uses [abs]. */\nval a = 1\n",
+        "import example.provideDelegate\n\nval a by lazy { 1 }\n",
+        "import example.Outer.inner\n\nval a = Outer.inner()\n",
+    ] {
+        import_15(clean, &[], clean);
+    }
+}
+
+#[test]
+fn imports_15_remove_unused_and_duplicate_imports() {
+    import_15(
+        "import kotlin.math.abs\n\nval a = 1\n",
+        &[("1:1", "Unused import", "no-unused-imports")],
+        "val a = 1\n",
+    );
+    import_15(
+        "import kotlin.math.abs\nimport kotlin.math.abs\n\nval a = abs(-1)\n",
+        &[
+            (
+                "2:1",
+                "Duplicate 'import kotlin.math.abs' found",
+                "import-ordering",
+            ),
+            ("2:1", "Unused import", "no-unused-imports"),
+        ],
+        "import kotlin.math.abs\n\nval a = abs(-1)\n",
+    );
+}
+
+#[test]
+fn imports_15_only_remove_qualified_static_reference_with_parent() {
+    let expected = &[("2:1", "Unused import", "no-unused-imports")];
+    import_15(
+        "import example.Outer\nimport example.Outer.inner\n\nval a = Outer.inner()\n",
+        expected,
+        "import example.Outer\n\nval a = Outer.inner()\n",
+    );
+    // JVM 1.5 removes the middle directive, leaving both surrounding newlines on this pass.
+    import_15(
+        "import example.Outer\nimport example.Outer.inner\nimport example.Z\n\nval a = Outer.inner() + Z\n",
+        expected,
+        "import example.Outer\n\nimport example.Z\n\nval a = Outer.inner() + Z\n",
+    );
+}
+
+#[test]
+fn imports_15_sort_and_detect_excess_whitespace() {
+    let order = "Imports must be ordered in lexicographic order without any empty lines in-between with \"java\", \"javax\", \"kotlin\" and aliases in the end";
+    let sorted = "import kotlin.math.abs\nimport kotlin.math.max\n\nval a = max(abs(-2), 1)\n";
+    import_15(
+        "import kotlin.math.max\nimport kotlin.math.abs\n\nval a = max(abs(-2), 1)\n",
+        &[("1:1", order, "import-ordering")],
+        sorted,
+    );
+    import_15(
+        "import kotlin.math.abs\n    import kotlin.math.max\n\nval a = max(abs(-2), 1)\n",
+        &[
+            ("1:1", order, "import-ordering"),
+            ("2:1", "Unexpected indentation (4) (should be 0)", "indent"),
+        ],
+        sorted,
+    );
+}
+
+#[test]
+fn imports_15_report_duplicates_even_in_commented_lists() {
+    let before = "import kotlin.math.abs\n// NOTE\nimport kotlin.math.abs\n\nval a = abs(-1)\n";
+    let p = Project::new("commented15", &[(".editorconfig", EC), ("A.kt", before)]);
+    let row = p.run(&[V15, "--log-level=none", "--relative", "A.kt"]);
+    assert_eq!(row.exit_code, 1, "{row:?}");
+    assert!(
+        row.out
+            .contains("3:1: Duplicate 'import kotlin.math.abs' found"),
+        "{row:?}"
+    );
+    assert!(row.out.contains("3:1: Unused import"), "{row:?}");
+    assert_eq!(
+        row.out.matches("(standard:import-ordering)").count(),
+        2,
+        "{row:?}"
+    );
+    let fmt = p.run(&[V15, "--log-level=none", "-F", "A.kt"]);
+    assert_eq!(fmt.exit_code, 1, "{fmt:?}");
+    assert!(
+        fmt.out
+            .contains("no autocorrection due to comments in the import list"),
+        "{fmt:?}"
+    );
+    assert_eq!(
+        p.read("A.kt"),
+        "import kotlin.math.abs\n// NOTE\n\nval a = abs(-1)\n"
+    );
+}
+
+#[test]
+fn modifier_spacing_15_has_no_special_context_receiver_whitespace_check() {
+    let p = Project::new(
+        "modifier15",
+        &[(".editorconfig", EC), ("A.kt", "context(A) fun f() = 1\n")],
+    );
+    let row = p.run(&[V15, "--log-level=none", "--relative", "A.kt"]);
+    assert_eq!(row.exit_code, 1, "{row:?}");
+    assert!(
+        row.out
+            .contains("1:12: Expected a newline after the context receiver"),
+        "{row:?}"
+    );
+    assert!(
+        !row.out.contains("standard:modifier-list-spacing"),
+        "{row:?}"
+    );
+    for v in ["--ktlint-version=1.8", "--ktlint-version=2.0"] {
+        let row = p.run(&[v, "--log-level=none", "--relative", "A.kt"]);
+        assert!(
+            row.out.contains("standard:modifier-list-spacing"),
+            "{row:?}"
+        );
+    }
+    p.run(&[V15, "-F", "A.kt"]).assert_normal_exit_code();
+    assert_eq!(p.read("A.kt"), "context(A)\nfun f() = 1\n");
+    p.run(&[V15, "A.kt"]).assert_normal_exit_code();
+    p.write("A.kt", "context(A)\nprivate fun f() = 1\n");
+    p.run(&[V15, "A.kt"]).assert_normal_exit_code();
+    p.write("A.kt", "private\ninline fun f() = 1\n");
+    let row = p.run(&[V15, "--log-level=none", "--relative", "A.kt"]);
+    assert!(
+        row.out
+            .contains("1:8: Single whitespace expected after modifier"),
+        "{row:?}"
+    );
+    p.run(&[V15, "-F", "A.kt"]).assert_normal_exit_code();
+    assert_eq!(p.read("A.kt"), "private inline fun f() = 1\n");
+}
+
+#[test]
+fn unused_imports_can_be_disabled_in_15_and_remain_opt_in_later() {
+    let source = "import kotlin.math.abs\n\nval a = 1\n";
+    let p = Project::new(
+        "unused-versions",
+        &[
+            (".editorconfig", EC),
+            ("A.kt", source),
+            (
+                "off/.editorconfig",
+                "[*.kt]\nktlint_standard_no-unused-imports = disabled\n",
+            ),
+            ("off/A.kt", source),
+            (
+                "on/.editorconfig",
+                "[*.kt]\nktlint_standard_no-unused-imports = enabled\n",
+            ),
+            ("on/A.kt", source),
+        ],
+    );
+    for version in [V15, "--ktlint-version=1.8", "--ktlint-version=2.0"] {
+        let keep = if version == V15 { "off/A.kt" } else { "A.kt" };
+        p.run(&[version, "--log-level=none", keep])
+            .assert_normal_exit_code();
+        p.run(&[version, "--log-level=none", "-F", keep])
+            .assert_normal_exit_code();
+        assert_eq!(p.read(keep), source);
+        p.write("on/A.kt", source);
+        let check = p.run(&[version, "--log-level=none", "on/A.kt"]);
+        assert_eq!(check.exit_code, 1, "{check:?}");
+        assert!(
+            check.out.contains("standard:no-unused-imports"),
+            "{check:?}"
+        );
+        p.run(&[version, "--log-level=none", "-F", "on/A.kt"])
+            .assert_normal_exit_code();
+        assert_eq!(p.read("on/A.kt"), "val a = 1\n");
+    }
+}

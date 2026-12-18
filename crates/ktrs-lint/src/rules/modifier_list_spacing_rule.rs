@@ -55,8 +55,8 @@ impl RuleV2 for ModifierListSpacingRule {
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        if self.ktlint_version.is_1_8() {
-            self.before_visit_child_nodes_1_8(ast, node, emit);
+        if self.ktlint_version.is_1_x() {
+            self.before_visit_child_nodes_1_x(ast, node, emit);
         } else if let Some(parent) = ast.parent(node).filter(|&it| ast.element_type(it) == MODIFIER_LIST) {
             if ast.last_child_node(parent) == Some(node) {
                 // The whitespace/comment after the last modifier is actually placed outside the modifier list
@@ -69,8 +69,8 @@ impl RuleV2 for ModifierListSpacingRule {
 }
 
 impl ModifierListSpacingRule {
-    /// ktlint 1.8.0 (unchanged up to 2.0.0-ALPHA-4) visits the list, not its children.
-    fn before_visit_child_nodes_1_8(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+    /// ktlint 1.x visits the list, not its children.
+    fn before_visit_child_nodes_1_x(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         if ast.element_type(node) == MODIFIER_LIST {
             // Kotlin's `children.forEach` walks the live sibling chain.
             let mut child = ast.first_child_node(node);
@@ -111,6 +111,11 @@ impl ModifierListSpacingRule {
                     .if_autocorrect_allowed(|| ast.replace_text_with(whitespace, " "));
             }
         } else if is_context_receiver_list(ast, node) {
+            // 1.5's context receiver is not a modifier. Let context-receiver-wrapping
+            // own its trailing whitespace, including a newline inserted earlier in this pass.
+            if self.ktlint_version.is_1_5() {
+                return;
+            }
             if !text.contains('\n') {
                 emit(ast, ast.start_offset(whitespace), "Single newline expected after context receiver list", true)
                     .if_autocorrect_allowed(|| {

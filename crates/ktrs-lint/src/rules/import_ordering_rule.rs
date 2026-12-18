@@ -72,8 +72,8 @@ impl RuleV2 for ImportOrderingRule {
         if children.is_empty() {
             return;
         }
-        if self.ktlint_version.is_1_8() {
-            return self.visit_import_list_1_8(ast, node, &children, emit);
+        if self.ktlint_version.is_1_x() {
+            return self.visit_import_list_1_x(ast, node, &children, emit);
         }
 
         if children.iter().any(|&it| ast.is_part_of_comment(it)) {
@@ -91,9 +91,9 @@ impl RuleV2 for ImportOrderingRule {
 }
 
 impl ImportOrderingRule {
-    /// ktlint 1.8.0's `beforeVisitChildNodes` (unchanged up to 2.0.0-ALPHA-4): duplicates are reported before the
+    /// ktlint 1.x's `beforeVisitChildNodes` (unchanged up to 2.0.0-ALPHA-4): duplicates are reported before the
     /// comment check and removed by rewriting the list, and stray spaces make a standard layout unsorted.
-    fn visit_import_list_1_8(&self, ast: &mut Ast, node: NodeId, children: &[NodeId], emit: &mut Emit<'_>) {
+    fn visit_import_list_1_x(&self, ast: &mut Ast, node: NodeId, children: &[NodeId], emit: &mut Emit<'_>) {
         // Get unique imports and blank lines
         let (auto_correct_duplicate_imports, imports) = get_unique_imports_and_blank_lines(ast, children, self.ktlint_version, emit);
         let has_comments = children.iter().any(|&it| matches!(ast.element_type(it), BLOCK_COMMENT | EOL_COMMENT));
@@ -103,7 +103,7 @@ impl ImportOrderingRule {
             let message = format!("{} -- no autocorrection due to comments in the import list", self.error_message());
             emit(ast, ast.start_offset(node), &message, false);
         } else {
-            let auto_correct_whitespace = has_too_much_whitespace(ast, children) && !self.is_custom_layout();
+            let auto_correct_whitespace = !self.is_custom_layout() && has_too_much_whitespace(ast, children, self.ktlint_version);
             let auto_correct_sort_order = !imports_are_equal(ast, &imports, &sorted_imports_with_spaces);
             let mut autocorrect = auto_correct_duplicate_imports;
             if auto_correct_sort_order || auto_correct_whitespace {
@@ -148,7 +148,7 @@ impl ImportOrderingRule {
     /// `ERROR_MESSAGES.getOrDefault(importsLayout, CUSTOM_ERROR_MESSAGE)`.
     fn error_message(&self) -> &'static str {
         if self.imports_layout == *IDEA_PATTERN {
-            if self.ktlint_version.is_1_8() { IDEA_ERROR_MESSAGE_1_8 } else { IDEA_ERROR_MESSAGE }
+            if self.ktlint_version.is_1_x() { IDEA_ERROR_MESSAGE_1_X } else { IDEA_ERROR_MESSAGE }
         } else if self.imports_layout == *ASCII_PATTERN {
             ASCII_ERROR_MESSAGE
         } else {
@@ -184,7 +184,7 @@ fn replace_imports(ast: &mut Ast, node: NodeId, sorted_imports_with_spaces: &[No
     ast.add_child(node, last, None);
 }
 
-/// The unique imports and blank lines. 2.0.0 removes a duplicate in its fix; 1.8 only reports whether a fix was
+/// The unique imports and blank lines. 2.0.0 removes a duplicate in its fix; 1.x only reports whether a fix was
 /// allowed (the first of the pair), and leaves the removal to the rewrite of the list.
 fn get_unique_imports_and_blank_lines(
     ast: &mut Ast,
@@ -206,7 +206,7 @@ fn get_unique_imports_and_blank_lines(
                 unique_imports.push(current);
             } else {
                 emit(ast, ast.start_offset(current), &format!("Duplicate '{text}' found"), true).if_autocorrect_allowed(|| {
-                    if ktlint_version.is_1_8() {
+                    if ktlint_version.is_1_x() {
                         auto_correct_duplicate_imports = true;
                     } else {
                         if let Some(prev_sibling) = ast.prev_sibling(current).filter(|&it| ast.is_white_space(it)) {
@@ -234,9 +234,13 @@ fn imports_are_equal(ast: &Ast, actual: &[NodeId], expected: &[NodeId]) -> bool 
     })
 }
 
-/// ktlint 1.8.0 only.
-fn has_too_much_whitespace(ast: &Ast, nodes: &[NodeId]) -> bool {
-    nodes.iter().any(|&it| ast.is_white_space_without_newline(it))
+/// 1.5 expects exactly one newline, while 1.8 accepts any whitespace containing a newline.
+fn has_too_much_whitespace(ast: &Ast, nodes: &[NodeId], version: KtlintVersion) -> bool {
+    if version.is_1_5() {
+        nodes.iter().any(|&it| ast.is_white_space(it) && ast.leaf_text(it) != "\n")
+    } else {
+        nodes.iter().any(|&it| ast.is_white_space_without_newline(it))
+    }
 }
 
 /// Alphabetical with capital letters before lower case letters, in a single group (Android's style guide).
@@ -248,7 +252,7 @@ static IDEA_PATTERN: LazyLock<Vec<PatternEntry>> =
 
 const IDEA_ERROR_MESSAGE: &str = "Imports must be ordered in lexicographic order without any empty lines in-between with 'java', \
      'javax', 'kotlin' and aliases in the end";
-const IDEA_ERROR_MESSAGE_1_8: &str = "Imports must be ordered in lexicographic order without any empty lines in-between with \
+const IDEA_ERROR_MESSAGE_1_X: &str = "Imports must be ordered in lexicographic order without any empty lines in-between with \
      \"java\", \"javax\", \"kotlin\" and aliases in the end";
 const ASCII_ERROR_MESSAGE: &str = "Imports must be ordered in lexicographic order without any empty lines in-between";
 const CUSTOM_ERROR_MESSAGE: &str = "Imports must be ordered according to the pattern specified in .editorconfig";

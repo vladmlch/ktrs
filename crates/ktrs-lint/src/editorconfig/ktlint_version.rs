@@ -12,6 +12,8 @@ use crate::editorconfig::value_parsers::safe_enum_value_parser;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum KtlintVersion {
+    /// ktlint 1.5.0, selected explicitly (no change to the default release).
+    V1_5,
     /// ktlint 1.8.0: lint rows and CLI behaviour (not yet its rule-major `--format` order).
     V1_8,
     /// ktlint 2.0.0, the port's base.
@@ -21,10 +23,11 @@ pub enum KtlintVersion {
 
 impl EnumValue for KtlintVersion {
     const ENUM_TYPE_NAME: &'static str = "ktrs.KtlintVersion";
-    const ENTRIES: &'static [Self] = &[KtlintVersion::V1_8, KtlintVersion::V2_0];
+    const ENTRIES: &'static [Self] = &[KtlintVersion::V1_5, KtlintVersion::V1_8, KtlintVersion::V2_0];
 
     fn name(self) -> &'static str {
         match self {
+            KtlintVersion::V1_5 => "1.5",
             KtlintVersion::V1_8 => "1.8",
             KtlintVersion::V2_0 => "2.0",
         }
@@ -42,6 +45,14 @@ impl KtlintVersion {
             .unwrap_or_default()
     }
 
+    pub fn is_1_5(self) -> bool {
+        self == KtlintVersion::V1_5
+    }
+
+    pub fn is_1_x(self) -> bool {
+        matches!(self, KtlintVersion::V1_5 | KtlintVersion::V1_8)
+    }
+
     pub fn is_1_8(self) -> bool {
         self == KtlintVersion::V1_8
     }
@@ -49,7 +60,7 @@ impl KtlintVersion {
     /// The quote around a token in violation messages: `"` up to 2.0.0-ALPHA-4, `'` since 2.0.0.
     pub fn quote(self) -> &'static str {
         match self {
-            KtlintVersion::V1_8 => "\"",
+            KtlintVersion::V1_5 | KtlintVersion::V1_8 => "\"",
             KtlintVersion::V2_0 => "'",
         }
     }
@@ -57,9 +68,9 @@ impl KtlintVersion {
 
 pub static KTLINT_VERSION_PROPERTY_TYPE: PropertyType<KtlintVersion> = PropertyType {
     name: "ktrs_ktlint_version",
-    description: "The ktlint release ('1.8' or '2.0') whose lint results and CLI behaviour ktrs reproduces",
+    description: "The ktlint release ('1.5', '1.8' or '2.0') whose lint results and CLI behaviour ktrs reproduces",
     parser: safe_enum_value_parser::<KtlintVersion>,
-    possible_values: &["1.8", "2.0"],
+    possible_values: &["1.5", "1.8", "2.0"],
     lower_casing: true,
 };
 

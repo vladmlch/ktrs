@@ -35,7 +35,7 @@ fn the_version_comes_from_the_flag_else_the_working_directory_editorconfig() {
 fn an_invalid_version_is_a_usage_error() {
     let run = project(&[]).run(&["--ktlint-version=1.7", "src"]);
     assert_eq!(run.exit_code, 1);
-    assert!(run.err.ends_with("Error: invalid value for --ktlint-version: invalid choice: 1.7. (choose from 1.8, 2.0)\n"), "{}", run.err);
+    assert!(run.err.ends_with("Error: invalid value for --ktlint-version: invalid choice: 1.7. (choose from 1.5, 1.5.0, 1.8, 2.0)\n"), "{}", run.err);
 }
 
 #[test]

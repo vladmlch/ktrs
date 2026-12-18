@@ -31,9 +31,9 @@ pub enum Subcommand {
     InstallGitPrePushHook,
 }
 
-/// The code style enum's names as Clikt lists them: upper case since 2.0.0, lower case in 1.8.
+/// The code style enum's names as Clikt lists them: upper case since 2.0.0, lower case in 1.x.
 fn in_version_case(text: &str, ktlint_version: KtlintVersion) -> String {
-    if !ktlint_version.is_1_8() {
+    if !ktlint_version.is_1_x() {
         return text.to_owned();
     }
     CODE_STYLE_NAMES.iter().fold(text.to_owned(), |text, names| text.replace(names, &names.to_lowercase()))

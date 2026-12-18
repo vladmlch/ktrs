@@ -16,7 +16,7 @@ use crate::ktlint::sha256::sha256;
 
 pub const KTLINT_JAR_ENV: &str = "KTRS_KTLINT_JAR";
 
-/// A ktlint release's self-executing jar (the `ktlint` asset: a `sh` launcher prepended to the jar).
+/// The ktlint CLI all-JAR (Maven Central), or the GitHub release asset with a shell launcher prefixed.
 struct Release {
     version: &'static str,
     url: &'static str,
@@ -25,6 +25,11 @@ struct Release {
 
 fn release_of(ktlint_version: KtlintVersion) -> Release {
     match ktlint_version {
+        KtlintVersion::V1_5 => Release {
+            version: "1.5.0",
+            url: "https://repo.maven.apache.org/maven2/com/pinterest/ktlint/ktlint-cli/1.5.0/ktlint-cli-1.5.0-all.jar",
+            sha256: "a27854622198800f50971a049dcdba38f2105d47e7e7258786c7d28045c5735d",
+        },
         KtlintVersion::V1_8 => Release {
             version: "1.8.0",
             url: "https://github.com/pinterest/ktlint/releases/download/1.8.0/ktlint",

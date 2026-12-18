@@ -22,7 +22,6 @@
 use std::path::Path;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use ktrs_editorconfig::EnumValue;
 use ktrs_lint::editorconfig::{
     CODE_STYLE_PROPERTY, END_OF_LINE_PROPERTY, EXPERIMENTAL_RULES_EXECUTION_PROPERTY, INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY,
     INSERT_FINAL_NEWLINE_PROPERTY, KtlintVersion, MAX_LINE_LENGTH_PROPERTY, PropertyRef, RuleExecution,
@@ -93,7 +92,12 @@ impl<'a> Request<'a> {
             match key {
                 "tool" => {}
                 "ktlint-version" => {
-                    request.version = KtlintVersion::value_of(value).ok_or_else(|| format!("ktlint-version must be 1.8 or 2.0, got '{value}'"))?;
+                    // Spotless supports a fixed subset of CLI profiles.
+                    request.version = match value {
+                        "1.8" => KtlintVersion::V1_8,
+                        "2.0" => KtlintVersion::V2_0,
+                        _ => return Err(format!("ktlint-version must be 1.8 or 2.0, got '{value}'")),
+                    };
                 }
                 "editorconfig-defaults" => request.defaults = Some(value),
                 "editorconfig-override" => {
@@ -183,6 +187,17 @@ fn escape(detail: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn serve_keeps_its_own_supported_versions() {
+        for version in ["1.5", "1.5.0"] {
+            let error = Request::parse(&vec![("ktlint-version", version)]).err().unwrap();
+            assert_eq!(error, format!("ktlint-version must be 1.8 or 2.0, got '{version}'"));
+        }
+        for (value, version) in [("1.8", KtlintVersion::V1_8), ("2.0", KtlintVersion::V2_0)] {
+            assert_eq!(Request::parse(&vec![("ktlint-version", value)]).unwrap().version, version);
+        }
+    }
 
     #[test]
     fn details_stay_on_their_header_line() {

@@ -1,4 +1,4 @@
-//! Which ktlint CLI the drop-in imitates: `--ktlint-version=<1.8|2.0>` (ktrs only, hidden), else
+//! Which ktlint CLI the drop-in imitates: `--ktlint-version=<1.5|1.5.0|1.8|2.0>` (ktrs only, hidden), else
 //! `ktrs_ktlint_version` of the `.editorconfig` that applies to the working directory, else 2.0. Chosen once
 //! per run and passed to the engine as an `.editorconfig` override, so every file follows it. The engine and
 //! rule switches: research/26-ktlint-18-mode.md.
@@ -18,8 +18,9 @@ pub const KTLINT_VERSION_OPTION: &str = "--ktlint-version";
 /// directory's `.editorconfig`. `Err` is a Clikt-style usage error message.
 pub fn resolve_ktlint_version(tokens: &[String], working_dir: &Path) -> Result<KtlintVersion, String> {
     match option_value(tokens)? {
+        Some("1.5.0") => Ok(KtlintVersion::V1_5),
         Some(value) => KtlintVersion::value_of(value)
-            .ok_or_else(|| format!("invalid value for {KTLINT_VERSION_OPTION}: invalid choice: {value}. (choose from 1.8, 2.0)")),
+            .ok_or_else(|| format!("invalid value for {KTLINT_VERSION_OPTION}: invalid choice: {value}. (choose from 1.5, 1.5.0, 1.8, 2.0)")),
         None => Ok(working_dir_ktlint_version(working_dir)),
     }
 }
@@ -72,6 +73,7 @@ fn working_dir_ktlint_version(working_dir: &Path) -> KtlintVersion {
 /// The release `--version` and the SARIF reporter show.
 pub fn release(version: KtlintVersion) -> &'static str {
     match version {
+        KtlintVersion::V1_5 => "1.5.0",
         KtlintVersion::V1_8 => "1.8.0",
         KtlintVersion::V2_0 => KTLINT_VERSION,
     }
@@ -80,7 +82,7 @@ pub fn release(version: KtlintVersion) -> &'static str {
 /// The JVM package prefix in logger and exception class names.
 pub fn package(version: KtlintVersion) -> &'static str {
     match version {
-        KtlintVersion::V1_8 => "com.pinterest.ktlint",
+        KtlintVersion::V1_5 | KtlintVersion::V1_8 => "com.pinterest.ktlint",
         KtlintVersion::V2_0 => "io.github.ktlint.core",
     }
 }
@@ -88,15 +90,15 @@ pub fn package(version: KtlintVersion) -> &'static str {
 /// The GitHub repository named in messages and git hooks.
 pub fn repository(version: KtlintVersion) -> &'static str {
     match version {
-        KtlintVersion::V1_8 => "https://github.com/pinterest/ktlint",
+        KtlintVersion::V1_5 | KtlintVersion::V1_8 => "https://github.com/pinterest/ktlint",
         KtlintVersion::V2_0 => "https://github.com/ktlint/ktlint",
     }
 }
 
-/// `exitKtLintProcess`: 1.8 exits 1 for every failure but an unparsable format result (123).
+/// `exitKtLintProcess`: 1.x exits 1 for every failure but an unparsable format result (123).
 pub fn exit_value(version: KtlintVersion, code: ExitCode) -> i32 {
     match (version, code) {
-        (KtlintVersion::V1_8, ExitCode::Ok | ExitCode::ParseExceptionAfterFormat) | (KtlintVersion::V2_0, _) => code as i32,
-        (KtlintVersion::V1_8, _) => 1,
+        (_, ExitCode::Ok | ExitCode::ParseExceptionAfterFormat) | (KtlintVersion::V2_0, _) => code as i32,
+        (KtlintVersion::V1_5 | KtlintVersion::V1_8, _) => 1,
     }
 }

@@ -73,7 +73,8 @@ impl RuleV2 for KtlintRule {
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
         let embedded_kotlin = match KtlintVersion::of(editor_config) {
-            KtlintVersion::V1_8 => EmbeddedKotlin::V2_2_21,
+            // The CLI does not load the native Compose provider on either 1.x release.
+            KtlintVersion::V1_5 | KtlintVersion::V1_8 => EmbeddedKotlin::V2_2_21,
             KtlintVersion::V2_0 => EmbeddedKotlin::V2_5_0,
         };
         self.config =

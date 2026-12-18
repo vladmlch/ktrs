@@ -23,9 +23,9 @@ pub const RULE_SET_V2_PROVIDER: &str = "io.github.ktlint.core.cli.ruleset.core.a
 /// The deprecated rule set interface upstream still loads (with a warning) before `RuleSetV2Provider`.
 pub const RULE_SET_PROVIDER_V3: &str = "com.pinterest.ktlint.cli.ruleset.core.api.RuleSetProviderV3";
 
-/// The rule set interfaces `ktlint_version` loads (1.8 only knows `RuleSetProviderV3`).
+/// The rule set interfaces `ktlint_version` loads (1.x only knows `RuleSetProviderV3`).
 fn rule_set_interfaces(ktlint_version: KtlintVersion) -> &'static [&'static str] {
-    if ktlint_version.is_1_8() { &[RULE_SET_PROVIDER_V3] } else { &[RULE_SET_V2_PROVIDER, RULE_SET_PROVIDER_V3] }
+    if ktlint_version.is_1_x() { &[RULE_SET_PROVIDER_V3] } else { &[RULE_SET_V2_PROVIDER, RULE_SET_PROVIDER_V3] }
 }
 
 /// The first JAR of the run that only the JVM can run: a `-R` JAR declaring a rule set provider, or an
@@ -87,13 +87,13 @@ impl KtlintCli {
     /// as upstream does.
     pub(crate) fn rule_providers(&self, args: &KtlintArgs, logger: &Logger) -> Result<Vec<RuleV2Provider>, Exit> {
         let urls = to_files_uri_list(&args.ruleset_jar_paths, &self.working_dir, &self.user_home, logger)?;
-        let is_1_8 = args.ktlint_version.is_1_8();
-        let standard = if is_1_8 { "RuleSetProviderV3" } else { "RuleSetV2Provider" };
+        let is_1_x = args.ktlint_version.is_1_x();
+        let standard = if is_1_x { "RuleSetProviderV3" } else { "RuleSetV2Provider" };
         logger.debug(KTLINT_SERVICE_LOADER, || format!("Discovered {standard} with id 'standard' in ktlint JAR"));
         let mut providers = standard_rule_providers();
         for url in &urls {
-            // Gotcha: 1.8.0 finds no `RuleSetProviderV3` in the native compose-rules release either (research/27 "ktlint 1.8").
-            if is_1_8 {
+            // Gotcha: 1.x finds no `RuleSetProviderV3` in the native compose-rules release either (research/27 "ktlint 1.8").
+            if is_1_x {
                 return Err(load_from_jar_file(url, RULE_SET_PROVIDER_V3, logger));
             }
             for message in [
@@ -152,7 +152,7 @@ pub fn load_from_jar_file(url_path: &str, interface: &str, logger: &Logger) -> E
             .join("\n")
         });
     } else {
-        let hint = if logger.ktlint_version().is_1_8() { "run in debug mode" } else { "run with '--log-level=debug'" };
+        let hint = if logger.ktlint_version().is_1_x() { "run in debug mode" } else { "run with '--log-level=debug'" };
         logger.error(KTLINT_SERVICE_LOADER, || {
             format!("JAR file '{url_path}' is missing a class implementing interface '{interface}' ({hint} for more information)")
         });

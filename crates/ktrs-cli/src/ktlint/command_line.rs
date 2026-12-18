@@ -124,18 +124,18 @@ impl KtlintCli {
         1
     }
 
-    /// 1.8 resolves the patterns first, the `.editorconfig` override before the defaults, and loads the baseline
+    /// 1.x resolves the patterns first, the `.editorconfig` override before the defaults, and loads the baseline
     /// once the engine is set up; 2.0 starts with the baseline and resolves the patterns last.
     fn lint_or_format(&self, args: &KtlintArgs, logger: &Logger) -> Result<(), Exit> {
         if args.stdin && args.patterns_from_stdin.is_some() {
             return Err(Exit::Usage("option --stdin cannot be used with --patterns-from-stdin".to_owned()));
         }
-        let is_1_8 = args.ktlint_version.is_1_8();
+        let is_1_x = args.ktlint_version.is_1_x();
         let patterns = || replace_with_patterns_from_stdin_or_default_patterns_when_empty(args, &self.console, logger);
-        let patterns_1_8 = is_1_8.then(patterns);
-        let baseline_2_0 = if is_1_8 { None } else { Some(self.build_baseline(args, logger)?) };
+        let patterns_1_x = is_1_x.then(patterns);
+        let baseline_2_0 = if is_1_x { None } else { Some(self.build_baseline(args, logger)?) };
         let rule_providers = self.rule_providers(args, logger)?;
-        let (editor_config_defaults, editor_config_override) = if is_1_8 {
+        let (editor_config_defaults, editor_config_override) = if is_1_x {
             let editor_config_override = self.build_editor_config_override(args, &rule_providers, logger)?;
             (self.editor_config_defaults(args, &rule_providers, logger)?, editor_config_override)
         } else {
@@ -189,10 +189,10 @@ impl KtlintCli {
             advise_to_use_format: AtomicBool::new(false),
         };
         if let Some(events) = args.kotlinter_events.as_deref().filter(|_| !args.stdin) {
-            return self.kotlinter(&run, &patterns_1_8.unwrap_or_else(patterns), &settings, &cx, events);
+            return self.kotlinter(&run, &patterns_1_x.unwrap_or_else(patterns), &settings, &cx, events);
         }
         let reporter = aggregated_reporter(&baseline, &settings, &cx)?;
-        run.run(self, &patterns_1_8.unwrap_or_else(patterns), &baseline, reporter)
+        run.run(self, &patterns_1_x.unwrap_or_else(patterns), &baseline, reporter)
     }
 
     fn build_editor_config_override(&self, args: &KtlintArgs, rule_providers: &[RuleV2Provider], logger: &Logger) -> Result<EditorConfigOverride, Exit> {
@@ -211,13 +211,13 @@ impl KtlintCli {
         Ok(with_ktlint_version(editor_config_override, args.ktlint_version))
     }
 
-    /// 2.0 ends the run on a baseline it cannot parse (the loader has logged why and deleted it); 1.8 rewrites it.
+    /// 2.0 ends the run on a baseline it cannot parse (the loader has logged why and deleted it); 1.x rewrites it.
     fn build_baseline(&self, args: &KtlintArgs, logger: &Logger) -> Result<Baseline, Exit> {
         if args.stdin || args.baseline_path.trim().is_empty() {
             return Ok(Baseline::disabled());
         }
         let baseline = load_baseline(&args.baseline_path, &self.working_dir.to_path_buf(), logger, &self.console, args.ktlint_version);
-        if baseline.status == BaselineStatus::Invalid && !args.ktlint_version.is_1_8() {
+        if baseline.status == BaselineStatus::Invalid && !args.ktlint_version.is_1_x() {
             return Err(Exit::Code(ExitCode::InvalidBaseline));
         }
         Ok(baseline)

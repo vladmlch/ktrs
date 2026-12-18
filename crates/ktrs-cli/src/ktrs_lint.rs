@@ -34,8 +34,8 @@ Lint options (ktrs lint; the flags of the ktlint drop-in):
   --editorconfig <file>             Defaults for properties no .editorconfig on a file's path sets
   --stdin-name <path>               Path of the stdin input (-), for .editorconfig and file name rules
   --limit <n>                       Report at most <n> violations
-  --ktlint-version <1.8|2.0>        The ktlint release to match (default: ktrs_ktlint_version in
-                                      .editorconfig, else 2.0)
+  --ktlint-version <1.5|1.8|2.0>    The ktlint release to match (1.5 also accepts 1.5.0; default:
+                                      ktrs_ktlint_version in .editorconfig, else 2.0)
   --list-rules                      Print the ids of the rules of that release (and of -R JARs)";
 
 const LIST_RULES: &str = "--list-rules";

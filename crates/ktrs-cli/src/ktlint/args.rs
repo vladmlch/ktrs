@@ -62,12 +62,26 @@ static MAIN_OPTIONS_1_8: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
     options
 });
 
+/// 1.5 predates the option to ignore uncorrectable violations.
+static MAIN_OPTIONS_1_5: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
+    let mut options = MAIN_OPTIONS_1_8.clone();
+    options.retain(|o| o.names != ["--ignore-autocorrect-failures"]);
+    options
+});
+
 fn main_options(ktlint_version: KtlintVersion) -> &'static [OptionSpec] {
-    if ktlint_version.is_1_8() { &MAIN_OPTIONS_1_8 } else { &MAIN_OPTIONS }
+    match ktlint_version {
+        KtlintVersion::V1_5 => &MAIN_OPTIONS_1_5,
+        KtlintVersion::V1_8 => &MAIN_OPTIONS_1_8,
+        KtlintVersion::V2_0 => &MAIN_OPTIONS,
+    }
 }
 
-/// 1.8's help: the old documentation URL and the `--code-style` entry.
+/// 1.5 has narrower option columns; 1.8 shares 2.0's layout with a different site and an extra option.
 pub fn help_main(ktlint_version: KtlintVersion) -> String {
+    if ktlint_version.is_1_5() {
+        return include_str!("help/help-main-1-5.txt").to_owned();
+    }
     if !ktlint_version.is_1_8() {
         return HELP_MAIN.to_owned();
     }

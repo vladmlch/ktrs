@@ -1,0 +1,4 @@
+rules=standard:annotation-ordering
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationOrderRuleTest.Given a multiline unsorted bracketed annotation followed by a line containing single annotation then move bracketed annotations after the normal annotations and sort inside the bracketed annotation

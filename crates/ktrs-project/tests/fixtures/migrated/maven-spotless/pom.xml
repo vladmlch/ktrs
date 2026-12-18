@@ -5,7 +5,7 @@
   <artifactId>spotless</artifactId>
   <version>1.0</version>
   <properties>
-    <ktlint.version>2.0.0-ALPHA-4</ktlint.version>
+    <ktlint.version>2.0.0</ktlint.version>
   </properties>
   <build>
     <plugins>

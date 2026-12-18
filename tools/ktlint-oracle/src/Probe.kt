@@ -1,11 +1,10 @@
-import io.github.ktlint.core.rule.engine.core.api.AutocorrectDecision
+import com.intellij.lang.ASTNode
+import com.intellij.psi.impl.DebugUtil
 import io.github.ktlint.core.rule.engine.core.api.KtlintKotlinCompiler
 import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
-import org.jetbrains.kotlin.com.intellij.lang.ASTNode
-import org.jetbrains.kotlin.com.intellij.psi.impl.DebugUtil
 
 /** Same call and flags as tools/psi-dump (`DebugUtil.psiToString(file, true, false)`). */
 fun dump(node: ASTNode): String = DebugUtil.psiToString(node.psi, true, false)
@@ -17,18 +16,38 @@ class PassResult(val pass: Int, val changed: Boolean, val diverged: Boolean, val
 /**
  * Per-file state the probe fills in. `original` is ktlint's own parse input (normalized text), so the pass-1 baseline is
  * a parse with ktlint's factory of exactly what ktlint parsed.
+ *
+ * A pass is one engine run over all rule groups (suppression, standard, custom, indent). The engine has no end-of-run
+ * hook and [ProbeRule] cannot sort into the last group, so a pass is opened by [startPass] and closed by [finishPass]
+ * at the next point the tree is known to be as the run left it: the next run's first suppression emit (it precedes its
+ * fix), the next run's [startPass], or the return of `format`. A run that throws stays open and gets no row.
  */
 class FileRun(val psiFileName: String, val original: String, val keepDumps: Boolean) {
     var pass = 0
     var autocorrectsInPass = 0
     var probeNanos = 0L
     var suppressed = false
+    var root: ASTNode? = null
     val passes = mutableListOf<PassResult>()
+    private var open = false
     private var prevText = original
     private var prevDump: String? = null
     private var prevDiverged = false
 
-    fun endOfPass(root: ASTNode?) {
+    fun startPass() {
+        finishPass()
+        pass++
+        open = true
+        root = null
+    }
+
+    fun finishPass() {
+        if (!open) return
+        open = false
+        endOfPass(root)
+    }
+
+    private fun endOfPass(root: ASTNode?) {
         val t0 = System.nanoTime()
         if (root == null) {
             suppressed = true
@@ -59,24 +78,18 @@ class FileRun(val psiFileName: String, val original: String, val keepDumps: Bool
     }
 }
 
-/** Sorts after every standard rule (non-standard sets run last, then by id), so at each node it sees all their edits. */
-class ProbeRule : RuleV2(RuleId("zzz:probe"), About()) {
-    private var root: ASTNode? = null
-
+/**
+ * Sorts first in the standard group (groups run one after the other over the whole tree, rules by id within one), so
+ * its `beforeFirstNode` precedes every emit of a run but the suppression rule's: those rows carry the previous pass.
+ */
+class ProbeRule : RuleV2(RuleId("standard:aaa-probe"), About()) {
     override fun beforeFirstNode(editorConfig: EditorConfig) {
-        FileRun.CURRENT.get()?.let { it.pass++ }
+        FileRun.CURRENT.get()?.startPass()
     }
 
-    override fun beforeVisitChildNodes(
-        node: ASTNode,
-        emit: (offset: Int, errorMessage: String, canBeAutoCorrected: Boolean) -> AutocorrectDecision,
-    ) {
-        if (node.treeParent == null) root = node
+    override fun beforeVisitChildNodes(node: ASTNode) {
+        if (node.treeParent == null) FileRun.CURRENT.get()?.root = node
         stopTraversalOfAST()
-    }
-
-    override fun afterLastNode() {
-        FileRun.CURRENT.get()?.endOfPass(root)
     }
 
     companion object {

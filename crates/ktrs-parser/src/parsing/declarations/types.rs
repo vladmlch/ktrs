@@ -28,22 +28,33 @@ impl Parser {
         self.parse_type_ref_1(TokenSet::EMPTY);
     }
 
-    pub(crate) fn parse_type_ref_without_intersections(&mut self) {
-        self.parse_type_ref_2(TokenSet::EMPTY, /* allowSimpleIntersectionTypes */ false);
+    pub(crate) fn parse_type_ref_without_intersections_or_unions(&mut self) {
+        self.parse_type_ref_2(TokenSet::EMPTY, /* allowSimpleIntersectionTypes */ false, /* allowUnionTypes */ false);
     }
 
     pub(crate) fn parse_type_ref_1(&mut self, extra_recovery_set: TokenSet) {
-        self.parse_type_ref_2(extra_recovery_set, /* allowSimpleIntersectionTypes */ true);
+        self.parse_type_ref_2(extra_recovery_set, /* allowSimpleIntersectionTypes */ true, /* allowUnionTypes */ true);
     }
 
-    fn parse_type_ref_2(&mut self, extra_recovery_set: TokenSet, allow_simple_intersection_types: bool) {
-        let type_ref_marker = self.parse_type_ref_contents(extra_recovery_set, allow_simple_intersection_types);
+    fn parse_type_ref_2(
+        &mut self,
+        extra_recovery_set: TokenSet,
+        allow_simple_intersection_types: bool,
+        allow_union_types: bool,
+    ) {
+        let type_ref_marker =
+            self.parse_type_ref_contents(extra_recovery_set, allow_simple_intersection_types, allow_union_types);
         type_ref_marker.done(self, TYPE_REFERENCE);
     }
 
     // The extraRecoverySet is needed for the foo(bar<x, 1, y>(z)) case, to tell whether we should stop
     // on expression-indicating symbols or not
-    fn parse_type_ref_contents(&mut self, extra_recovery_set: TokenSet, allow_simple_intersection_types: bool) -> Marker {
+    fn parse_type_ref_contents(
+        &mut self,
+        extra_recovery_set: TokenSet,
+        allow_simple_intersection_types: bool,
+        allow_union_types: bool,
+    ) -> Marker {
         let type_ref_marker = self.mark();
 
         self.parse_type_modifier_list();
@@ -78,7 +89,7 @@ impl Parser {
             // This may be a function parameter list or just a parenthesized type
             self.advance(); // LPAR
             // parenthesized types, no reference element around it is needed
-            let contents = self.parse_type_ref_contents(TokenSet::EMPTY, /* allowSimpleIntersectionTypes */ true);
+            let contents = self.parse_type_ref_contents(TokenSet::EMPTY, /* allowSimpleIntersectionTypes */ true, true);
             contents.drop(self);
 
             if self.at(RPAR) && self.lookahead(1) != Some(ARROW) {
@@ -124,13 +135,31 @@ impl Parser {
             left_type_ref.done(self, TYPE_REFERENCE);
 
             self.advance(); // &
-            self.parse_type_ref_2(extra_recovery_set, /* allowSimpleIntersectionTypes */ true);
+            self.parse_type_ref_2(extra_recovery_set, /* allowSimpleIntersectionTypes */ true, /* allowUnionTypes */ false);
 
             intersection_type.done(self, INTERSECTION_TYPE);
             was_intersection = true;
         }
 
-        if type_before_dot && self.at(DOT) && !was_intersection && !was_function_type_parsed {
+        let mut was_union = false;
+        if allow_union_types && self.at(OR) {
+            let first_type_ref = type_element_marker;
+
+            type_element_marker = type_element_marker.precede(self);
+            let union_type = first_type_ref.precede(self);
+
+            first_type_ref.done(self, TYPE_REFERENCE);
+
+            while self.at(OR) {
+                self.advance(); // |
+                self.parse_type_ref_2(extra_recovery_set, /* allowSimpleUnionTypes */ true, /* allowUnionTypes */ false);
+            }
+
+            union_type.done(self, UNION_TYPE);
+            was_union = true;
+        }
+
+        if type_before_dot && self.at(DOT) && !was_intersection && !was_union && !was_function_type_parsed {
             // This is a receiver for a function type
             //  A.(B) -> C
             //   ^

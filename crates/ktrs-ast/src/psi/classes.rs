@@ -2,12 +2,22 @@
 
 use ktrs_psi::TYPE_ELEMENT_TYPES;
 use ktrs_psi::classes::{
-    is_callable_declaration, is_declaration, is_expression, is_function, is_modifier_list_owner, is_named_declaration,
-    is_reference_expression, is_simple_name_expression,
+    is_callable_declaration, is_declaration, is_expression, is_function, is_named_declaration, is_reference_expression,
+    is_simple_name_expression,
 };
 use ktrs_syntax::SyntaxKind::{self, *};
 
+use super::EmbeddedKotlin;
 use crate::arena::{Ast, NodeId};
+
+/// `KtModifierListOwner` in that Kotlin: `KtNullableType` only became one in 2.5.0.
+pub fn is_modifier_list_owner(kind: SyntaxKind, kotlin: EmbeddedKotlin) -> bool {
+    (kind != NULLABLE_TYPE || kotlin == EmbeddedKotlin::V2_5_0) && ktrs_psi::classes::is_modifier_list_owner(kind)
+}
+
+fn composite_modifier_list_owner(ast: &Ast, n: NodeId) -> bool {
+    !ast.is_leaf_element(n) && is_modifier_list_owner(ast.element_type(n), ast.embedded_kotlin())
+}
 
 macro_rules! psi_classes {
     ($( $(#[$doc:meta])* $name:ident($ast:ident, $n:ident) => $test:expr; )*) => {$(
@@ -99,10 +109,11 @@ psi_classes! {
     KtCallableDeclaration(ast, n) => composite_where(ast, n, is_callable_declaration);
     KtDeclarationWithBody(ast, n) => composite_where(ast, n, is_declaration_with_body);
     KtDeclarationWithInitializer(ast, n) => composite_where(ast, n, is_declaration_with_initializer);
-    KtModifierListOwner(ast, n) => composite_where(ast, n, is_modifier_list_owner);
+    KtModifierListOwner(ast, n) => composite_modifier_list_owner(ast, n);
     /// `KtAnnotated`: modifier list owners, annotated expressions, type constraints and the file.
     KtAnnotated(ast, n) => KtFile::is(ast, n)
-        || composite_where(ast, n, |k| is_modifier_list_owner(k) || matches!(k, ANNOTATED_EXPRESSION | TYPE_CONSTRAINT));
+        || composite_modifier_list_owner(ast, n)
+        || composite_of(ast, n, &[ANNOTATED_EXPRESSION, TYPE_CONSTRAINT]);
     KtFunction(ast, n) => composite_where(ast, n, is_function);
     KtNamedFunction(ast, n) => composite_of(ast, n, &[FUN]);
     KtClassOrObject(ast, n) => composite_of(ast, n, &[CLASS, OBJECT_DECLARATION, ENUM_ENTRY]);
@@ -152,6 +163,7 @@ psi_classes! {
     KtIfExpression(ast, n) => composite_of(ast, n, &[IF]);
     KtLoopExpression(ast, n) => composite_of(ast, n, &[FOR, WHILE, DO_WHILE]);
     KtReturnExpression(ast, n) => composite_of(ast, n, &[RETURN]);
+    KtParenthesizedExpression(ast, n) => composite_of(ast, n, &[PARENTHESIZED]);
     KtTypeReference(ast, n) => composite_of(ast, n, &[TYPE_REFERENCE]);
     KtTypeElement(ast, n) => !ast.is_leaf_element(n) && TYPE_ELEMENT_TYPES.contains(ast.element_type(n));
     KtUserType(ast, n) => composite_of(ast, n, &[USER_TYPE]);

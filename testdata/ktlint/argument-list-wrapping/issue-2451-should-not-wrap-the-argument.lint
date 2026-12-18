@@ -1,12 +1,15 @@
+2:10	standard:property-wrapping	auto	Missing newline before 'Bar.buildernnnnnnnnnnnnnnnnnnnnnnnnnnnnnn().baz(1).build()'
 2:14	standard:chain-method-continuation	auto	Expected newline before '.'
 2:54	standard:chain-method-continuation	auto	Expected newline before '.'
 2:61	standard:chain-method-continuation	auto	Expected newline before '.'
-2:61	standard:max-line-length	manual	Exceeded max line length (60)
 2:67	standard:call-expression-wrapping	auto	Expected new line after '('
 2:68	standard:call-expression-wrapping	auto	Expected new line before ')'
+2:61	standard:max-line-length	manual	Exceeded max line length (60)
+4:11	standard:property-wrapping	auto	Missing newline before 'requireNotNull(bar.filter { it == "bar" }) { "some message" }'
 4:55	standard:call-expression-wrapping	auto	Expected new line after '{'
-4:60	standard:max-line-length	manual	Exceeded max line length (60)
 4:72	standard:call-expression-wrapping	auto	Expected new line before '}'
+4:60	standard:max-line-length	manual	Exceeded max line length (60)
+5:11	standard:property-wrapping	auto	Missing newline before 'requireNotNull(bar?.filter { it == "bar" }) { "some message" }'
 5:56	standard:call-expression-wrapping	auto	Expected new line after '{'
-5:61	standard:max-line-length	manual	Exceeded max line length (60)
 5:73	standard:call-expression-wrapping	auto	Expected new line before '}'
+5:61	standard:max-line-length	manual	Exceeded max line length (60)

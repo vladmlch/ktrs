@@ -14,7 +14,7 @@ fn default_edges_exclude_surrounding_trivia() {
     b.advance_lexer();
     m.done(&mut b, CLASS);
     assert!(b.eof());
-    root.done(&mut b, KT_FILE);
+    root.done(&mut b, FILE);
     expect![[r#"
         KtFile: test.kt
           PsiElement(IDENTIFIER)('a')
@@ -35,7 +35,7 @@ fn empty_marker_lands_after_whitespace() {
     let m = b.mark();
     m.done(&mut b, VALUE_ARGUMENT_LIST);
     b.advance_lexer();
-    root.done(&mut b, KT_FILE);
+    root.done(&mut b, FILE);
     expect![[r#"
         KtFile: test.kt
           PsiElement(IDENTIFIER)('a')
@@ -54,7 +54,7 @@ fn empty_left_bound_marker_binds_left() {
     let m = b.mark();
     m.error(&mut b, "empty");
     b.advance_lexer();
-    root.done(&mut b, KT_FILE);
+    root.done(&mut b, FILE);
     expect![[r#"
         KtFile: test.kt
           PsiElement(IDENTIFIER)('a')
@@ -75,7 +75,7 @@ fn error_items_bind_left_and_dedup_per_lexeme() {
     assert!(!b.eof()); // skips the whitespace
     b.error("third"); // balanced back onto the lexeme of "first": dropped when building
     b.advance_lexer();
-    root.done(&mut b, KT_FILE);
+    root.done(&mut b, FILE);
     let parse = b.get_tree_built(&super::no_lazy);
     assert_eq!(parse.error_messages, ["first"]);
     expect![[r#"
@@ -110,12 +110,12 @@ fn declaration_comment_binders() {
     m.done(&mut b, FUN);
     m.set_custom_edge_token_binders(&mut b, Some(EdgeBinder::PrecedingComments), Some(EdgeBinder::TrailingComments));
     b.advance_lexer();
-    root.done(&mut b, KT_FILE);
+    root.done(&mut b, FILE);
     expect![[r#"
         KtFile: test.kt
           PsiElement(IDENTIFIER)('x')
           PsiWhiteSpace('\n\n')
-          FUN
+          FUNCTION
             PsiComment(EOL_COMMENT)('// a')
             PsiWhiteSpace('\n')
             PsiComment(EOL_COMMENT)('// b')
@@ -142,7 +142,7 @@ fn preceding_doc_comments_binder_takes_last_doc_and_after() {
     b.advance_lexer();
     m.done(&mut b, CLASS);
     m.set_custom_edge_token_binders(&mut b, Some(EdgeBinder::PrecedingDocComments), None);
-    root.done(&mut b, KT_FILE);
+    root.done(&mut b, FILE);
     expect![[r#"
         KtFile: test.kt
           CLASS
@@ -176,7 +176,7 @@ fn precede_rollback_drop_collapse() {
     let x = b.mark();
     b.advance_lexer();
     x.collapse(&mut b, FIELD_IDENTIFIER);
-    root.done(&mut b, KT_FILE);
+    root.done(&mut b, FILE);
     expect![[r#"
         KtFile: test.kt
           DOT_QUALIFIED_EXPRESSION
@@ -203,7 +203,7 @@ fn done_before_variants() {
     n.error_before(&mut b, "n", o);
     b.advance_lexer();
     o.done(&mut b, VALUE_ARGUMENT);
-    root.done(&mut b, KT_FILE);
+    root.done(&mut b, FILE);
     expect![[r#"
         KtFile: test.kt
           VALUE_ARGUMENT
@@ -255,7 +255,7 @@ fn lazy_leaf_is_reparsed_and_spliced() {
     block.collapse(&mut b, BLOCK);
     b.error("after");
     b.advance_lexer();
-    root.done(&mut b, KT_FILE);
+    root.done(&mut b, FILE);
     let parse = b.get_tree_built(&reparse);
     assert_eq!(parse.error_messages, ["before", "inner", "after"]);
     expect![[r#"

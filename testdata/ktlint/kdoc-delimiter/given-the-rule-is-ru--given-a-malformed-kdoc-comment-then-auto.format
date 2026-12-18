@@ -1,0 +1,2 @@
+3:8	standard:kdoc-delimiter	manual	Leading asterisk is not properly aligned with the first asterisk of the KDoc opening '/**'
+3:1	standard:indent	auto	Unexpected indentation (7) (should be 5)

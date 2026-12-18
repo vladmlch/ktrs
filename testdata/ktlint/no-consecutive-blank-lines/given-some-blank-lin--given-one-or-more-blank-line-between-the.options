@@ -1,4 +1,4 @@
 rules=standard:no-consecutive-blank-lines
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoConsecutiveBlankLinesRuleTest.Given some blank line between the class name and the primary constructor.Given one or more blank line between the class name and primary constructor then do return a lint error

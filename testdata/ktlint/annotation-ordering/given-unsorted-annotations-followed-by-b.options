@@ -1,0 +1,4 @@
+rules=standard:annotation-ordering
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationOrderRuleTest.Given unsorted annotations followed by block comments then sort them including the block comments

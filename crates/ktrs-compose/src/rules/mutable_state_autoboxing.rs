@@ -29,7 +29,7 @@ impl ComposeKtVisitor for MutableStateAutoboxing {
         for (predicate, message) in checks {
             for &(item, constant_expression) in &all_mutable_state_of_with_constant_single_argument {
                 if predicate(ast, constant_expression) {
-                    emitter.report(ast, item.node(), message, false);
+                    emitter.report(ast, item.node(), message, None);
                 }
             }
         }
@@ -53,7 +53,7 @@ impl ComposeKtVisitor for MutableStateAutoboxing {
         for (message, types) in PARAMETER_TYPE_MESSAGES {
             for &(candidate, type_) in &primitive_candidates {
                 if types.contains(&type_) {
-                    emitter.report(ast, candidate.node(), message, false);
+                    emitter.report(ast, candidate.node(), message, None);
                 }
             }
         }

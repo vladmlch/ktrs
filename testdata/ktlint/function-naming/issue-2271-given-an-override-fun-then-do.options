@@ -1,4 +1,4 @@
 rules=standard:function-naming
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionNamingRuleTest.Issue 2271 - Given an override fun then do not report a violation of the rule as it might not be possible to change the signature of the rule when defined outside scope of project

@@ -1,0 +1,4 @@
+rules=standard:wrapping,standard:max-line-length
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=WrappingRuleTest.Given a single value argument that is a multiline lambda expression with parameters then do not require a newline after the opening parenthesis

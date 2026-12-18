@@ -1,1 +1,1 @@
-fun `noinline`() = "foo"
+fun `inline`() = "foo"

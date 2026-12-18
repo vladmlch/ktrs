@@ -4,7 +4,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('f')
@@ -36,7 +36,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     MODIFIER_LIST
       PsiElement(private)('private')
     PsiWhiteSpace(' ')
@@ -83,7 +83,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('f')
@@ -113,7 +113,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('f')
@@ -169,7 +169,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     MODIFIER_LIST
       ANNOTATION_ENTRY
         PsiElement(AT)('@')
@@ -195,7 +195,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     PsiWhiteSpace(' ')
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
@@ -213,7 +213,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('f')
@@ -223,6 +223,8 @@ KtFile: File.kt
     PsiWhiteSpace(' ')
     BLOCK
       PsiElement(LBRACE)('{')
+      PsiWhiteSpace(' ')
+      PsiElement(SEMICOLON)(';')
       PsiWhiteSpace(' ')
       PROPERTY
         PsiElement(val)('val')
@@ -251,7 +253,7 @@ KtFile: File.kt
         REFERENCE_EXPRESSION
           PsiElement(IDENTIFIER)('d')
   PsiWhiteSpace('\n\n')
-  FUN
+  FUNCTION
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('f')
@@ -278,7 +280,7 @@ KtFile: File.kt
         REFERENCE_EXPRESSION
           PsiElement(IDENTIFIER)('d')
   PsiWhiteSpace('\n\n')
-  FUN
+  FUNCTION
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('f')
@@ -295,7 +297,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('f')
@@ -348,7 +350,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('f')
@@ -373,7 +375,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('f')
@@ -398,7 +400,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     MODIFIER_LIST
       PsiElement(private)('private')
     PsiWhiteSpace(' ')
@@ -418,7 +420,7 @@ KtFile: File.kt
     <empty list>
   IMPORT_LIST
     <empty list>
-  FUN
+  FUNCTION
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('f')

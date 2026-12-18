@@ -1,4 +1,6 @@
 //! Port of ktlint-rule-engine `internal/CodeFormatter.kt` (the format loop) and `AutocorrectHandler.kt`.
+//! 1.8 mode keeps what 1.8.0's `CodeFormatter` did differently: lint errors are delivered once the file is
+//! done, distinct and by position, and the lint run after the last format run reports nothing.
 
 use std::borrow::Cow;
 
@@ -7,120 +9,61 @@ use ktrs_ast::Ast;
 use crate::editorconfig::{END_OF_LINE_PROPERTY, EndOfLineValue};
 use crate::engine::code::{Code, KtLintException, LintError};
 use crate::engine::ktlint_rule_engine::{KtLintRuleEngine, UTF8_BOM};
+use crate::engine::lint_error_order::distinct_by_position;
 use crate::engine::rule_execution_context::{RuleExecutionContext, create_rule_execution_context};
 use crate::rule::AutocorrectDecision;
 
 pub(crate) enum AutocorrectHandler<'a> {
-    None,
-    LintErrorAutocorrectHandler(&'a mut dyn FnMut(&LintError) -> AutocorrectDecision),
+    /// Invokes `onLint` for every [`LintError`] and returns the `NO_AUTOCORRECT` decision.
+    NoAutocorrectHandler(&'a mut dyn FnMut(&LintError)),
+    /// Lets the API consumer determine the [`AutocorrectDecision`] of every [`LintError`].
+    CustomAutocorrectHandler(&'a mut dyn FnMut(&LintError) -> AutocorrectDecision),
 }
 
 impl AutocorrectHandler<'_> {
     fn autocorrect_decision(&mut self, lint_error: &LintError) -> AutocorrectDecision {
         match self {
-            AutocorrectHandler::None => AutocorrectDecision::NoAutocorrect,
-            AutocorrectHandler::LintErrorAutocorrectHandler(callback) => callback(lint_error),
-        }
-    }
-
-    fn is_none(&self) -> bool {
-        matches!(self, AutocorrectHandler::None)
-    }
-}
-
-/// `mutableSetOf<Pair<LintError, Boolean>>()`: insertion-ordered, duplicates dropped. Collected with duplicates
-/// and deduplicated once by [`ErrorSet::into_distinct`], instead of cloning and hashing every error on add.
-#[derive(Default)]
-struct ErrorSet {
-    order: Vec<(LintError, bool)>,
-}
-
-impl ErrorSet {
-    fn add(&mut self, error: (LintError, bool)) {
-        self.order.push(error);
-    }
-
-    /// The first occurrence of each error, in insertion order.
-    fn into_distinct(self) -> Vec<(LintError, bool)> {
-        if self.order.len() <= 1 {
-            return self.order;
-        }
-        let errors = self.order;
-        let mut by_value: Vec<usize> = (0..errors.len()).collect();
-        by_value.sort_unstable_by(|&a, &b| errors[a].cmp(&errors[b]).then(a.cmp(&b)));
-        let mut keep = vec![true; errors.len()];
-        for pair in by_value.windows(2) {
-            if errors[pair[0]] == errors[pair[1]] {
-                keep[pair[1]] = false;
+            AutocorrectHandler::NoAutocorrectHandler(on_lint) => {
+                on_lint(lint_error);
+                AutocorrectDecision::NoAutocorrect
             }
+            AutocorrectHandler::CustomAutocorrectHandler(on_autocorrect) => on_autocorrect(lint_error),
         }
-        errors.into_iter().zip(keep).filter_map(|(error, keep)| keep.then_some(error)).collect()
+    }
+
+    fn is_no_autocorrect_handler(&self) -> bool {
+        matches!(self, AutocorrectHandler::NoAutocorrectHandler(_))
     }
 }
 
 const CODE_FORMATTER_LOGGER: &str = "io.github.ktlint.core.rule.engine.internal.CodeFormatter";
 const NOT_RESOLVED: &str = "Format was not able to resolve all violations which (theoretically) can be autocorrected in file";
 
-/// `format(code, autocorrectHandler, callback, maxFormatRunsPerFile)`. The unmutated result borrows
-/// `code.content`; callers returning a `String` pay the copy, `lint` just drops it.
+/// `format(code, autocorrectHandler, onLintAfterMaxFormatRuns, maxFormatRunsPerFile)`: formats or lints
+/// `code`. `on_lint_after_max_format_runs` gets every error still found once `max_format_runs_per_file`
+/// runs have each changed the code.
 pub(crate) fn format<'a>(
     engine: &KtLintRuleEngine,
     code: &'a Code,
-    autocorrect_handler: AutocorrectHandler<'_>,
-    callback: &mut dyn FnMut(&LintError, bool),
+    mut autocorrect_handler: AutocorrectHandler<'_>,
+    on_lint_after_max_format_runs: &mut dyn FnMut(&LintError),
     max_format_runs_per_file: usize,
     after_pass: &mut dyn FnMut(&Ast),
 ) -> Result<Cow<'a, str>, KtLintException> {
-    let (formatted_code, mut errors) = format_code(
-        engine,
-        code,
-        autocorrect_handler,
-        max_format_runs_per_file,
-        after_pass,
-    )?;
-    errors.sort_by_key(|(e, _)| (e.line, e.col));
-    for (e, corrected) in &errors {
-        callback(e, *corrected);
-    }
-    let bom = if code.content.starts_with(UTF8_BOM) {
-        UTF8_BOM.to_string()
-    } else {
-        String::new()
-    };
-    Ok(if formatted_code.starts_with(&bom) {
-        formatted_code
-    } else {
-        Cow::Owned(bom + &formatted_code)
-    })
-}
-
-fn format_code<'a>(
-    engine: &KtLintRuleEngine,
-    code: &'a Code,
-    mut autocorrect_handler: AutocorrectHandler<'_>,
-    max_format_runs_per_file: usize,
-    after_pass: &mut dyn FnMut(&Ast),
-) -> Result<(Cow<'a, str>, Vec<(LintError, bool)>), KtLintException> {
     let mut context = create_rule_execution_context(engine, code)?;
-    let line_separator =
-        determine_line_separator(code, context.setup.editor_config.get(&END_OF_LINE_PROPERTY));
-    // With no autocorrect handler no error can be approved, so the loop breaks after the first pass
-    // and `code_content` is never read: materializing the formatted text is skipped in lint mode.
-    let mut code_content = if autocorrect_handler.is_none() {
+    let ktlint_1_8 = context.setup.ktlint_version.is_1_8();
+    let line_separator = determine_line_separator(code, context.setup.editor_config.get(&END_OF_LINE_PROPERTY));
+    // NoAutocorrectHandler cannot approve a mutation, so lint never needs a text snapshot.
+    let mut code_content = if autocorrect_handler.is_no_autocorrect_handler() {
         String::new()
     } else {
         formatted_code(&context, line_separator)
     };
-    let mut errors = ErrorSet::default();
+    let mut lint_errors_1_8: Option<Vec<LintError>> = (ktlint_1_8 && autocorrect_handler.is_no_autocorrect_handler()).then(Vec::new);
     let mut format_run_count = 0;
     let mut mutated = false;
     loop {
-        let new_errors = format_pass(&mut context, &mut autocorrect_handler, after_pass)?;
-        let any_autocorrected = new_errors
-            .order
-            .iter()
-            .any(|(e, corrected)| e.can_be_auto_corrected && *corrected);
-        new_errors.order.into_iter().for_each(|e| errors.add(e));
+        let any_autocorrected = format_run(&mut context, &mut autocorrect_handler, lint_errors_1_8.as_mut(), after_pass)?;
         if !any_autocorrected {
             break;
         }
@@ -137,90 +80,89 @@ fn format_code<'a>(
             break;
         }
     }
-    if mutated && format_run_count == max_format_runs_per_file && !autocorrect_handler.is_none() {
-        lint_after_format(&mut context, after_pass)?;
-        engine.warn(CODE_FORMATTER_LOGGER, || {
-            format!("{NOT_RESOLVED} {} in {max_format_runs_per_file} consecutive runs of format.", code.file_path_or_stdin())
-        });
+    if mutated && format_run_count == max_format_runs_per_file && !autocorrect_handler.is_no_autocorrect_handler() {
+        // The last format run may have introduced violations: lint once more to tell the user.
+        let mut not_reported = |_: &LintError| {};
+        let on_lint: &mut dyn FnMut(&LintError) = if ktlint_1_8 { &mut not_reported } else { on_lint_after_max_format_runs };
+        if has_lint_errors_that_can_be_autocorrected_after_format(&mut context, on_lint, after_pass)? || ktlint_1_8 {
+            engine.warn(CODE_FORMATTER_LOGGER, || {
+                format!("{NOT_RESOLVED} {} in {max_format_runs_per_file} consecutive runs of format.", code.file_path_or_stdin())
+            });
+        }
     }
-    let formatted = if mutated {
-        Cow::Owned(formatted_code(&context, line_separator))
+    if let (Some(lint_errors), AutocorrectHandler::NoAutocorrectHandler(on_lint)) = (lint_errors_1_8, &mut autocorrect_handler) {
+        distinct_by_position(lint_errors, |e| e).iter().for_each(|e| on_lint(e));
+    }
+    Ok(if mutated {
+        Cow::Owned(prefix_if_not(formatted_code(&context, line_separator), code))
     } else {
-        Cow::Borrowed(code.content.as_str())
-    };
-    Ok((formatted, errors.into_distinct()))
+        Cow::Borrowed(&code.content)
+    })
+}
+
+/// `formattedCode(lineSeparator).prefixIfNot(code.utf8Bom())`.
+fn prefix_if_not(formatted_code: String, code: &Code) -> String {
+    if code.content.starts_with(UTF8_BOM) && !formatted_code.starts_with(UTF8_BOM) {
+        format!("{UTF8_BOM}{formatted_code}")
+    } else {
+        formatted_code
+    }
 }
 
 fn formatted_code(context: &RuleExecutionContext<'_>, line_separator: &str) -> String {
-    context
-        .ast
-        .text(context.ast.root())
-        .replace('\n', line_separator)
+    context.ast.text(context.ast.root()).replace('\n', line_separator)
 }
 
-fn format_pass(
+/// `RuleExecutionContext.format(autocorrectHandler, code)`: one run of all rules. Upstream returns the errors
+/// with whether each was autocorrected and only asks whether any was; that answer is returned.
+/// `deferred_lint_errors` (1.8 lint): collect the errors instead of calling the handler.
+fn format_run(
     context: &mut RuleExecutionContext<'_>,
     autocorrect_handler: &mut AutocorrectHandler<'_>,
-    after_pass: &mut dyn FnMut(&Ast),
-) -> Result<ErrorSet, KtLintException> {
-    let rules = context.setup.visitor_provider.rules();
-    execute_rules_collecting(context, rules, autocorrect_handler, after_pass)
-}
-
-/// One more lint pass after the last allowed format pass: it only informs (upstream logs a warning).
-fn lint_after_format(
-    context: &mut RuleExecutionContext<'_>,
+    mut deferred_lint_errors: Option<&mut Vec<LintError>>,
     after_pass: &mut dyn FnMut(&Ast),
 ) -> Result<bool, KtLintException> {
-    let rules = context.setup.visitor_provider.rules();
-    let mut has_errors_which_can_be_autocorrected = false;
-    context.execute_rules(rules, true, &mut |_, _, _, can_be_auto_corrected| {
-        has_errors_which_can_be_autocorrected |= can_be_auto_corrected;
+    let grouped_rules = context.setup.visitor_provider.rules();
+    let mut any_autocorrected = false;
+    let lint_mode = autocorrect_handler.is_no_autocorrect_handler();
+    let locator = context.position_in_text_locator.clone();
+    context.execute_rules(grouped_rules, lint_mode, &mut |offset, rule_id, error_message, can_be_auto_corrected| {
+        let (line, col) = locator.locate(offset);
+        let lint_error = LintError { line, col, rule_id, detail: error_message.to_owned(), can_be_auto_corrected };
+        if let Some(lint_errors) = &mut deferred_lint_errors {
+            lint_errors.push(lint_error);
+            return AutocorrectDecision::NoAutocorrect;
+        }
+        // Always asked, even when the error can't be autocorrected, so the consumer sees every error.
+        let autocorrect_decision = autocorrect_handler.autocorrect_decision(&lint_error);
+        // A rule that got the approval is assumed to have fixed the error.
+        any_autocorrected |= autocorrect_decision == AutocorrectDecision::AllowAutocorrect && can_be_auto_corrected;
+        autocorrect_decision
+    })?;
+    after_pass(&context.ast);
+    Ok(any_autocorrected)
+}
+
+fn has_lint_errors_that_can_be_autocorrected_after_format(
+    context: &mut RuleExecutionContext<'_>,
+    on_lint: &mut dyn FnMut(&LintError),
+    after_pass: &mut dyn FnMut(&Ast),
+) -> Result<bool, KtLintException> {
+    let grouped_rules = context.setup.visitor_provider.rules();
+    let mut has_lint_errors_that_can_be_autocorrected = false;
+    let locator = context.position_in_text_locator.clone();
+    context.execute_rules(grouped_rules, true, &mut |offset, rule_id, error_message, can_be_auto_corrected| {
+        has_lint_errors_that_can_be_autocorrected |= can_be_auto_corrected;
+        let (line, col) = locator.locate(offset);
+        on_lint(&LintError { line, col, rule_id, detail: error_message.to_owned(), can_be_auto_corrected });
         AutocorrectDecision::NoAutocorrect
     })?;
     after_pass(&context.ast);
-    Ok(has_errors_which_can_be_autocorrected)
-}
-
-fn execute_rules_collecting(
-    context: &mut RuleExecutionContext<'_>,
-    rules: Vec<Box<dyn crate::rule::RuleV2>>,
-    autocorrect_handler: &mut AutocorrectHandler<'_>,
-    after_pass: &mut dyn FnMut(&Ast),
-) -> Result<ErrorSet, KtLintException> {
-    let mut errors = ErrorSet::default();
-    let lint_mode = autocorrect_handler.is_none();
-    let locator = context.position_in_text_locator.clone();
-    context.execute_rules(
-        rules,
-        lint_mode,
-        &mut |offset, rule_id, error_message, can_be_auto_corrected| {
-            let (line, col) = locator.locate(offset);
-            let lint_error = LintError {
-                line,
-                col,
-                rule_id,
-                detail: error_message.to_owned(),
-                can_be_auto_corrected,
-            };
-            // Always asked, even when the error can't be autocorrected, so the consumer sees every error.
-            let autocorrect_decision = autocorrect_handler.autocorrect_decision(&lint_error);
-            // A rule that got the approval is assumed to have fixed the error.
-            let autocorrect = autocorrect_decision == AutocorrectDecision::AllowAutocorrect
-                && can_be_auto_corrected;
-            errors.add((lint_error, autocorrect));
-            autocorrect_decision
-        },
-    )?;
-    after_pass(&context.ast);
-    Ok(errors)
+    Ok(has_lint_errors_that_can_be_autocorrected)
 }
 
 /// `determineLineSeparator`. Upstream's helper `doesNotContain` actually tests *contains*; ported as is.
-fn determine_line_separator(
-    code: &Code,
-    eol_editor_config_property: EndOfLineValue,
-) -> &'static str {
+fn determine_line_separator(code: &Code, eol_editor_config_property: EndOfLineValue) -> &'static str {
     if eol_editor_config_property == EndOfLineValue::Crlf
         || (eol_editor_config_property != EndOfLineValue::Lf && code.content.contains('\r'))
     {

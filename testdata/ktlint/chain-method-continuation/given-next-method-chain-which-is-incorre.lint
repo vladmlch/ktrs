@@ -1,6 +1,6 @@
 1:28	standard:chain-method-continuation	auto	Expected newline before '.'
-1:28	standard:chain-method-continuation	auto	Unexpected newline after '.'
 2:24	standard:chain-method-continuation	auto	Expected newline before '.'
-2:24	standard:chain-method-continuation	auto	Unexpected newline after '.'
 5:8	standard:chain-method-continuation	auto	Expected newline before '.'
+1:28	standard:chain-method-continuation	auto	Unexpected newline after '.'
+2:24	standard:chain-method-continuation	auto	Unexpected newline after '.'
 5:8	standard:chain-method-continuation	auto	Unexpected newline after '.'

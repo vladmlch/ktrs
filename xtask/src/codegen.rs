@@ -8,37 +8,44 @@ pub(crate) struct Kind {
     debug_name: String,
     pub(crate) is_token: bool,
     keyword: Option<(String, bool)>,
+    /// Why the pinned compiler no longer has this kind; the parser never produces it.
+    pub(crate) retired: Option<String>,
 }
 
 pub(crate) fn run(root: &Path) -> Result<(), String> {
     let crate_dir = root.join("crates/ktrs-syntax");
     let tsv = fs::read_to_string(crate_dir.join("kinds.tsv")).map_err(|e| format!("kinds.tsv: {e}"))?;
-    let kinds = parse_tsv(&tsv)?;
+    let retired = fs::read_to_string(crate_dir.join("retired-kinds.tsv")).map_err(|e| format!("retired-kinds.tsv: {e}"))?;
+    let mut kinds = parse_tsv("kinds.tsv", &tsv, 7)?;
+    kinds.extend(parse_tsv("retired-kinds.tsv", &retired, 8)?);
+    let mut names = HashSet::new();
+    if let Some(k) = kinds.iter().find(|k| !names.insert(&k.name)) {
+        return Err(format!("duplicate kind {}", k.name));
+    }
     let out = render(&kinds);
     crate::write_if_changed(&crate_dir.join("src/generated/kinds.rs"), &out)?;
     crate::write_if_changed(&root.join("crates/kt-syntax/src/generated/kinds.rs"), &crate::codegen_facade::render(&kinds))
 }
 
-fn parse_tsv(tsv: &str) -> Result<Vec<Kind>, String> {
+/// `retired-kinds.tsv` (hand-kept, research/36 "Stability policy") has `kinds.tsv`'s columns plus the reason.
+fn parse_tsv(file: &str, tsv: &str, columns: usize) -> Result<Vec<Kind>, String> {
     let mut kinds = Vec::new();
-    let mut names = HashSet::new();
     for (i, line) in tsv.lines().enumerate().skip(1) {
         let cols: Vec<&str> = line.split('\t').collect();
-        let [owner, field, debug_name, _class, shape, keyword, soft] = cols[..] else {
-            return Err(format!("kinds.tsv:{}: expected 7 columns", i + 1));
+        let ([owner, field, debug_name, _class, shape, keyword, soft], true) = (&cols[..7.min(cols.len())], cols.len() == columns)
+        else {
+            return Err(format!("{file}:{}: expected {columns} columns", i + 1));
         };
-        let name = match owner {
+        let name = match *owner {
             "KDocTokens" if !field.starts_with("KDOC_") => format!("KDOC_{field}"),
             _ => field.to_string(),
         };
-        if !names.insert(name.clone()) {
-            return Err(format!("kinds.tsv:{}: duplicate kind {name}", i + 1));
-        }
         kinds.push(Kind {
             name,
             debug_name: debug_name.replace("\\n", "\n").replace("\\t", "\t").replace("\\\\", "\\"),
-            is_token: shape == "token",
-            keyword: (!keyword.is_empty()).then(|| (keyword.to_string(), soft == "true")),
+            is_token: *shape == "token",
+            keyword: (!keyword.is_empty()).then(|| (keyword.to_string(), *soft == "true")),
+            retired: cols.get(7).map(|reason| reason.to_string()),
         });
     }
     Ok(kinds)

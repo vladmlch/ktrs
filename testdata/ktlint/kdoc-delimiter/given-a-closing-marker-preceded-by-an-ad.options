@@ -1,0 +1,4 @@
+rules=standard:kdoc-delimiter
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given a closing marker preceded by an additional leading asterisk then reformat

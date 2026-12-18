@@ -1,0 +1,4 @@
+rules=compose:remember-missing-check
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
+test=RememberStateMissingCheckTest.errors when a non-remembered computedStateOf is used in a Composable

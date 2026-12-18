@@ -1,0 +1,4 @@
+rules=standard:semicolon
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SemicolonRuleTest.Given a package statement followed by a semicolon then remove the semicolon

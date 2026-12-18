@@ -1,5 +1,5 @@
-var `reified` = "some-value"
+var `out` = "some-value"
 fun foo() {
-    var `reified` = "some-value"
-    val `reified` = "some-value"
+    var `out` = "some-value"
+    val `out` = "some-value"
 }

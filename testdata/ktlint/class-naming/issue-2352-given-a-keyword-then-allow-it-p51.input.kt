@@ -1,1 +1,1 @@
-class `private`
+class `open`

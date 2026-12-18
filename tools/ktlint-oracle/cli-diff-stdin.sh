@@ -1,5 +1,5 @@
 # Sourced by cli-diff.sh: stdin scenarios, then the exact invocations of editor integrations (docs/editors.md) and
-# of CI integrations (README).
+# of CI integrations (docs/ci-integrations.md).
 
 scenario stdin stdin.kt "" --stdin
 scenario stdin_format stdin.kt "" --stdin -F
@@ -20,6 +20,11 @@ scenario stdin_unicode src/sub/B.kt "" --stdin -F
 scenario stdin_percent pct.kt "printf 'val a = \"%%d\"\\n' > pct.kt" --stdin -F
 scenario stdin_percent_literal pct.kt "printf 'val a = \"100%%%%\"\\n' > pct.kt" --stdin -F
 scenario stdin_obsolete_property stdin.kt "printf 'disabled_rules = no-semi\\nktlint_disabled_rules = x\\n' >> .editorconfig" --stdin
+# The parser's AssertionError (research/24, finding 4): 2.0.0 catches it around stdin (exit 4), 1.8 crashes.
+scenario stdin_missed_tokens fz.kt "printf '{fun<)]<T:@( {})' > fz.kt" --stdin
+# Ends in a newline: the code comes back on stdout as is, and the log line after it must start a line to be normalised.
+scenario stdin_missed_tokens_format fz.kt "printf '{fun<)]<T:@( {})\n' > fz.kt" --stdin -F
+scenario file_missed_tokens "" "printf '{fun<)]<T:@( {})' > fz.kt" --relative fz.kt
 scenario stdin_and_patterns "" "" --stdin --patterns-from-stdin
 scenario stdin_ignored_args stdin.kt "" --stdin src/A.kt
 scenario stdin_dash stdin.kt "" --stdin -
@@ -56,7 +61,7 @@ scenario ed_vscode src/A.kt "" --stdin -F --log-level none --stdin-path src/A.kt
 scenario ed_vscode_bad src/Bad.kt "" --stdin -F --log-level none --stdin-path src/Bad.kt
 scenario ed_vscode_ec ec/sub/E.kt "" --stdin -F --stdin-path ec/sub/E.kt --log-level=none
 
-# CI integrations (README "Bazel", "reviewdog and Danger"). danger-ktlint 0.0.9 (the PR's .kt files come first):
+# CI integrations (docs/ci-integrations.md). danger-ktlint 0.0.9 (the PR's .kt files come first):
 scenario ci_danger "" "" src/A.kt src/sub/B.kt --reporter=json --relative --log-level=none
 scenario ci_danger_clean "" "" src/sub/CTest.kt --reporter=json --relative --log-level=none
 scenario ci_danger_bad "" "" src/A.kt src/Bad.kt --reporter=json --relative --log-level=none

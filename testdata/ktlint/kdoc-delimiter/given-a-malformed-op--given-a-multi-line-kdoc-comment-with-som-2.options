@@ -1,0 +1,4 @@
+rules=standard:kdoc-delimiter
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given a malformed opening or closing.Given a multi-line KDoc comment with some text containing an KDOC_LPAR on same line as opening delimiter then do report but not autocorrect

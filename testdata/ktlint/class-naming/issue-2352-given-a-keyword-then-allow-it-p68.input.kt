@@ -1,1 +1,1 @@
-class `noinline`
+class `inline`

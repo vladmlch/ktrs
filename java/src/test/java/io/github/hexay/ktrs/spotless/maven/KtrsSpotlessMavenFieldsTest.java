@@ -32,12 +32,12 @@ class KtrsSpotlessMavenFieldsTest {
 
     /**
      * Without {@code <version>}, stock Spotless runs its default releases. ktlint's is the one ktrs matches; ktfmt's is
-     * still 0.64 while ktrs formats as 0.65 (README "Integrations"): when this fails, Spotless caught up.
+     * still 0.64 while ktrs formats as 0.65.1 (docs/build-tools.md): when this fails, Spotless caught up.
      */
     @Test
     void defaultVersionsAreSpotlessDefaults() {
         assertEquals("0.64", KtfmtStep.defaultVersion());
-        assertEquals("0.65", KtrsKtfmt.KTFMT_VERSION);
+        assertEquals("0.65.1", KtrsKtfmt.KTFMT_VERSION);
         assertEquals(KtLintStep.defaultVersion(), KtlintOptions.DEFAULT_VERSION);
     }
 
@@ -46,7 +46,7 @@ class KtrsSpotlessMavenFieldsTest {
         KtrsKtfmt ktfmt = new KtrsKtfmt();
         set(ktfmt, "version", "0.61");
         String message = assertThrows(IllegalArgumentException.class, () -> ktfmt.newFormatterStep(null)).getMessage();
-        assertTrue(message.startsWith("ktrs formats like ktfmt 0.65, not 0.61"), message);
+        assertTrue(message.startsWith("ktrs formats like ktfmt 0.65.1, not 0.61"), message);
     }
 
     @Test
@@ -54,7 +54,7 @@ class KtrsSpotlessMavenFieldsTest {
         KtrsKtfmt ktfmt = new KtrsKtfmt();
         set(ktfmt, "style", "DROPBOX");
         String message = assertThrows(IllegalArgumentException.class, () -> ktfmt.newFormatterStep(null)).getMessage();
-        assertEquals("ktfmt 0.65 has no style DROPBOX: use one of [META, GOOGLE, KOTLINLANG]", message);
+        assertEquals("ktfmt 0.65.1 has no style DROPBOX: use one of [META, GOOGLE, KOTLINLANG]", message);
     }
 
     @Test
@@ -62,7 +62,7 @@ class KtrsSpotlessMavenFieldsTest {
         KtrsKtlint ktlint = new KtrsKtlint();
         set(ktlint, "version", "1.7.1");
         String message = assertThrows(IllegalArgumentException.class, () -> ktlint.newFormatterStep(null)).getMessage();
-        assertEquals("ktrs matches ktlint 1.8.0 and 2.0.0-ALPHA-4, not 1.7.1", message);
+        assertEquals("ktrs matches ktlint 1.8.0 and 2.0.0, not 1.7.1", message);
     }
 
     private static Set<String> options(Class<?> type) {

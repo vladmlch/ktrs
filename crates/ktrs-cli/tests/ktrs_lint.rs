@@ -50,7 +50,7 @@ fn jvm_rule_set_jar_hands_the_run_to_the_ktlint_jar() {
     let project = project_with_jar(RULE_SET_V2_PROVIDER);
     let run = lint(&project, &["-R", "custom.jar", "A.kt"]);
     assert_eq!(run.exit_code, 1, "{run:?}");
-    assert_line!(run.err, "ktrs: 'custom.jar' is a ktlint plugin JAR .* ktlint 2.0.0-ALPHA-4 on the JVM, but no `java` was found.*");
+    assert_line!(run.err, "ktrs: 'custom.jar' is a ktlint plugin JAR .* ktlint 2.0.0 on the JVM, but no `java` was found.*");
     let project = project_with_jar("com.pinterest.ktlint.cli.ruleset.core.api.RuleSetProviderV3");
     let run = lint(&project, &["-R", "custom.jar", "--ktlint-version=1.8", "A.kt"]);
     assert_eq!(run.exit_code, 1, "{run:?}");
@@ -87,7 +87,7 @@ fn list_rules_names_the_standard_rules_and_refuses_jvm_jars() {
     let project = project_with_jar(RULE_SET_V2_PROVIDER);
     let run = lint(&project, &["--list-rules"]);
     assert_eq!(run.exit_code, 0, "{run:?}");
-    assert_line!(run.out, "standard:no-semi");
+    assert_line!(run.out, "standard:semicolon");
     let run = lint(&project, &["--list-rules", "-R", "custom.jar"]);
     assert_eq!(run.exit_code, 2, "{run:?}");
     assert_eq!(run.err, "--list-rules can not list the rules of 'custom.jar', a ktlint plugin JAR ktrs can not run natively");
@@ -107,6 +107,19 @@ fn pinned_compose_rules_jar_runs_natively() {
     assert_eq!(run.exit_code, 0, "{run:?}");
     assert_line!(run.out, "compose:.*");
     assert_eq!(lint(&project, &["-R", &jar, "A.kt"]).exit_code, 0);
+    let run = lint(&project, &["-R", &jar, "--ktlint-version=1.8", "A.kt"]);
+    assert_eq!(run.exit_code, 1, "{run:?}");
+    assert_line!(format!("{}{}", run.out, run.err), ".*JAR file '.*' is missing a class implementing interface '.*RuleSetProviderV3'.*");
+}
+
+/// GitHub code scanning reads relative URIs as relative to the repository root.
+#[test]
+fn sarif_uris_are_relative_to_the_working_directory() {
+    let project = Project::new("ktrs-lint", &[("src/A.kt", "val a  = 1\n")]);
+    let run = lint(&project, &["--reporter=sarif", "src"]);
+    assert_eq!(run.exit_code, 1, "{run:?}");
+    assert!(run.out.contains(r#""uri": "src/A.kt""#), "{run:?}");
+    assert!(run.out.contains(r#""uriBaseId": "%SRCROOT%""#), "{run:?}");
 }
 
 #[test]

@@ -36,7 +36,7 @@ impl ComposeKtVisitor for LambdaParameterEventTrailing {
         if !name.starts_with("on") {
             return;
         }
-        emitter.report(ast, trailing_param.node(), EVENT_LAMBDA_IS_TRAILING_LAMBDA, false);
+        emitter.report(ast, trailing_param.node(), EVENT_LAMBDA_IS_TRAILING_LAMBDA, None);
     }
 }
 

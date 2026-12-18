@@ -1,4 +1,4 @@
-//! Port of ktfmt's `cli/EditorConfigResolverTest.kt` (v0.65).
+//! Port of ktfmt's `cli/EditorConfigResolverTest.kt` (v0.65.1).
 
 mod common;
 

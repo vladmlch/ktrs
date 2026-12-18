@@ -34,7 +34,7 @@ assert_eq!((at.line, at.col), (0, 4));
 // Up, down and sideways.
 assert_eq!(name.parent(), Some(function));
 assert_eq!(name.prev_sibling().unwrap().kind(), SyntaxKind::WHITE_SPACE);
-assert!(name.ancestors().any(|node| node.kind() == SyntaxKind::KT_FILE));
+assert!(name.ancestors().any(|node| node.kind() == SyntaxKind::FILE));
 let call = file.token_at(17).unwrap(); // the token under a cursor
 assert_eq!((call.kind(), call.text()), (SyntaxKind::IDENTIFIER, "println"));
 ```

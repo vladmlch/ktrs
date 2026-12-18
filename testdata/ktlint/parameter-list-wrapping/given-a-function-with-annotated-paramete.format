@@ -1,6 +1,6 @@
 3:11	standard:parameter-list-wrapping	auto	Parameter should start on a newline
 7:28	standard:parameter-list-wrapping	auto	Parameter should start on a newline
-1:1	standard:parameter-list-wrapping	auto	Missing newline before ")"
+1:1	standard:parameter-list-wrapping	auto	Missing newline before ')'
 4:10	standard:indent	auto	Unexpected indentation (10) (should be 8)
 5:8	standard:indent	auto	Unexpected indentation (10) (should be 8)
 6:6	standard:indent	auto	Unexpected indentation (10) (should be 8)

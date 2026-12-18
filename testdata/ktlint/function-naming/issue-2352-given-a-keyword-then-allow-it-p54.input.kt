@@ -1,1 +1,1 @@
-fun `protected`() = "foo"
+fun `private`() = "foo"

@@ -49,7 +49,7 @@ impl ComposeKtVisitor for DefaultsVisibility {
                 &default_object_name,
                 visibility_string(ast, clazz.node()),
             );
-            emitter.report(ast, clazz.node(), &message, false);
+            emitter.report(ast, clazz.node(), &message, None);
         }
     }
 }

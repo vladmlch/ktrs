@@ -1,4 +1,4 @@
 rules=standard:property-naming
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=PropertyNamingRuleTest.Issue 2017 - Given property is serialVersionUID.Given property is present in companion object

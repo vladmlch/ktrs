@@ -1,5 +1,5 @@
 2:14	standard:call-expression-wrapping	auto	Expected new line after '('
 2:34	standard:call-expression-wrapping	auto	Expected new line before ')'
-2:34	standard:max-line-length	manual	Exceeded max line length (33)
 2:36	standard:call-expression-wrapping	auto	Expected new line after '{'
 2:67	standard:call-expression-wrapping	auto	Expected new line before '}'
+2:34	standard:max-line-length	manual	Exceeded max line length (33)

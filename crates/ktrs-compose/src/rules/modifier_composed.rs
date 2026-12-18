@@ -21,7 +21,7 @@ impl ComposeKtVisitor for ModifierComposed {
             call.callee_expression(ast).is_some_and(|c| ast.text(c) == "composed")
         };
         if function.body_expression(ast).and_then(|b| KtCallExpression::cast(ast, b)).is_some_and(|b| is_composed_call(ast, b)) {
-            emitter.report(ast, function.node(), COMPOSED_MODIFIER, false);
+            emitter.report(ast, function.node(), COMPOSED_MODIFIER, None);
         }
         let Some(body_block_expression) = function.body_block_expression(ast) else { return };
         let returns_composed = find_direct_children_by_class::<KtReturnExpression>(ast, body_block_expression.node())
@@ -30,7 +30,7 @@ impl ComposeKtVisitor for ModifierComposed {
             .filter_map(|it| KtCallExpression::cast(ast, it))
             .any(|it| is_composed_call(ast, it));
         if returns_composed {
-            emitter.report(ast, function.node(), COMPOSED_MODIFIER, false);
+            emitter.report(ast, function.node(), COMPOSED_MODIFIER, None);
         }
     }
 }

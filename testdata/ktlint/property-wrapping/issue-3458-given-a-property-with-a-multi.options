@@ -1,0 +1,5 @@
+rules=standard:property-wrapping,standard:max-line-length
+ec.max_line_length=56
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=PropertyWrappingRuleTest.Issue 3458 - Given a property with a multiline raw string value for which the first line fits on the same line then do not wrap

@@ -39,9 +39,8 @@ impl ComposeKtVisitor for ViewModelInjection {
                 .map(|(_, callee)| callee)
                 .collect();
             for view_model_factory_name in matches {
-                emitter.report(ast, property.node(), &error_message(&view_model_factory_name), true).if_fix(|| {
-                    fix(ast, function, property, &view_model_factory_name);
-                });
+                let auto_correct = &mut |ast: &mut Ast| fix(ast, function, property, &view_model_factory_name);
+                emitter.report(ast, property.node(), &error_message(&view_model_factory_name), Some(auto_correct));
             }
         }
     }

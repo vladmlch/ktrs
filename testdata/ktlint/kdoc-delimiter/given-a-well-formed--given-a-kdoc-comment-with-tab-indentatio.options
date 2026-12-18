@@ -1,0 +1,4 @@
+rules=standard:kdoc-delimiter
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given a well formed KDoc comment.Given a KDoc comment with tab indentation then do not reformat

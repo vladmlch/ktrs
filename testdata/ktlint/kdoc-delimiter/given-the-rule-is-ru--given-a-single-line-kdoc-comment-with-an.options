@@ -1,0 +1,4 @@
+rules=standard:kdoc-delimiter,standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given the rule is run together with other KDoc related rules.Given a single-line KDoc comment with an extra closing asterisk then linting alongside IndentationRule does not throw

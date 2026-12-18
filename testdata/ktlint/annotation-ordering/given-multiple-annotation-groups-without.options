@@ -1,0 +1,5 @@
+rules=standard:annotation-ordering
+ec.ktlint_annotation_ordering=Suppress,Deprecated
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationOrderRuleTest.Given multiple annotation groups without use-site target and the annotations in all groups are sorted correctly then emit no violation

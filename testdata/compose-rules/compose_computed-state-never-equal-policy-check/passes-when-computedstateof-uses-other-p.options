@@ -1,0 +1,4 @@
+rules=compose:computed-state-never-equal-policy-check
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
+test=ComputedStateNeverEqualPolicyCheckTest.passes when computedStateOf uses other policies, or neverEqualPolicy is used elsewhere

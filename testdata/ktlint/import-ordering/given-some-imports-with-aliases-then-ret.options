@@ -1,5 +1,5 @@
 rules=standard:import-ordering
 ec.ij_kotlin_imports_layout=*
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ImportOrderingRuleAsciiTest.Given some imports with aliases then retain them and do return a lint error

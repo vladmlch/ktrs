@@ -1,6 +1,6 @@
 3:12	standard:binary-expression-wrapping	auto	Line is exceeding max line length. Break line between assignment and expression
-3:37	standard:max-line-length	manual	Exceeded max line length (36)
 3:38	standard:binary-expression-wrapping	auto	Line is exceeding max line length. Break line after '+' in binary expression
+3:37	standard:max-line-length	manual	Exceeded max line length (36)
 4:12	standard:binary-expression-wrapping	auto	Line is exceeding max line length. Break line between assignment and expression
-4:37	standard:max-line-length	manual	Exceeded max line length (36)
 4:39	standard:binary-expression-wrapping	auto	Line is exceeding max line length. Break line after '+' in binary expression
+4:37	standard:max-line-length	manual	Exceeded max line length (36)

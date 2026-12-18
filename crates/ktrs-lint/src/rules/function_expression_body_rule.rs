@@ -5,7 +5,9 @@ use ktrs_syntax::SyntaxKind::{self, BLOCK, COLON, EQ, FUN, LBRACE, RBRACE, RETUR
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::{AstNodeExtension, AstNodeLines};
-use crate::editorconfig::{CODE_STYLE_PROPERTY, CodeStyleValue, EditorConfig, INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, PropertyRef};
+use crate::editorconfig::{
+    CODE_STYLE_PROPERTY, CodeStyleValue, EditorConfig, INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, KtlintVersion, PropertyRef,
+};
 use crate::indent_config::IndentConfig;
 use crate::rule::{About, Emit, RuleId, RuleV2, TokenSet, TraversalState};
 use crate::rules::STANDARD_RULE_ABOUT;
@@ -19,6 +21,7 @@ pub struct FunctionExpressionBodyRule {
     code_style: CodeStyleValue,
     indent_config: IndentConfig,
     traversal_state: TraversalState,
+    ktlint_version: KtlintVersion,
 }
 
 impl FunctionExpressionBodyRule {
@@ -27,6 +30,7 @@ impl FunctionExpressionBodyRule {
             code_style: CODE_STYLE_PROPERTY.default_value,
             indent_config: IndentConfig::default_indent_config(),
             traversal_state: TraversalState::default(),
+            ktlint_version: KtlintVersion::default(),
         }
     }
 }
@@ -64,6 +68,7 @@ impl RuleV2 for FunctionExpressionBodyRule {
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
         self.code_style = editor_config.get(&CODE_STYLE_PROPERTY);
+        self.ktlint_version = KtlintVersion::of(editor_config);
         self.indent_config = IndentConfig::new(editor_config.get(&INDENT_STYLE_PROPERTY), editor_config.get(&INDENT_SIZE_PROPERTY));
         if self.indent_config.disabled() {
             self.traversal_state.stop_traversal_of_ast();
@@ -72,12 +77,12 @@ impl RuleV2 for FunctionExpressionBodyRule {
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         if ast.element_type(node) == BLOCK && ast.parent(node).map(|it| ast.element_type(it)) == Some(FUN) {
-            visit_function_body(ast, node, emit);
+            visit_function_body(ast, node, self.ktlint_version, emit);
         }
     }
 }
 
-fn visit_function_body(ast: &mut Ast, block: NodeId, emit: &mut Emit<'_>) {
+fn visit_function_body(ast: &mut Ast, block: NodeId, version: KtlintVersion, emit: &mut Emit<'_>) {
     assert!(ast.element_type(block) == BLOCK, "IllegalArgumentException: Failed requirement.");
     if let Some(code_sibling) = Some(block)
         .filter(|&it| containing_only(ast, it, RETURN))
@@ -91,7 +96,13 @@ fn visit_function_body(ast: &mut Ast, block: NodeId, emit: &mut Emit<'_>) {
             // Insert the code sibling before the block
             let eq = ast.new_leaf(EQ, "=");
             ast.add_child(parent, eq, Some(block));
-            let white_space = ast.new_leaf(WHITE_SPACE, " ");
+            // 2.0.0 retains the whitespace after the block's brace, so a multiline body stays on its own line
+            let white_space = ast
+                .find_child_by_type(block, LBRACE)
+                .filter(|_| !version.is_1_8())
+                .and_then(|it| ast.next_leaf(it))
+                .filter(|&it| ast.is_white_space(it))
+                .unwrap_or_else(|| ast.new_leaf(WHITE_SPACE, " "));
             ast.add_child(parent, white_space, Some(block));
             ast.add_child(parent, code_sibling, Some(block));
             ast.remove(block);

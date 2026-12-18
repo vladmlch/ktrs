@@ -1,4 +1,4 @@
 rules=standard:type-parameter-list-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=TypeParameterListSpacingRuleTest.Given a type parameter list in a function declaration not preceded or followed by a space then add a single white space

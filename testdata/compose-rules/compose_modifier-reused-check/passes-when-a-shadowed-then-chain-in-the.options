@@ -1,5 +1,4 @@
-ktlint=1.8
 rules=compose:modifier-reused-check
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=ModifierReusedCheckTest.passes when a shadowed then-chain in the same lambda block does not inflate the reuse count

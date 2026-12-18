@@ -1,4 +1,4 @@
-//! Port of ktfmt v0.65 (third_party/ktfmt/core/src/main/kotlin/org/jetbrains/kotlinx/ktfmt) and the
+//! Port of ktfmt v0.65.1(third_party/ktfmt/core/src/main/kotlin/org/jetbrains/kotlinx/ktfmt) and the
 //! google-java-format v1.23.0 layout engine it builds on. Output must be byte-identical to ktfmt.
 //!
 //! - `doc`    — google-java-format's Doc/OpsBuilder/Level engine and JavaOutput.

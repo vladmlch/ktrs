@@ -1,0 +1,4 @@
+rules=standard:kdoc-delimiter
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given a leading asterisk not followed by a single space.Given a leading asterisk followed by multiple spaces then do not reformat

@@ -4,6 +4,7 @@
 use std::borrow::Cow;
 use std::rc::Rc;
 
+use ktrs_ast::psi::EmbeddedKotlin;
 use ktrs_ast::{Ast, NodeId};
 use ktrs_parser::{FileKind, parse_file};
 use ktrs_syntax::SyntaxKind::ERROR_ELEMENT;
@@ -43,6 +44,9 @@ pub(crate) fn create_rule_execution_context<'a>(
     }
     let mut ast = Ast::from_parse(&parse);
     ast.set_psi_file_name(&psi_file_name);
+    if ktlint_version.is_1_8() {
+        ast.set_embedded_kotlin(EmbeddedKotlin::V2_2_21);
+    }
     // Every error element carries a parse error message, so a clean parse has none to find.
     if !parse.error_messages.is_empty()
         && let Some(error_element) = find_error_element(&ast, ast.root())

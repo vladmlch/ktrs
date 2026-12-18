@@ -1,4 +1,4 @@
-//! Port of ktfmt's `cli/MainTest.kt` (v0.65), first part; the rest, in order, is `ktfmt_main_flags.rs`
+//! Port of ktfmt's `cli/MainTest.kt` (v0.65.1), first part; the rest, in order, is `ktfmt_main_flags.rs`
 //! and `ktfmt_main_partial.rs`.
 
 mod common;

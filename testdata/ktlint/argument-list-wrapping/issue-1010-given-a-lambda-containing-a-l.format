@@ -4,7 +4,7 @@
 8:21	standard:max-line-length	manual	Exceeded max line length (20)
 13:10	standard:argument-list-wrapping	auto	Argument should be on a separate line (unless all arguments can fit a single line)
 1:1	standard:argument-list-wrapping	auto	Argument should be on a separate line (unless all arguments can fit a single line)
-1:1	standard:argument-list-wrapping	auto	Missing newline before ")"
+1:1	standard:argument-list-wrapping	auto	Missing newline before ')'
 1:22	standard:max-line-length	manual	Exceeded max line length (20)
 3:21	standard:max-line-length	manual	Exceeded max line length (20)
 7:21	standard:max-line-length	manual	Exceeded max line length (20)

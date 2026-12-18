@@ -1,10 +1,12 @@
 2:29	standard:function-signature	auto	Newline expected before expression body
 2:41	standard:argument-list-wrapping	auto	Argument should be on a separate line (unless all arguments can fit a single line)
 2:82	standard:argument-list-wrapping	auto	Argument should be on a separate line (unless all arguments can fit a single line)
-1:1	standard:argument-list-wrapping	auto	Missing newline before ")"
+1:1	standard:argument-list-wrapping	auto	Missing newline before ')'
 2:78	standard:max-line-length	manual	Exceeded max line length (36)
 1:1	standard:max-line-length	manual	Exceeded max line length (36)
 2:28	standard:function-signature	auto	First line of body expression fits on same line as function signature
+2:74	standard:max-line-length	manual	Exceeded max line length (36)
+1:1	standard:max-line-length	manual	Exceeded max line length (36)
 2:38	standard:indent	auto	Unexpected indentation (8) (should be 4)
 2:74	standard:indent	auto	Unexpected indentation (8) (should be 4)
 1:1	standard:indent	auto	Unexpected indentation (4) (should be 0)

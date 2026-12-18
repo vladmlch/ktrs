@@ -1,4 +1,4 @@
 rules=standard:kdoc-wrapping
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=KdocWrappingRuleTest.Given a multi line KDoc comment that start starts and end on a separate line then do not reformat

@@ -1,4 +1,4 @@
 rules=standard:blank-line-before-imports,standard:no-consecutive-blank-lines
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=BlankLineBeforeImportsTest.Given a blank line exists between package and import then do not emit

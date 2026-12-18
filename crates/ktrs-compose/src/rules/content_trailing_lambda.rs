@@ -30,7 +30,7 @@ impl ComposeKtVisitor for ContentTrailingLambda {
         if let Some(candidate) = candidate
             && Some(&candidate) != parameters.last()
         {
-            emitter.report(ast, candidate.node(), CONTENT_SHOULD_BE_TRAILING_LAMBDA, false);
+            emitter.report(ast, candidate.node(), CONTENT_SHOULD_BE_TRAILING_LAMBDA, None);
         }
     }
 }

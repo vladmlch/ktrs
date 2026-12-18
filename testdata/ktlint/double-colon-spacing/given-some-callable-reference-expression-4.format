@@ -1,4 +1,4 @@
-2:41	standard:double-colon-spacing	auto	Unexpected spacing after "::"
-3:37	standard:double-colon-spacing	auto	Unexpected spacing before "::"
-4:38	standard:double-colon-spacing	auto	Unexpected spacing around "::"
-8:37	standard:double-colon-spacing	auto	Unexpected spacing after "::"
+2:41	standard:double-colon-spacing	auto	Unexpected spacing after '::'
+3:37	standard:double-colon-spacing	auto	Unexpected spacing before '::'
+4:38	standard:double-colon-spacing	auto	Unexpected spacing around '::'
+8:37	standard:double-colon-spacing	auto	Unexpected spacing after '::'

@@ -1,2 +1,2 @@
-4:6	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma and newline before "->"
-6:6	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma and newline before "->"
+4:6	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma and newline before '->'
+6:6	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma and newline before '->'

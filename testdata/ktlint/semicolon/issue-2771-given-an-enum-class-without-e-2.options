@@ -1,0 +1,4 @@
+rules=standard:semicolon
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SemicolonRuleTest.Issue 2771 - Given an enum class without enum entry, and some comment before and some code after the semi then do not report a lint error

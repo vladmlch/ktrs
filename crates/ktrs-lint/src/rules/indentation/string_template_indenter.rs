@@ -7,8 +7,8 @@ use ktrs_syntax::SyntaxKind::{
 };
 
 use crate::ast_node_edit::AstNodeEdit;
-use crate::ast_node_extension::{AstNodeExtension, AstNodeLines};
-use crate::editorconfig::CodeStyleValue;
+use crate::ast_node_extension::{AstNodeExtension, AstNodeLines, text_or_leaf};
+use crate::editorconfig::{CodeStyleValue, KtlintVersion};
 use crate::engine::kotlin_text::{is_kotlin_blank, is_kotlin_whitespace};
 use crate::indent_config::IndentConfig;
 use crate::rule::Emit;
@@ -16,11 +16,12 @@ use crate::rule::Emit;
 pub(super) struct StringTemplateIndenter {
     code_style: CodeStyleValue,
     indent_config: IndentConfig,
+    ktlint_version: KtlintVersion,
 }
 
 impl StringTemplateIndenter {
-    pub(super) fn new(code_style: CodeStyleValue, indent_config: IndentConfig) -> StringTemplateIndenter {
-        StringTemplateIndenter { code_style, indent_config }
+    pub(super) fn new(code_style: CodeStyleValue, indent_config: IndentConfig, ktlint_version: KtlintVersion) -> StringTemplateIndenter {
+        StringTemplateIndenter { code_style, indent_config, ktlint_version }
     }
 
     pub(super) fn visit_closing_quotes(&self, expected_indent: &str, ast: &mut Ast, node: NodeId, emit_and_approve: &mut Emit<'_>) {
@@ -32,7 +33,10 @@ impl StringTemplateIndenter {
             // It can not be determined with certainty how mixed indentation characters should be interpreted.
             // The trimIndent function handles tabs and spaces equally (one tabs equals one space) while the user
             // might expect that the tab size in the indentation is more than one space.
-            emit_and_approve(ast, ast.start_offset(node), "Indentation of multiline string should not contain both tab(s) and space(s)", false);
+            // gotcha: 2.0.0 passes a no-op autocorrect, so the violation is reported as auto-correctable
+            let can_be_auto_corrected = !self.ktlint_version.is_1_8();
+            let message = "Indentation of multiline string should not contain both tab(s) and space(s)";
+            emit_and_approve(ast, ast.start_offset(node), message, can_be_auto_corrected);
             return;
         }
 
@@ -64,7 +68,7 @@ impl StringTemplateIndenter {
         let children: Vec<NodeId> = ast.children(node).filter(|&it| is_indent_before_closing_quote(ast, it)).collect();
         for it in children {
             if ast.prev_leaf(it).is_some_and(|p| ast.text_matches(p, "\n")) {
-                let text = ast.text(it);
+                let text = text_or_leaf(ast, it);
                 let (actual_indent, actual_content) = split_indent_at(&text, usize::MAX);
                 if actual_indent != corrected_expected_indent {
                     let actual_content = actual_content.to_owned();

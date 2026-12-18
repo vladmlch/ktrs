@@ -76,7 +76,7 @@ impl SourceFile {
         self.tree.text()
     }
 
-    /// The root node, of kind `KT_FILE`. Its range is the whole text.
+    /// The root node, of kind `FILE`. Its range is the whole text.
     pub fn root(&self) -> Node<'_> {
         Node::new(self, Tree::ROOT)
     }

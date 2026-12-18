@@ -1,4 +1,4 @@
 rules=standard:chain-wrapping
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ChainWrappingRuleTest.Given an expression containing a negative number.Given a negative number in try catch

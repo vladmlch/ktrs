@@ -1,0 +1,2 @@
+4:9	standard:wrapping	auto	Missing newline before """
+4:10	standard:string-template-indent	auto	Unexpected indent before closing quotes of raw string literal. Expected: 4. Found: 0

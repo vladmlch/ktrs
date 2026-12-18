@@ -1,4 +1,4 @@
 rules=standard:backing-property-naming
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=BackingPropertyNamingRuleTest.Given a backing property defined as normal class member.Given a co=related function.Given that the correlated function has at least 1 parameter then emit

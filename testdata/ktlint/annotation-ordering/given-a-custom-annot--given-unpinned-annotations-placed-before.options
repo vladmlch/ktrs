@@ -1,0 +1,5 @@
+rules=standard:annotation-ordering
+ec.ktlint_annotation_ordering=Suppress
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationOrderRuleTest.Given a custom annotation ordering via editorconfig.Given unpinned annotations placed before pinned annotations then reorder correctly

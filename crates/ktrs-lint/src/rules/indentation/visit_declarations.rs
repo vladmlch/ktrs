@@ -4,7 +4,7 @@ use ktrs_ast::{Ast, NodeId};
 use ktrs_syntax::SyntaxKind::{
     ARROW, BLOCK, CALL_EXPRESSION, COLON, CONSTRUCTOR_DELEGATION_CALL, CONSTRUCTOR_KEYWORD, ELSE, EQ, FUNCTION_LITERAL,
     PRIMARY_CONSTRUCTOR, RBRACE, RPAR, SUPER_TYPE_LIST, THEN, TYPE_CONSTRAINT_LIST, TYPE_REFERENCE, VALUE_PARAMETER,
-    VALUE_PARAMETER_LIST, WHERE_KEYWORD,
+    VALUE_PARAMETER_LIST, WHERE_KEYWORD, WHITE_SPACE,
 };
 
 use super::{Args, IndentationRule};
@@ -167,30 +167,16 @@ impl IndentationRule {
 
     pub(super) fn visit_fun(&mut self, ast: &Ast, node: NodeId) {
         // Inner indent contexts in reversed order
-        let mut next_to_ast_node = ast.last_child_leaf_or_self(node);
+        // 1.8 has no comment handling after a function body expression (#3513)
+        let comment = if self.ktlint_version.is_1_8() { None } else { comment_directly_after_fun_body_expression(ast, node) };
+        let mut next_to_ast_node = comment.unwrap_or_else(|| ast.last_child_leaf_or_self(node));
         let eq_or_block = ast.find_child_by_type(node, EQ).or_else(|| ast.find_child_by_type(node, BLOCK));
         if let Some(eq_or_block) = eq_or_block {
             next_to_ast_node = self.start_indent_context(ast, eq_or_block, Args::default().to(next_to_ast_node)).prev_code_leaf(ast);
         }
 
         if let Some(where_) = ast.find_child_by_type(node, WHERE_KEYWORD) {
-            let type_constraint_list = ast
-                .next_code_sibling(where_)
-                .unwrap_or_else(|| panic!("IllegalArgumentException: Can not find code sibling after WHERE in FUN"));
-            assert!(
-                ast.element_type(type_constraint_list) == TYPE_CONSTRAINT_LIST,
-                "IllegalArgumentException: Code sibling after WHERE in CLASS is not a TYPE_CONSTRAINT_LIST"
-            );
-            // 1.8 always aligns with the `where` column (#3363 indents a wrapped `where`).
-            let child_indent = if !self.ktlint_version.is_1_8() && ast.prev_leaf(where_).is_some_and(|it| ast.is_white_space_with_newline(it)) {
-                self.indent_config.indent.clone()
-            } else {
-                let column = ast.column(where_) as i64 - 1 - ast.indent_without_newline_prefix(node).len() as i64;
-                " ".repeat(column.max(0) as usize)
-            };
-            let from = get_preceding_leading_comments_and_whitespaces(ast, where_);
-            let to = ast.last_child_leaf_or_self(type_constraint_list);
-            next_to_ast_node = self.start_indent_context(ast, from, Args::default().to(to).child_indent(child_indent)).prev_code_leaf(ast);
+            next_to_ast_node = self.visit_where_keyword(ast, where_);
         }
 
         if let Some(type_reference) = ast.find_child_by_type(node, TYPE_REFERENCE) {
@@ -202,25 +188,39 @@ impl IndentationRule {
         self.start_indent_context(ast, node, Args::default().to(next_to_ast_node).child_indent(""));
     }
 
+    fn visit_where_keyword(&mut self, ast: &Ast, where_: NodeId) -> NodeId {
+        assert!(ast.element_type(where_) == WHERE_KEYWORD, "IllegalArgumentException: ");
+        let parent = ast.parent(where_).expect("NullPointerException: parent!!");
+        let parent_type = ast.element_type(parent);
+        let type_constraint_list = ast
+            .next_code_sibling(where_)
+            .unwrap_or_else(|| panic!("IllegalArgumentException: Can not find code sibling after WHERE in '{parent_type:?}'"));
+        assert!(
+            ast.element_type(type_constraint_list) == TYPE_CONSTRAINT_LIST,
+            "IllegalArgumentException: Code sibling after WHERE in '{parent_type:?}' is not a TYPE_CONSTRAINT_LIST"
+        );
+        let mut args = Args::default().to(ast.last_child_leaf_or_self(type_constraint_list));
+        args.child_indent = if self.ktlint_version.is_1_8() {
+            self.where_keyword_child_indent_1_8(ast, where_, parent).map(Into::into)
+        } else if ast.prev_leaf(where_).is_some_and(|it| ast.is_white_space_with_newline(it)) {
+            Some(self.cached_indent.clone())
+        } else {
+            Some(where_keyword_column_indent(ast, where_, parent).into())
+        };
+        let from = get_preceding_leading_comments_and_whitespaces(ast, where_);
+        self.start_indent_context(ast, from, args).prev_code_leaf(ast)
+    }
+
     pub(super) fn visit_class(&mut self, ast: &Ast, node: NodeId) {
         // Inner indent contexts in reversed order
         let mut next_to_ast_node = ast.last_child_leaf_or_self(node);
         if let Some(where_) = ast.find_child_by_type(node, WHERE_KEYWORD) {
-            let type_constraint_list = ast
-                .next_code_sibling(where_)
-                .unwrap_or_else(|| panic!("IllegalArgumentException: Can not find code sibling after WHERE in CLASS"));
-            assert!(
-                ast.element_type(type_constraint_list) == TYPE_CONSTRAINT_LIST,
-                "IllegalArgumentException: Code sibling after WHERE in CLASS is not a TYPE_CONSTRAINT_LIST"
-            );
-            let from = get_preceding_leading_comments_and_whitespaces(ast, where_);
-            let to = ast.last_child_leaf_or_self(type_constraint_list);
-            next_to_ast_node = self.start_indent_context(ast, from, Args::default().to(to)).prev_code_leaf(ast);
+            next_to_ast_node = self.visit_where_keyword(ast, where_);
         }
 
         let primary_constructor = ast.find_child_by_type(node, PRIMARY_CONSTRUCTOR);
         let contains_constructor_keyword = primary_constructor.and_then(|it| ast.find_child_by_type(it, CONSTRUCTOR_KEYWORD)).is_some();
-        if let Some(primary_constructor) = primary_constructor.filter(|_| self.is_official() && contains_constructor_keyword) {
+        if let Some(primary_constructor) = primary_constructor.filter(|_| self.ident_explicit_constructor && contains_constructor_keyword) {
             let from = get_preceding_leading_comments_and_whitespaces(ast, primary_constructor);
             next_to_ast_node = self.start_indent_context(ast, from, Args::default().to(next_to_ast_node)).prev_code_leaf(ast);
         } else if let Some(super_type_list) = ast.find_child_by_type(node, SUPER_TYPE_LIST) {
@@ -245,6 +245,34 @@ impl IndentationRule {
         // Leading annotations and comments should be indented at same level as class itself
         self.start_indent_context(ast, node, Args::default().to(next_to_ast_node).child_indent(""));
     }
+}
+
+/// The comment directly below a function body expression (no blank line in between), unless it is directly followed
+/// by another code element: it belongs to the function's indent context (upstream doc: `IndentationRule.kt`).
+fn comment_directly_after_fun_body_expression(ast: &Ast, this: NodeId) -> Option<NodeId> {
+    Some(this)
+        .filter(|&it| ast.find_child_by_type(it, EQ).is_some())
+        // Skip the function body expression itself
+        .and_then(|it| ast.next_sibling(it))
+        .filter(|&it| !is_blank_line(ast, it))
+        .and_then(|it| find_next_code_element_or_blank_line_before_rbrace_or_null(ast, it))
+        .filter(|&it| ast.is_part_of_comment(it))
+}
+
+fn find_next_code_element_or_blank_line_before_rbrace_or_null(ast: &Ast, this: NodeId) -> Option<NodeId> {
+    ast.siblings(this, true)
+        .take_while(|&it| !ast.is_code(it) && !is_blank_line(ast, it) && ast.next_sibling(it).map(|n| ast.element_type(n)) != Some(RBRACE))
+        .last()
+}
+
+fn is_blank_line(ast: &Ast, this: NodeId) -> bool {
+    ast.element_type(this) == WHITE_SPACE && ast.leaf_text(this).matches('\n').count() > 1
+}
+
+/// The spaces that align with the column of a `where` which is not on a line of its own.
+pub(super) fn where_keyword_column_indent(ast: &Ast, where_: NodeId, parent: NodeId) -> String {
+    let column = ast.column(where_) as i64 - 1 - ast.indent_without_newline_prefix(parent).len() as i64;
+    " ".repeat(column.max(0) as usize)
 }
 
 fn is_first_parameter_of_function_literal_preceded_by_new_line(ast: &Ast, this: NodeId) -> bool {

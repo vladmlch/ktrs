@@ -1,1 +1,1 @@
-fun `open`() = "foo"
+fun `abstract`() = "foo"

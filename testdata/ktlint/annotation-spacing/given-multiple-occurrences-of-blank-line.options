@@ -1,0 +1,4 @@
+rules=standard:annotation-spacing
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationSpacingRuleTest.Given multiple occurrences of blank lines between annotations

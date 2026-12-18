@@ -61,7 +61,7 @@ impl MarkerHost for SemanticWhitespaceAwarePsiBuilder {
 
 /// `complexTokens`.
 fn is_complex_token(kind: Option<SyntaxKind>) -> bool {
-    matches!(kind, Some(SAFE_ACCESS | ELVIS | EXCLEXCL))
+    matches!(kind, Some(SAFE_ACCESS | ERROR_SAFE_ACCESS | ELVIS | EXCLEXCL))
 }
 
 impl SemanticWhitespaceAwarePsiBuilder {
@@ -171,6 +171,7 @@ impl SemanticWhitespaceAwarePsiBuilder {
                 _ => {}
             },
             Some(EXCL) if self.psi.raw_lookup(raw_lookup_steps) == Some(EXCL) => return Some(EXCLEXCL),
+            Some(OR) if self.psi.raw_lookup(raw_lookup_steps) == Some(DOT) => return Some(ERROR_SAFE_ACCESS),
             _ => {}
         }
         raw_token_type
@@ -198,6 +199,7 @@ impl SemanticWhitespaceAwarePsiBuilder {
             match self.impl_get_token_type() {
                 Some(ELVIS) => return Some("?:"),
                 Some(SAFE_ACCESS) => return Some("?."),
+                Some(ERROR_SAFE_ACCESS) => return Some("|."),
                 _ => {}
             }
         }

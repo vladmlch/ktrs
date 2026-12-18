@@ -1,0 +1,4 @@
+/**
+ * @return Foo
+ */
+class Foo

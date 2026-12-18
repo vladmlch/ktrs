@@ -12,8 +12,8 @@ use ktrs_syntax::SyntaxKind::{
 };
 
 use crate::ast_node_edit::AstNodeEdit;
-use crate::ast_node_extension::AstNodeExtension;
-use crate::editorconfig::{EditorConfigProperty, PropertyRef};
+use crate::ast_node_extension::{AstNodeExtension, text_or_leaf};
+use crate::editorconfig::{EditorConfigProperty, KtlintVersion, PropertyRef};
 use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, VisitorModifier};
 use crate::rules::STANDARD_RULE_ABOUT;
 
@@ -34,16 +34,29 @@ pub static TRAILING_COMMA_ON_CALL_SITE_PROPERTY: LazyLock<EditorConfigProperty<b
     ..EditorConfigProperty::new(&TRAILING_COMMA_ON_CALL_SITE_PROPERTY_TYPE, true)
 });
 
-const TYPES_ON_CALL_SITE: TokenSet = TokenSet::create(&[COLLECTION_LITERAL_EXPRESSION, INDICES, TYPE_ARGUMENT_LIST, VALUE_ARGUMENT_LIST]);
+// 2.0.0 visits the closing token of a list; 1.8 the list itself
+const VISITED_TYPES: TokenSet = TokenSet::create(&[
+    COLLECTION_LITERAL_EXPRESSION,
+    INDICES,
+    TYPE_ARGUMENT_LIST,
+    VALUE_ARGUMENT_LIST,
+    RBRACKET,
+    GT,
+    RPAR,
+]);
 
 /// Linting trailing comma for call site (https://kotlinlang.org/docs/coding-conventions.html#trailing-commas).
 pub struct TrailingCommaOnCallSiteRule {
     allow_trailing_comma_on_call_site: bool,
+    ktlint_version: KtlintVersion,
 }
 
 impl TrailingCommaOnCallSiteRule {
     pub fn new() -> TrailingCommaOnCallSiteRule {
-        TrailingCommaOnCallSiteRule { allow_trailing_comma_on_call_site: TRAILING_COMMA_ON_CALL_SITE_PROPERTY.default_value }
+        TrailingCommaOnCallSiteRule {
+            allow_trailing_comma_on_call_site: TRAILING_COMMA_ON_CALL_SITE_PROPERTY.default_value,
+            ktlint_version: KtlintVersion::default(),
+        }
     }
 }
 
@@ -67,7 +80,7 @@ impl RuleV2 for TrailingCommaOnCallSiteRule {
     }
 
     fn visited_types(&self) -> Option<TokenSet> {
-        Some(TYPES_ON_CALL_SITE)
+        Some(VISITED_TYPES)
     }
 
     fn about(&self) -> About {
@@ -80,16 +93,21 @@ impl RuleV2 for TrailingCommaOnCallSiteRule {
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
         self.allow_trailing_comma_on_call_site = editor_config.get(&TRAILING_COMMA_ON_CALL_SITE_PROPERTY);
+        self.ktlint_version = KtlintVersion::of(editor_config);
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        // Keep processing of element types in sync with Intellij Kotlin formatting settings.
+        if self.ktlint_version.is_1_8() {
+            return self.before_visit_child_nodes_1_8(ast, node, emit);
+        }
+        // Keep processing of element types in sync with IntelliJ Kotlin formatting settings.
         // https://github.com/JetBrains/intellij-kotlin/blob/master/formatter/src/org/jetbrains/kotlin/idea/formatter/trailingComma/util.kt
-        match ast.element_type(node) {
-            COLLECTION_LITERAL_EXPRESSION => self.visit_collection_literal_expression(ast, node, emit),
-            INDICES => self.visit_indices(ast, node, emit),
-            TYPE_ARGUMENT_LIST => self.visit_type_list(ast, node, emit),
-            VALUE_ARGUMENT_LIST => self.visit_value_list(ast, node, emit),
+        let parent_type = ast.parent(node).map(|it| ast.element_type(it));
+        match (ast.element_type(node), parent_type) {
+            (RBRACKET, Some(COLLECTION_LITERAL_EXPRESSION)) => self.visit_end_of_collection_literal_expression(ast, node, emit),
+            (RBRACKET, Some(INDICES)) => self.visit_end_of_indices(ast, node, emit),
+            (GT, Some(TYPE_ARGUMENT_LIST)) => self.visit_end_of_type_list(ast, node, emit),
+            (RPAR, Some(VALUE_ARGUMENT_LIST)) => self.visit_end_of_value_argument_list(ast, node, emit),
             _ => {}
         }
     }
@@ -98,31 +116,51 @@ impl RuleV2 for TrailingCommaOnCallSiteRule {
 const NO_MATCHING_ELEMENT: &str = "NoSuchElementException: Sequence contains no element matching the predicate.";
 
 impl TrailingCommaOnCallSiteRule {
-    fn visit_collection_literal_expression(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        let inspect_node = ast.children(node).filter(|&it| ast.element_type(it) == RBRACKET).last().expect(NO_MATCHING_ELEMENT);
-        report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
+    fn visit_end_of_collection_literal_expression(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        self.report_and_correct_trailing_comma_node_before(ast, node, emit);
     }
 
-    fn is_trailing_comma_allowed(&self, ast: &Ast, n: NodeId) -> bool {
-        TYPES_ON_CALL_SITE.contains(ast.element_type(n)) && self.allow_trailing_comma_on_call_site
+    fn visit_end_of_indices(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        self.report_and_correct_trailing_comma_node_before(ast, node, emit);
     }
 
-    fn visit_indices(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        let inspect_node = ast.children(node).filter(|&it| ast.element_type(it) == RBRACKET).last().expect(NO_MATCHING_ELEMENT);
-        report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
-    }
-
-    fn visit_value_list(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        if ast.parent(node).map(|it| ast.element_type(it)) != Some(FUNCTION_LITERAL)
-            && let Some(inspect_node) = ast.children(node).filter(|&it| ast.element_type(it) == RPAR).last()
-        {
-            report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
+    fn visit_end_of_value_argument_list(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        let list = ast.parent(node).unwrap();
+        if ast.parent(list).map(|it| ast.element_type(it)) != Some(FUNCTION_LITERAL) {
+            self.report_and_correct_trailing_comma_node_before(ast, node, emit);
         }
     }
 
-    fn visit_type_list(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        let inspect_node = ast.children(node).find(|&it| ast.element_type(it) == GT).expect(NO_MATCHING_ELEMENT);
-        report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
+    fn visit_end_of_type_list(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        self.report_and_correct_trailing_comma_node_before(ast, node, emit);
+    }
+
+    /// `node` is the closing token of the list.
+    fn report_and_correct_trailing_comma_node_before(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        let list = ast.parent(node).unwrap();
+        report_and_correct_trailing_comma_node_before(ast, list, node, self.allow_trailing_comma_on_call_site, self.ktlint_version, emit);
+    }
+
+    /// 1.8.0's `beforeVisitChildNodes` and its `visit*` functions: the list is visited, not its closing token.
+    fn before_visit_child_nodes_1_8(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        let closing = |ast: &Ast, kind| ast.children(node).filter(|&it| ast.element_type(it) == kind).last();
+        let inspect_node = match ast.element_type(node) {
+            COLLECTION_LITERAL_EXPRESSION | INDICES => closing(ast, RBRACKET).expect(NO_MATCHING_ELEMENT),
+            TYPE_ARGUMENT_LIST => ast.children(node).find(|&it| ast.element_type(it) == GT).expect(NO_MATCHING_ELEMENT),
+            VALUE_ARGUMENT_LIST if ast.parent(node).map(|it| ast.element_type(it)) != Some(FUNCTION_LITERAL) => {
+                let Some(inspect_node) = closing(ast, RPAR) else { return };
+                inspect_node
+            }
+            _ => return,
+        };
+        report_and_correct_trailing_comma_node_before(
+            ast,
+            node,
+            inspect_node,
+            self.allow_trailing_comma_on_call_site,
+            self.ktlint_version,
+            emit,
+        );
     }
 }
 
@@ -143,8 +181,10 @@ fn report_and_correct_trailing_comma_node_before(
     this: NodeId,
     inspect_node: NodeId,
     is_trailing_comma_allowed: bool,
+    ktlint_version: KtlintVersion,
     emit: &mut Emit<'_>,
 ) {
+    let q = ktlint_version.quote();
     let prev_leaf = ast.prev_leaf(inspect_node);
     let trailing_comma_node = prev_leaf.and_then(|it| find_previous_trailing_comma_node_or_null(ast, it));
     let trailing_comma_state = if is_multiline(ast, this) {
@@ -158,14 +198,14 @@ fn report_and_correct_trailing_comma_node_before(
         TrailingCommaState::Exists => {
             if !is_trailing_comma_allowed {
                 let trailing_comma_node = trailing_comma_node.unwrap();
-                let message = format!("Unnecessary trailing comma before \"{}\"", ast.leaf_text(inspect_node));
+                let message = format!("Unnecessary trailing comma before {q}{}{q}", text_or_leaf(ast, inspect_node));
                 emit(ast, ast.start_offset(trailing_comma_node), &message, true).if_autocorrect_allowed(|| ast.remove(trailing_comma_node));
             }
         }
         TrailingCommaState::Missing => {
             if is_trailing_comma_allowed {
                 let prev_node = ast.prev_code_leaf(inspect_node).expect("NullPointerException: prevCodeLeaf!!");
-                let message = format!("Missing trailing comma before \"{}\"", ast.leaf_text(inspect_node));
+                let message = format!("Missing trailing comma before {q}{}{q}", text_or_leaf(ast, inspect_node));
                 emit(ast, ast.start_offset(prev_node) + ast.text_length(prev_node), &message, true).if_autocorrect_allowed(|| {
                     if let Some(before) = ast.prev_code_sibling(inspect_node).and_then(|it| ast.next_sibling(it))
                         && let Some(parent) = ast.parent(before)
@@ -178,7 +218,7 @@ fn report_and_correct_trailing_comma_node_before(
         }
         TrailingCommaState::Redundant => {
             let trailing_comma_node = trailing_comma_node.unwrap();
-            let message = format!("Unnecessary trailing comma before \"{}\"", ast.leaf_text(inspect_node));
+            let message = format!("Unnecessary trailing comma before {q}{}{q}", text_or_leaf(ast, inspect_node));
             emit(ast, ast.start_offset(trailing_comma_node), &message, true).if_autocorrect_allowed(|| ast.remove(trailing_comma_node));
         }
         TrailingCommaState::NotExists => {

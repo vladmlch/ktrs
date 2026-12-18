@@ -1,0 +1,2 @@
+3:11	standard:chain-method-continuation	manual	No comment expected at this location in method chain
+3:9	standard:chain-wrapping	auto	Line must not end with '.'

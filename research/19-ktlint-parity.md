@@ -1,5 +1,12 @@
 # 19 — ktlint 2.0.0-ALPHA-4 parity on the corpus, all rules, three code styles (2026-09-30)
 
+**ktlint 2.0.0 (2026-12-15):** the port moved to 2.0.0 final (107 standard rules; engine in grouped passes, lint rows
+in emit order, `semicolon` for `no-semi`, new `kdoc-delimiter` and `annotation-ordering`). Same gate, oracle on
+`ktlint-cli-2.0.0-all.jar`: lint identical 6121/6123 and format identical 6121 for all three styles and for
+`ktlint_official --experimental`, 2 both-rejected, 0 oracle crashes (2.0.0 fixed the 64 `standard:indent` crashes).
+The probe rule is now `standard:aaa-probe`: a custom rule set runs before the indent pass in 2.0.0. The text below
+is the ALPHA-4 state.
+
 ktrs-lint (all 105 standard rules = the jar's whole `StandardRuleSetProvider`, checked by the probe's
 "standard rules not in --rules: []") vs the real engine, on the 6,123 corpus files at `corpus/REVISIONS`.
 Compared per file: lint rows (multiset), format callback rows (emit order), formatted bytes, `internal:ktlint-suppression`

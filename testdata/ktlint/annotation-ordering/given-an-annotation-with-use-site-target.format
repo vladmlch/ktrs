@@ -1,0 +1,2 @@
+2:1	standard:annotation-ordering	auto	Annotation with use-site target '@set:Beta' should be sorted after all annotations without use-site target
+6:8	standard:annotation-ordering	auto	Annotation with use-site target '@set:Beta' should be sorted after all annotations without use-site target

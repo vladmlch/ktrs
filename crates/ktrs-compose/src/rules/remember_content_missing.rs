@@ -27,10 +27,10 @@ impl ComposeKtVisitor for RememberContentMissing {
         for call_expression in not_remembered {
             match callee_text(ast, call_expression).expect("calleeExpression!!").as_str() {
                 "movableContentOf" => {
-                    emitter.report(ast, call_expression.node(), MOVABLE_CONTENT_OF_NOT_REMEMBERED, false);
+                    emitter.report(ast, call_expression.node(), MOVABLE_CONTENT_OF_NOT_REMEMBERED, None);
                 }
                 "movableContentWithReceiverOf" => {
-                    emitter.report(ast, call_expression.node(), MOVABLE_CONTENT_WITH_RECEIVER_OF_NOT_REMEMBERED, false);
+                    emitter.report(ast, call_expression.node(), MOVABLE_CONTENT_WITH_RECEIVER_OF_NOT_REMEMBERED, None);
                 }
                 _ => {}
             }

@@ -1,6 +1,8 @@
+2:9	standard:wrapping	auto	Missing newline after '('
+1:1	standard:wrapping	auto	Missing newline before ')'
 2:1	standard:indent	auto	Unexpected indentation (0) (should be 4)
-3:1	standard:wrapping	auto	Missing newline after "("
-1:1	standard:wrapping	auto	Missing newline before ")"
-5:8	standard:string-template-indent	auto	Unexpected indent of raw string literal
-6:9	standard:string-template-indent	auto	Unexpected indent of raw string literal
-6:22	standard:string-template-indent	auto	Unexpected indent of raw string literal
+3:2	standard:indent	auto	Unexpected indentation (4) (should be 8)
+5:4	standard:string-template-indent	auto	Unexpected indent inside raw string literal. Expected: 8. Found: 4
+6:5	standard:string-template-indent	auto	Unexpected indent inside raw string literal. Expected: 12. Found: 8
+6:22	standard:string-template-indent	auto	Unexpected indent before closing quotes of raw string literal. Expected: 8. Found: 0
+1:1	standard:indent	auto	Unexpected indentation (0) (should be 4)

@@ -27,7 +27,7 @@ impl ComposeKtVisitor for UnstableCollections {
             let ty = type_reference.map_or_else(|| "List/Set/Map".to_owned(), |t| t.text(ast));
             let raw_type = DIAMOND_REGEX.replace_all(&ty, "");
             let message = create_error_message(&ty, &raw_type, &variable_name);
-            emitter.report(ast, type_reference.map_or(param.node(), |t| t.node()), &message, false);
+            emitter.report(ast, type_reference.map_or(param.node(), |t| t.node()), &message, None);
         }
     }
 }

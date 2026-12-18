@@ -63,17 +63,13 @@ impl KtLintRuleEngine {
         code: &Code,
         suppression: &KtlintSuppression,
     ) -> Result<String, KtlintSuppressionException> {
-        let mut ast = create_rule_execution_context(self, code)
-            .map_err(KtlintSuppressionException::Engine)?
-            .ast;
+        let context = create_rule_execution_context(self, code).map_err(KtlintSuppressionException::Engine)?;
+        let ktlint_version = context.setup.ktlint_version;
+        let mut ast = context.ast;
         let root_node = ast.root();
         let node = find_leaf_element_at(&ast, root_node, suppression)?;
-        insert_ktlint_rule_suppression(
-            &mut ast,
-            node,
-            &BTreeSet::from([suppression.rule_id().value().to_owned()]),
-            false,
-        );
+        let suppression_ids = BTreeSet::from([suppression.rule_id().value().to_owned()]);
+        insert_ktlint_rule_suppression(&mut ast, node, &suppression_ids, false, ktlint_version);
         Ok(ast.text(root_node))
     }
 }

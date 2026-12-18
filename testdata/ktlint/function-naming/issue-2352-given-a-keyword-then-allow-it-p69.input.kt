@@ -1,1 +1,1 @@
-fun `tailrec`() = "foo"
+fun `noinline`() = "foo"

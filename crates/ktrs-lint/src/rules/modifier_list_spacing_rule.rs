@@ -5,21 +5,20 @@ use ktrs_syntax::SyntaxKind::{ANNOTATION, ANNOTATION_ENTRY, CONTEXT_PARAMETER_LI
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::AstNodeExtension;
-use crate::editorconfig::{INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, PropertyRef};
+use crate::editorconfig::{INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, KtlintVersion, PropertyRef};
 use crate::indent_config::IndentConfig;
-use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, TokenSet, VisitorModifier};
+use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, VisitorModifier};
 use crate::rules::STANDARD_RULE_ABOUT;
-
-const VISITED_TYPES: TokenSet = TokenSet::create(&[MODIFIER_LIST]);
 
 /// Lint and format the spacing between the modifiers in and after the last modifier in a modifier list.
 pub struct ModifierListSpacingRule {
     indent_config: IndentConfig,
+    ktlint_version: KtlintVersion,
 }
 
 impl ModifierListSpacingRule {
     pub fn new() -> ModifierListSpacingRule {
-        ModifierListSpacingRule { indent_config: IndentConfig::default_indent_config() }
+        ModifierListSpacingRule { indent_config: IndentConfig::default_indent_config(), ktlint_version: KtlintVersion::default() }
     }
 }
 
@@ -42,10 +41,6 @@ impl RuleV2 for ModifierListSpacingRule {
         MODIFIERS
     }
 
-    fn visited_types(&self) -> Option<TokenSet> {
-        Some(VISITED_TYPES)
-    }
-
     fn about(&self) -> About {
         STANDARD_RULE_ABOUT
     }
@@ -55,10 +50,27 @@ impl RuleV2 for ModifierListSpacingRule {
     }
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
         self.indent_config = IndentConfig::new(editor_config.get(&INDENT_STYLE_PROPERTY), editor_config.get(&INDENT_SIZE_PROPERTY));
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        if self.ktlint_version.is_1_8() {
+            self.before_visit_child_nodes_1_8(ast, node, emit);
+        } else if let Some(parent) = ast.parent(node).filter(|&it| ast.element_type(it) == MODIFIER_LIST) {
+            if ast.last_child_node(parent) == Some(node) {
+                // The whitespace/comment after the last modifier is actually placed outside the modifier list
+                self.visit_modifier_child(ast, parent, emit);
+            } else {
+                self.visit_modifier_child(ast, node, emit);
+            }
+        }
+    }
+}
+
+impl ModifierListSpacingRule {
+    /// ktlint 1.8.0 (unchanged up to 2.0.0-ALPHA-4) visits the list, not its children.
+    fn before_visit_child_nodes_1_8(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         if ast.element_type(node) == MODIFIER_LIST {
             // Kotlin's `children.forEach` walks the live sibling chain.
             let mut child = ast.first_child_node(node);
@@ -70,9 +82,7 @@ impl RuleV2 for ModifierListSpacingRule {
             self.visit_modifier_child(ast, node, emit);
         }
     }
-}
 
-impl ModifierListSpacingRule {
     fn visit_modifier_child(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         if ast.is_white_space(node) {
             return;

@@ -1,5 +1,5 @@
 rules=standard:function-signature,standard:max-line-length,standard:value-parameter-comment
 ec.max_line_length=48
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionSignatureRuleTest.Given some function signatures containing at least one comment then do not reformat although the max line length is exceeded

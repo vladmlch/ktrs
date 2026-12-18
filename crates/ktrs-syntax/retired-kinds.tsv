@@ -1,0 +1,2 @@
+owner	field	debug_name	class	shape	keyword	soft	retired
+KtNodeTypes	KT_FILE	FILE	IFileElementType	lazy			Kotlin 2.5.0: the file node is `FILE`

@@ -1,1 +1,1 @@
-class `external`
+class `tailrec`

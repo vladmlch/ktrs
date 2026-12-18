@@ -1,8 +1,8 @@
+6:5	standard:class-signature	auto	Expected single space before the first super type
 2:1	standard:indent	auto	Unexpected indentation (0) (should be 4)
 3:1	standard:indent	auto	Unexpected indentation (4) (should be 8)
 4:1	standard:indent	auto	Unexpected indentation (4) (should be 8)
 5:1	standard:indent	auto	Unexpected indentation (0) (should be 4)
-6:5	standard:class-signature	auto	Expected single space before the first super type
 7:1	standard:indent	auto	Unexpected indentation (4) (should be 8)
 8:1	standard:indent	auto	Unexpected indentation (4) (should be 8)
 9:1	standard:indent	auto	Unexpected indentation (4) (should be 8)

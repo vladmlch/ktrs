@@ -8,8 +8,9 @@ use ktrs_ast::{Ast, NodeId};
 use ktrs_editorconfig::{PropertyType, PropertyValue};
 use ktrs_syntax::SyntaxKind::{BLOCK_COMMENT, EOL_COMMENT, IMPORT_DIRECTIVE, IMPORT_LIST, WHITE_SPACE};
 
+use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::AstNodeExtension;
-use crate::editorconfig::{EditorConfigProperty, PropertyRef};
+use crate::editorconfig::{EditorConfigProperty, KtlintVersion, PropertyRef};
 use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
 use crate::rules::internal::importordering::{ImportSorter, PatternEntry, parse_imports_layout};
@@ -20,11 +21,16 @@ const VISITED_TYPES: TokenSet = TokenSet::create(&[IMPORT_LIST]);
 pub struct ImportOrderingRule {
     imports_layout: Vec<PatternEntry>,
     import_sorter: ImportSorter,
+    ktlint_version: KtlintVersion,
 }
 
 impl ImportOrderingRule {
     pub fn new() -> ImportOrderingRule {
-        ImportOrderingRule { imports_layout: Vec::new(), import_sorter: ImportSorter::new(Vec::new()) }
+        ImportOrderingRule {
+            imports_layout: Vec::new(),
+            import_sorter: ImportSorter::new(Vec::new()),
+            ktlint_version: KtlintVersion::default(),
+        }
     }
 }
 
@@ -52,6 +58,7 @@ impl RuleV2 for ImportOrderingRule {
     }
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
         self.imports_layout = editor_config.get(&IJ_KOTLIN_IMPORTS_LAYOUT_PROPERTY);
         self.import_sorter = ImportSorter::new(self.imports_layout.clone());
     }
@@ -65,12 +72,51 @@ impl RuleV2 for ImportOrderingRule {
         if children.is_empty() {
             return;
         }
+        if self.ktlint_version.is_1_8() {
+            return self.visit_import_list_1_8(ast, node, &children, emit);
+        }
+
+        if children.iter().any(|&it| ast.is_part_of_comment(it)) {
+            let message = format!("{} -- no autocorrection due to comments in the import list", self.error_message());
+            emit(ast, ast.start_offset(node), &message, false);
+        } else {
+            let (_, imports) = get_unique_imports_and_blank_lines(ast, &children, self.ktlint_version, emit);
+            let sorted_imports_with_spaces = self.sort_import_with_spaces(ast, &imports);
+            if !imports_are_equal(ast, &imports, &sorted_imports_with_spaces) {
+                emit(ast, ast.start_offset(node), self.error_message(), true)
+                    .if_autocorrect_allowed(|| replace_imports(ast, node, &sorted_imports_with_spaces));
+            }
+        }
+    }
+}
+
+impl ImportOrderingRule {
+    /// ktlint 1.8.0's `beforeVisitChildNodes` (unchanged up to 2.0.0-ALPHA-4): duplicates are reported before the
+    /// comment check and removed by rewriting the list, and stray spaces make a standard layout unsorted.
+    fn visit_import_list_1_8(&self, ast: &mut Ast, node: NodeId, children: &[NodeId], emit: &mut Emit<'_>) {
         // Get unique imports and blank lines
-        let (auto_correct_duplicate_imports, imports) = get_unique_imports_and_blank_lines(ast, &children, emit);
-
+        let (auto_correct_duplicate_imports, imports) = get_unique_imports_and_blank_lines(ast, children, self.ktlint_version, emit);
         let has_comments = children.iter().any(|&it| matches!(ast.element_type(it), BLOCK_COMMENT | EOL_COMMENT));
-        let sorted_imports = self.sorted_imports(ast, &imports);
+        let sorted_imports_with_spaces = self.sort_import_with_spaces(ast, &imports);
 
+        if has_comments {
+            let message = format!("{} -- no autocorrection due to comments in the import list", self.error_message());
+            emit(ast, ast.start_offset(node), &message, false);
+        } else {
+            let auto_correct_whitespace = has_too_much_whitespace(ast, children) && !self.is_custom_layout();
+            let auto_correct_sort_order = !imports_are_equal(ast, &imports, &sorted_imports_with_spaces);
+            let mut autocorrect = auto_correct_duplicate_imports;
+            if auto_correct_sort_order || auto_correct_whitespace {
+                emit(ast, ast.start_offset(node), self.error_message(), true).if_autocorrect_allowed(|| autocorrect = true);
+            }
+            if autocorrect {
+                replace_imports(ast, node, &sorted_imports_with_spaces);
+            }
+        }
+    }
+
+    fn sort_import_with_spaces(&self, ast: &mut Ast, imports: &[NodeId]) -> Vec<NodeId> {
+        let sorted_imports = self.sorted_imports(ast, imports);
         // insert blank lines wherever needed, based on the patterns between the indexes of each pair of imports
         let mut sorted_imports_with_spaces: Vec<NodeId> = Vec::new();
         let mut prev: Option<(NodeId, i32)> = None;
@@ -84,39 +130,9 @@ impl RuleV2 for ImportOrderingRule {
             sorted_imports_with_spaces.push(current);
             prev = Some((current, index2));
         }
-
-        if has_comments {
-            let message = format!("{} -- no autocorrection due to comments in the import list", self.error_message());
-            emit(ast, ast.start_offset(node), &message, false);
-        } else {
-            let auto_correct_whitespace = has_too_much_whitespace(ast, &children) && !self.is_custom_layout();
-            let auto_correct_sort_order = !imports_are_equal(ast, &imports, &sorted_imports_with_spaces);
-            let mut autocorrect = auto_correct_duplicate_imports;
-            if auto_correct_sort_order || auto_correct_whitespace {
-                emit(ast, ast.start_offset(node), self.error_message(), true).if_autocorrect_allowed(|| autocorrect = true);
-            }
-            if autocorrect {
-                let first = ast.first_child_node(node).expect("NullPointerException: firstChildNode");
-                let last_next = ast.last_child_node(node).and_then(|last| ast.next_sibling(last));
-                ast.remove_range(node, first, last_next);
-                let (&last, rest) = sorted_imports_with_spaces
-                    .split_last()
-                    .expect("UnsupportedOperationException: Empty collection can't be reduced.");
-                for (i, &current) in rest.iter().enumerate() {
-                    let next = sorted_imports_with_spaces[i + 1];
-                    ast.add_child(node, current, None);
-                    if !ast.is_white_space(current) && !ast.is_white_space(next) {
-                        let white_space = ast.new_leaf(WHITE_SPACE, "\n");
-                        ast.add_child(node, white_space, None);
-                    }
-                }
-                ast.add_child(node, last, None);
-            }
-        }
+        sorted_imports_with_spaces
     }
-}
 
-impl ImportOrderingRule {
     /// The import directives sorted by the [`ImportSorter`] (a stable sort, like `sortedWith`), each with
     /// its `findImportIndex`.
     fn sorted_imports(&self, ast: &Ast, imports: &[NodeId]) -> Vec<(NodeId, i32)> {
@@ -132,7 +148,7 @@ impl ImportOrderingRule {
     /// `ERROR_MESSAGES.getOrDefault(importsLayout, CUSTOM_ERROR_MESSAGE)`.
     fn error_message(&self) -> &'static str {
         if self.imports_layout == *IDEA_PATTERN {
-            IDEA_ERROR_MESSAGE
+            if self.ktlint_version.is_1_8() { IDEA_ERROR_MESSAGE_1_8 } else { IDEA_ERROR_MESSAGE }
         } else if self.imports_layout == *ASCII_PATTERN {
             ASCII_ERROR_MESSAGE
         } else {
@@ -150,27 +166,60 @@ fn import_path(ast: &Ast, node: NodeId) -> ImportPath {
     KtImportDirective::of(ast, node).import_path(ast).expect("NullPointerException: importPath")
 }
 
-fn get_unique_imports_and_blank_lines(ast: &Ast, children: &[NodeId], emit: &mut Emit<'_>) -> (bool, Vec<NodeId>) {
+/// The fix of the sort-order violation: the list's children replaced by `sorted_imports_with_spaces`.
+fn replace_imports(ast: &mut Ast, node: NodeId, sorted_imports_with_spaces: &[NodeId]) {
+    let first = ast.first_child_node(node).expect("NullPointerException: firstChildNode");
+    let last_next = ast.last_child_node(node).and_then(|last| ast.next_sibling(last));
+    ast.remove_range(node, first, last_next);
+    let (&last, rest) =
+        sorted_imports_with_spaces.split_last().expect("UnsupportedOperationException: Empty collection can't be reduced.");
+    for (i, &current) in rest.iter().enumerate() {
+        let next = sorted_imports_with_spaces[i + 1];
+        ast.add_child(node, current, None);
+        if !ast.is_white_space(current) && !ast.is_white_space(next) {
+            let white_space = ast.new_leaf(WHITE_SPACE, "\n");
+            ast.add_child(node, white_space, None);
+        }
+    }
+    ast.add_child(node, last, None);
+}
+
+/// The unique imports and blank lines. 2.0.0 removes a duplicate in its fix; 1.8 only reports whether a fix was
+/// allowed (the first of the pair), and leaves the removal to the rewrite of the list.
+fn get_unique_imports_and_blank_lines(
+    ast: &mut Ast,
+    children: &[NodeId],
+    ktlint_version: KtlintVersion,
+    emit: &mut Emit<'_>,
+) -> (bool, Vec<NodeId>) {
     let mut auto_correct_duplicate_imports = false;
-    let mut imports = Vec::new();
+    let mut unique_imports = Vec::new();
     let mut import_text_set: Vec<String> = Vec::new();
 
     for &current in children {
         if ast.is_white_space(current) && ast.newline_count(current) > 1 {
-            imports.push(current);
+            unique_imports.push(current);
         } else if ast.element_type(current) == IMPORT_DIRECTIVE {
             let text = ast.text(current);
             if !import_text_set.contains(&text) {
                 import_text_set.push(text);
-                imports.push(current);
+                unique_imports.push(current);
             } else {
-                emit(ast, ast.start_offset(current), &format!("Duplicate '{text}' found"), true)
-                    .if_autocorrect_allowed(|| auto_correct_duplicate_imports = true);
+                emit(ast, ast.start_offset(current), &format!("Duplicate '{text}' found"), true).if_autocorrect_allowed(|| {
+                    if ktlint_version.is_1_8() {
+                        auto_correct_duplicate_imports = true;
+                    } else {
+                        if let Some(prev_sibling) = ast.prev_sibling(current).filter(|&it| ast.is_white_space(it)) {
+                            ast.remove(prev_sibling);
+                        }
+                        ast.remove(current);
+                    }
+                });
             }
         }
     }
 
-    (auto_correct_duplicate_imports, imports)
+    (auto_correct_duplicate_imports, unique_imports)
 }
 
 fn imports_are_equal(ast: &Ast, actual: &[NodeId], expected: &[NodeId]) -> bool {
@@ -185,6 +234,7 @@ fn imports_are_equal(ast: &Ast, actual: &[NodeId], expected: &[NodeId]) -> bool 
     })
 }
 
+/// ktlint 1.8.0 only.
 fn has_too_much_whitespace(ast: &Ast, nodes: &[NodeId]) -> bool {
     nodes.iter().any(|&it| ast.is_white_space_without_newline(it))
 }
@@ -196,8 +246,10 @@ static ASCII_PATTERN: LazyLock<Vec<PatternEntry>> = LazyLock::new(|| parse_impor
 static IDEA_PATTERN: LazyLock<Vec<PatternEntry>> =
     LazyLock::new(|| parse_imports_layout("*,java.**,javax.**,kotlin.**,^").unwrap());
 
-const IDEA_ERROR_MESSAGE: &str = "Imports must be ordered in lexicographic order without any empty lines in-between with \"java\", \
-     \"javax\", \"kotlin\" and aliases in the end";
+const IDEA_ERROR_MESSAGE: &str = "Imports must be ordered in lexicographic order without any empty lines in-between with 'java', \
+     'javax', 'kotlin' and aliases in the end";
+const IDEA_ERROR_MESSAGE_1_8: &str = "Imports must be ordered in lexicographic order without any empty lines in-between with \
+     \"java\", \"javax\", \"kotlin\" and aliases in the end";
 const ASCII_ERROR_MESSAGE: &str = "Imports must be ordered in lexicographic order without any empty lines in-between";
 const CUSTOM_ERROR_MESSAGE: &str = "Imports must be ordered according to the pattern specified in .editorconfig";
 

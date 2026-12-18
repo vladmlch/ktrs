@@ -1,0 +1,2 @@
+2:1	standard:annotation-ordering	auto	Grouped annotation '@[Gamma Alp...]' should be sorted after all annotations without use-site target
+8:10	standard:annotation-ordering	auto	Grouped annotation '@[Gamma Alp...]' should be sorted after all annotations without use-site target

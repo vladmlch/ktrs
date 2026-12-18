@@ -29,13 +29,14 @@ impl ComposeKtVisitor for ModifierWithoutDefault {
             .filter(|it| !it.has_default_value(ast))
             .collect();
         for modifier_parameter in modifier_parameters {
-            emitter.report(ast, modifier_parameter.node(), MISSING_MODIFIER_DEFAULT_PARAM, true).if_fix(|| {
+            let auto_correct = &mut |ast: &mut Ast| {
                 // Re-parsed, not leaf-patched: a patched `Modifier` leaf would make no-unused-imports drop the import.
                 let text = format!("{} = Modifier", ast.text(modifier_parameter.node()));
                 let new_parameter = kt_psi_factory::create_parameter(ast, &text);
                 let parent = ast.tree_parent(modifier_parameter.node()).expect("NullPointerException: treeParent");
                 ast.replace_child(parent, modifier_parameter.node(), new_parameter.node());
-            });
+            };
+            emitter.report(ast, modifier_parameter.node(), MISSING_MODIFIER_DEFAULT_PARAM, Some(auto_correct));
         }
     }
 }

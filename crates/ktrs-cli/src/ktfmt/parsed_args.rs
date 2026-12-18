@@ -1,4 +1,4 @@
-//! Port of ktfmt's `cli/ParsedArgs.kt` (v0.65); `--experimental-engine`: see the module docs.
+//! Port of ktfmt's `cli/ParsedArgs.kt` (v0.65.1); `--experimental-engine`: see the module docs.
 
 use std::fs;
 
@@ -6,7 +6,7 @@ use ktrs_fmt::{FormattingOptions, GOOGLE_FORMAT, KOTLINLANG_FORMAT, META_FORMAT,
 
 pub(crate) use super::java_int::to_int_or_null;
 
-pub const KTFMT_VERSION: &str = "0.65";
+pub const KTFMT_VERSION: &str = "0.65.1";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ParsedArgs {

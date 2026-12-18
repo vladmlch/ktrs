@@ -1,0 +1,4 @@
+rules=standard:when-entry-bracing
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=WhenEntryBracingTest.Given a when-statement with an entry with braces and more than three entries without braces then add braces to all entries

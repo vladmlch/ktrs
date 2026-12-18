@@ -1,1 +1,1 @@
-fun `inline`() = "foo"
+fun `value`() = "foo"

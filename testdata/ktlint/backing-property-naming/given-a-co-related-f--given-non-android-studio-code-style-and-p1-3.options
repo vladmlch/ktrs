@@ -1,0 +1,5 @@
+rules=standard:backing-property-naming
+ec.ktlint_code_style=INTELLIJ_IDEA
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=BackingPropertyNamingRuleTest.Given a private backing property defined in a non-private companion object.Given a co=related function.Given non-android_studio code style, and the correlated function is private then emit[1]

@@ -1,0 +1,4 @@
+rules=standard:semicolon
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SemicolonRuleTest.Given a semi colon at the start of a block then do report a lint error

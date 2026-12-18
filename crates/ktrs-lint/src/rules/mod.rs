@@ -1,6 +1,7 @@
 //! The ported standard rules (`ktlint-ruleset-standard`), registered like `StandardRuleSetProvider`.
 
 mod annotation;
+mod annotation_order_rule;
 mod annotation_spacing_rule;
 mod argument_list_wrapping_rule;
 mod backing_property_naming_rule;
@@ -41,6 +42,7 @@ mod if_else_wrapping_rule;
 mod import_ordering_rule;
 mod indentation;
 pub mod internal;
+mod kdoc_delimiter_rule;
 mod kdoc_rule;
 mod kdoc_wrapping_rule;
 mod lambda_return_rule;
@@ -77,6 +79,7 @@ mod parameter_list_wrapping_rule;
 mod parameter_wrapping_rule;
 mod property_naming_rule;
 mod property_wrapping_rule;
+mod semicolon_rule;
 mod spacing_around_angle_brackets_rule;
 mod spacing_around_colon_rule;
 mod spacing_around_comma_rule;
@@ -110,6 +113,7 @@ mod when_entry_bracing;
 mod wrapping_rule;
 
 pub use annotation::{ANNOTATIONS_WITH_PARAMETERS_NOT_TO_BE_WRAPPED_PROPERTY, AnnotationRule};
+pub use annotation_order_rule::{AnnotationOrderRule, KTLINT_ANNOTATION_ORDERING_PROPERTY};
 pub use annotation_spacing_rule::AnnotationSpacingRule;
 pub use argument_list_wrapping_rule::{ArgumentListWrappingRule, IGNORE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY};
 pub use backing_property_naming_rule::BackingPropertyNamingRule;
@@ -148,7 +152,8 @@ pub use function_type_reference_spacing_rule::FunctionTypeReferenceSpacingRule;
 pub use if_else_bracing_rule::IfElseBracingRule;
 pub use if_else_wrapping_rule::IfElseWrappingRule;
 pub use import_ordering_rule::ImportOrderingRule;
-pub use indentation::{INDENT_WHEN_ARROW_ON_NEW_LINE, IndentationRule};
+pub use indentation::{INDENT_EXPLICIT_CONSTRUCTOR_PROPERTY, INDENT_WHEN_ARROW_ON_NEW_LINE, IndentationRule};
+pub use kdoc_delimiter_rule::KdocDelimiterRule;
 pub use kdoc_rule::KdocRule;
 pub use kdoc_wrapping_rule::KdocWrappingRule;
 pub use lambda_return_rule::LambdaReturnRule;
@@ -185,6 +190,7 @@ pub use parameter_list_wrapping_rule::ParameterListWrappingRule;
 pub use parameter_wrapping_rule::ParameterWrappingRule;
 pub use property_naming_rule::PropertyNamingRule;
 pub use property_wrapping_rule::PropertyWrappingRule;
+pub use semicolon_rule::SemicolonRule;
 pub use spacing_around_angle_brackets_rule::SpacingAroundAngleBracketsRule;
 pub use spacing_around_colon_rule::SpacingAroundColonRule;
 pub use spacing_around_comma_rule::SpacingAroundCommaRule;
@@ -241,8 +247,9 @@ static STANDARD_RULE_PROVIDERS: LazyLock<Vec<RuleV2Provider>> = LazyLock::new(st
 
 fn standard_rule_providers_list() -> Vec<RuleV2Provider> {
     vec![
+        RuleV2Provider::new(|| Box::new(AnnotationOrderRule::new())).only_in(V2_0),
         RuleV2Provider::new(|| Box::new(AnnotationRule::new())),
-        RuleV2Provider::new(|| Box::new(AnnotationSpacingRule)),
+        RuleV2Provider::new(|| Box::new(AnnotationSpacingRule::default())),
         RuleV2Provider::new(|| Box::new(ArgumentListWrappingRule::new())),
         RuleV2Provider::new(|| Box::new(BackingPropertyNamingRule::new()) as Box<dyn RuleV2>),
         RuleV2Provider::new(|| Box::new(BinaryExpressionWrappingRule::new())),
@@ -283,33 +290,34 @@ fn standard_rule_providers_list() -> Vec<RuleV2Provider> {
         RuleV2Provider::new(|| Box::new(IfElseWrappingRule::new())),
         RuleV2Provider::new(|| Box::new(ImportOrderingRule::new())),
         RuleV2Provider::new(|| Box::new(IndentationRule::new())),
+        RuleV2Provider::new(|| Box::new(KdocDelimiterRule)).only_in(V2_0),
         RuleV2Provider::new(|| Box::new(KdocRule)),
         RuleV2Provider::new(|| Box::new(KdocWrappingRule)),
         RuleV2Provider::new(|| Box::new(LambdaReturnRule)).only_in(V2_0),
         RuleV2Provider::new(|| Box::new(MaxLineLengthRule::new())),
         RuleV2Provider::new(|| Box::new(MixedConditionOperatorsRule)),
         RuleV2Provider::new(|| Box::new(ModifierListSpacingRule::new())),
-        RuleV2Provider::new(|| Box::new(ModifierOrderRule)),
+        RuleV2Provider::new(|| Box::new(ModifierOrderRule::default())),
         RuleV2Provider::new(|| Box::new(MultiLineIfElseRule::new())),
         RuleV2Provider::new(|| Box::new(MultilineExpressionWrappingRule::new())),
         RuleV2Provider::new(|| Box::new(MultilineLoopRule::new())),
         RuleV2Provider::new(|| Box::new(NoBlankLineAtStartOfFileRule::default())).only_in(V2_0),
-        RuleV2Provider::new(|| Box::new(NoBlankLineBeforeRbraceRule)),
+        RuleV2Provider::new(|| Box::new(NoBlankLineBeforeRbraceRule::default())),
         RuleV2Provider::new(|| Box::new(NoBlankLineInListRule)),
         RuleV2Provider::new(|| Box::new(NoBlankLinesInChainedMethodCallsRule)),
         RuleV2Provider::new(|| Box::new(NoConsecutiveBlankLinesRule)),
         RuleV2Provider::new(|| Box::new(NoConsecutiveCommentsRule)),
-        RuleV2Provider::new(|| Box::new(NoEmptyClassBodyRule)),
+        RuleV2Provider::new(|| Box::new(NoEmptyClassBodyRule::default())),
         RuleV2Provider::new(|| Box::new(NoEmptyFileRule)),
         RuleV2Provider::new(|| Box::new(NoEmptyFirstLineInClassBodyRule::new())),
         RuleV2Provider::new(|| Box::new(NoEmptyFirstLineInMethodBlockRule)),
-        RuleV2Provider::new(|| Box::new(NoLineBreakAfterElseRule)),
+        RuleV2Provider::new(|| Box::new(NoLineBreakAfterElseRule::default())),
         RuleV2Provider::new(|| Box::new(NoLineBreakBeforeAssignmentRule)),
-        RuleV2Provider::new(|| Box::new(NoMultipleSpacesRule)),
-        RuleV2Provider::new(|| Box::new(NoSemicolonsRule)),
+        RuleV2Provider::new(|| Box::new(NoMultipleSpacesRule::default())),
+        RuleV2Provider::new(|| Box::new(NoSemicolonsRule)).only_in(V1_8),
         RuleV2Provider::new(|| Box::new(NoSingleLineBlockCommentRule)),
         RuleV2Provider::new(|| Box::new(NoTrailingSpacesRule)),
-        RuleV2Provider::new(|| Box::new(NoUnitReturnRule)),
+        RuleV2Provider::new(|| Box::new(NoUnitReturnRule::default())),
         RuleV2Provider::new(|| Box::new(NoUnusedImportsRule::new())),
         RuleV2Provider::new(|| Box::new(NoWildcardImportsRule::new())),
         RuleV2Provider::new(|| Box::new(NullableTypeSpacingRule)),
@@ -319,24 +327,25 @@ fn standard_rule_providers_list() -> Vec<RuleV2Provider> {
         RuleV2Provider::new(|| Box::new(ParameterWrappingRule::new())),
         RuleV2Provider::new(|| Box::new(PropertyNamingRule::new())),
         RuleV2Provider::new(|| Box::new(PropertyWrappingRule::new())),
-        RuleV2Provider::new(|| Box::new(SpacingAroundAngleBracketsRule)),
-        RuleV2Provider::new(|| Box::new(SpacingAroundColonRule)),
-        RuleV2Provider::new(|| Box::new(SpacingAroundCommaRule)),
+        RuleV2Provider::new(|| Box::new(SemicolonRule)).only_in(V2_0),
+        RuleV2Provider::new(|| Box::new(SpacingAroundAngleBracketsRule::default())),
+        RuleV2Provider::new(|| Box::new(SpacingAroundColonRule::default())),
+        RuleV2Provider::new(|| Box::new(SpacingAroundCommaRule::default())),
         RuleV2Provider::new(|| Box::new(SpacingAroundCurlyRule::new())),
-        RuleV2Provider::new(|| Box::new(SpacingAroundDotRule)),
-        RuleV2Provider::new(|| Box::new(SpacingAroundDoubleColonRule)),
-        RuleV2Provider::new(|| Box::new(SpacingAroundKeywordRule)),
-        RuleV2Provider::new(|| Box::new(SpacingAroundOperatorsRule)),
+        RuleV2Provider::new(|| Box::new(SpacingAroundDotRule::default())),
+        RuleV2Provider::new(|| Box::new(SpacingAroundDoubleColonRule::default())),
+        RuleV2Provider::new(|| Box::new(SpacingAroundKeywordRule::default())),
+        RuleV2Provider::new(|| Box::new(SpacingAroundOperatorsRule::default())),
         RuleV2Provider::new(|| Box::new(SpacingAroundParensRule::default())),
-        RuleV2Provider::new(|| Box::new(SpacingAroundRangeOperatorRule)),
+        RuleV2Provider::new(|| Box::new(SpacingAroundRangeOperatorRule::default())),
         RuleV2Provider::new(|| Box::new(SpacingAroundSquareBracketsRule)),
         RuleV2Provider::new(|| Box::new(SpacingAroundUnaryOperatorRule)),
-        RuleV2Provider::new(|| Box::new(SpacingBetweenDeclarationsWithAnnotationsRule)),
+        RuleV2Provider::new(|| Box::new(SpacingBetweenDeclarationsWithAnnotationsRule::default())),
         RuleV2Provider::new(|| Box::new(SpacingBetweenDeclarationsWithCommentsRule)),
         RuleV2Provider::new(|| Box::new(SpacingBetweenFunctionNameAndOpeningParenthesisRule)),
         RuleV2Provider::new(|| Box::new(StatementWrappingRule::new())),
         RuleV2Provider::new(|| Box::new(StringTemplateIndentRule::new())),
-        RuleV2Provider::new(|| Box::new(StringTemplateRule)),
+        RuleV2Provider::new(|| Box::new(StringTemplateRule::default())),
         RuleV2Provider::new(|| Box::new(ThenSpacingRule)),
         RuleV2Provider::new(|| Box::new(TrailingCommaOnCallSiteRule::new())),
         RuleV2Provider::new(|| Box::new(TrailingCommaOnDeclarationSiteRule::new())),

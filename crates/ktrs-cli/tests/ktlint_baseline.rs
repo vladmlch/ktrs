@@ -91,7 +91,14 @@ fn valid_baseline_is_loaded() {
 fn invalid_xml_is_logged_and_deleted() {
     let (baseline, out, err, exists) = load(Some(INVALID));
     assert_eq!(baseline.status, BaselineStatus::Invalid);
-    assert!(out.contains(" [main] ERROR io.github.ktlint.core.cli.reporter.baseline.Baseline -- Unable to parse baseline file: baseline.xml"), "{out}");
+    let logged: Vec<&str> = out.lines().map(|line| line.split_once(" [main] ").unwrap().1).collect();
+    assert_eq!(
+        logged,
+        [
+            "ERROR io.github.ktlint.core.cli.reporter.baseline.Baseline -- Unable to parse baseline file: baseline.xml",
+            "INFO io.github.ktlint.core.cli.reporter.baseline.Baseline -- Baseline file 'baseline.xml' has been deleted",
+        ]
+    );
     assert!(
         err.contains("The element type \"file\" must be terminated by the matching end-tag \"</file>\"."),
         "{err}"
@@ -121,8 +128,20 @@ fn xerces_error_positions() {
         ("<a b=\"<\"/>", 1, 7, "The value of attribute \"b\" associated with an element type \"a\" must not contain the '<' character."),
     ];
     for (doc, line, col, message) in cases {
-        let e = parse_document(doc).err().unwrap_or_else(|| panic!("{doc:?} parsed"));
+        let e = parse_document(doc, false).err().unwrap_or_else(|| panic!("{doc:?} parsed"));
         assert_eq!((e.line, e.col, e.message.as_str()), (line, col, message), "{doc:?}");
+    }
+}
+
+/// 2.0.0 sets Xerces' `disallow-doctype-decl`; positions recorded from the 2.0.0 jar.
+#[test]
+fn doctype_is_disallowed_since_2_0() {
+    use ktrs_cli::ktlint::baseline::xml::parse_document;
+    let message = "DOCTYPE is disallowed when the feature \"http://apache.org/xml/features/disallow-doctype-decl\" set to true.";
+    for (doc, line, col) in [("<?xml version=\"1.0\"?>\n<!DOCTYPE baseline>\n<baseline/>", 2, 10), ("\n  <!DOCTYPE x><baseline/>", 2, 12)] {
+        let e = parse_document(doc, true).err().unwrap_or_else(|| panic!("{doc:?} parsed"));
+        assert_eq!((e.line, e.col, e.message.as_str()), (line, col, message), "{doc:?}");
+        assert!(parse_document(doc, false).is_ok(), "{doc:?}");
     }
 }
 
@@ -134,10 +153,14 @@ fn empty_file() {
 
 #[test]
 fn missing_number_is_a_number_format_exception() {
-    let (baseline, out, err, exists) = load(Some(r#"<baseline><file name="a"><error column="1" source="x"/></file></baseline>"#));
+    let content = r#"<baseline><file name="a"><error column="1" source="x"/></file></baseline>"#;
+    let (baseline, out, err, exists) = load(Some(content));
     assert_eq!(baseline.status, BaselineStatus::Invalid);
-    assert!(out.contains("-- For input string: \"\""), "{out}");
+    assert!(out.contains("-- Unable to parse baseline file: baseline.xml"), "{out}");
     assert_eq!((err.as_str(), exists), ("", false));
+    let (baseline, out, _, exists) = load_as(Some(content), KtlintVersion::V1_8);
+    assert_eq!((baseline.status, exists), (BaselineStatus::Invalid, false));
+    assert!(out.trim_end().ends_with("-- For input string: \"\"") &&!out.contains("has been deleted"), "{out}");
 }
 
 #[test]

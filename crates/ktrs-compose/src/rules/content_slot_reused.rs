@@ -24,7 +24,7 @@ impl ComposeKtVisitor for ContentSlotReused {
             .filter(|slot| find_not_shadowed_usages_of(ast, function, *slot).len() >= 2)
             .collect();
         for slot in slots_with_multiple_usages {
-            emitter.report(ast, slot.node(), CONTENT_SLOTS_SHOULD_NOT_BE_REUSED, false);
+            emitter.report(ast, slot.node(), CONTENT_SLOTS_SHOULD_NOT_BE_REUSED, None);
         }
     }
 }

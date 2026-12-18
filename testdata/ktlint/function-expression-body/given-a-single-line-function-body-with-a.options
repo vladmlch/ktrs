@@ -1,0 +1,4 @@
+rules=standard:function-expression-body
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=FunctionExpressionBodyRuleTest.Given a single line function body with a return statement

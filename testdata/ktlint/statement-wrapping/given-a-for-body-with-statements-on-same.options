@@ -1,4 +1,4 @@
 rules=standard:statement-wrapping
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=StatementWrappingRuleTest.Given a for-body with statements on same line as lbrace and rbrace

@@ -1,9 +1,9 @@
-//! Port of `TrailingCommas.kt` (lines 32-162): detects trailing commas or elements that should have them.
+//! Port of `TrailingCommas.kt` (lines 34-174): detects trailing commas or elements that should have them.
 
 use ktrs_psi::{
     KtClassBody, KtCollectionLiteralExpression, KtElement, KtEnumEntry, KtFunctionLiteral, KtLambdaExpression,
-    KtParameterList, KtTypeArgumentList, KtTypeParameterList, KtValueArgumentList, KtWhenEntry, LeafPsiElement,
-    PsiComment, PsiElement, PsiWhiteSpace,
+    KtParameterList, KtTypeArgumentList, KtTypeParameterList, KtValueArgument, KtValueArgumentList, KtWhenEntry,
+    LeafPsiElement, PsiComment, PsiElement, PsiWhiteSpace,
 };
 use ktrs_syntax::SyntaxKind;
 
@@ -91,6 +91,9 @@ impl Suggestor {
         if list.items.is_empty() {
             return; // Never insert commas to empty lists
         }
+        if matches!(&list.items[..], [item] if is_block_like(item)) {
+            return; // Never insert commas to a single block-like item lists
+        }
         if list.trailing_comma.is_some() {
             return; // Never insert a comma if there already is one somehow
         }
@@ -154,4 +157,10 @@ fn left_leaf_ignoring_comments_and_whitespace(element: &PsiElement) -> PsiElemen
         }
     }
     element.clone()
+}
+
+fn is_block_like(element: &PsiElement) -> bool {
+    element.cast::<KtValueArgument>().is_some_and(|it| {
+        it.argument_expression().is_some_and(|e| e.is::<KtLambdaExpression>()) && it.argument_name().is_none()
+    })
 }

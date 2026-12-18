@@ -1,4 +1,4 @@
-//! Port of ktfmt's `cli` package (v0.65): the `ktfmt` binary's flags, messages and exit codes.
+//! Port of ktfmt's `cli` package (v0.65.1): the `ktfmt` binary's flags, messages and exit codes.
 //!
 //! Deviations:
 //! - `--experimental-engine` (undocumented upstream, absent from `--help`) prints upstream's warning and is then

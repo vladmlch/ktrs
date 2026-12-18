@@ -1,4 +1,4 @@
 rules=standard:no-empty-class-body
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoEmptyClassBodyRuleTest.Given a class declaration with a companion object with empty body then do not return lint errors

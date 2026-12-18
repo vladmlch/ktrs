@@ -1,6 +1,6 @@
-2:13	standard:wrapping	auto	Missing newline after "("
-3:7	standard:wrapping	auto	Missing newline before ")"
-4:13	standard:wrapping	auto	Missing newline after "("
-5:20	standard:wrapping	auto	Missing newline before ")"
-6:13	standard:wrapping	auto	Missing newline after "("
-7:20	standard:wrapping	auto	Missing newline before ")"
+2:13	standard:wrapping	auto	Missing newline after '('
+3:7	standard:wrapping	auto	Missing newline before ')'
+4:13	standard:wrapping	auto	Missing newline after '('
+5:20	standard:wrapping	auto	Missing newline before ')'
+6:13	standard:wrapping	auto	Missing newline after '('
+7:20	standard:wrapping	auto	Missing newline before ')'

@@ -1,4 +1,4 @@
-2:13	standard:wrapping	auto	Missing newline after "("
-1:1	standard:wrapping	auto	Missing newline before ")"
+2:13	standard:wrapping	auto	Missing newline after '('
+1:1	standard:wrapping	auto	Missing newline before ')'
 6:11	standard:wrapping	auto	Missing newline before """
 6:12	standard:indent	auto	Unexpected indent of multiline string closing quotes

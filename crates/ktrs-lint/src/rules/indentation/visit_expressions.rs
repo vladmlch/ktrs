@@ -142,7 +142,8 @@ impl IndentationRule {
         // https://youtrack.jetbrains.com/issue/KTIJ-14859/Too-little-indentation-inside-the-brackets-in-multiple-annotations-with-the-same-target
         if let Some(rbracket) = ast
             .parent(node)
-            .filter(|&it| ast.element_type(it) != ANNOTATION)
+            // 1.8 skips annotations in every code style (#3508)
+            .filter(|&it| !(ast.element_type(it) == ANNOTATION && (self.ktlint_version.is_1_8() || !self.is_official())))
             .and_then(|it| ast.find_child_by_type(it, RBRACKET))
         {
             self.start_indent_context(ast, node, Args::default().to(rbracket).first_child_indent("").last_child_indent(""));

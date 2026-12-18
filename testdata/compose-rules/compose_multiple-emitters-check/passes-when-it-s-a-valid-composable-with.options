@@ -1,5 +1,4 @@
-ktlint=1.8
 rules=compose:multiple-emitters-check
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=MultipleContentEmittersCheckTest.passes when it's a valid composable with a nested function

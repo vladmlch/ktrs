@@ -2,7 +2,7 @@
   "name": "ktrs",
   "displayName": "ktrs: ktlint + ktfmt for Kotlin",
   "description": "ktlint diagnostics, quick fixes and ktfmt or ktlint formatting for Kotlin, from a native language server (ktrs lsp).",
-  "version": "0.5.1",
+  "version": "0.5.3",
   "publisher": "hexay",
   "license": "(MIT OR Apache-2.0)",
   "repository": {

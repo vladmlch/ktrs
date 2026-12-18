@@ -1,0 +1,4 @@
+rules=standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=IndentationRuleTest.Given an enumeration class.Given an enumeration class with space indentation

@@ -99,7 +99,7 @@ fn rewrite_id(s: &Script, i: usize, new_id: &str, version: &str, edits: &mut Edi
     true
 }
 
-/// ktlint-gradle's `ktlint { version = ".." }`: the drop-in runs only 1.8.0 and 2.0.0-ALPHA-4.
+/// ktlint-gradle's `ktlint { version = ".." }`: the drop-in runs only 1.8.0 and 2.0.0.
 pub(crate) fn check_ktlint_version(s: &Script, notes: &mut Notes) {
     for open in (0..s.toks.len()).filter(|&o| s.is_punct(o, '{')) {
         let is_ktlint = s.block_name(open) == Some("ktlint") || s.block_type_arg(open) == Some("KtlintExtension");
@@ -123,7 +123,7 @@ pub(crate) fn check_ktlint_version(s: &Script, notes: &mut Notes) {
             };
             if let Some(v) = s.plain_str(value).filter(|v| !VERSIONS_2_0_AND_1_8.contains(v)) {
                 notes.gradle(format!(
-                    "ktlint {{ version = \"{v}\" }}: the ktlint-gradle drop-in runs only 1.8.0 or 2.0.0-ALPHA-4; pick one"
+                    "ktlint {{ version = \"{v}\" }}: the ktlint-gradle drop-in runs only 1.8.0 or 2.0.0; pick one"
                 ));
             }
         }

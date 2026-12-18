@@ -1,4 +1,4 @@
 rules=standard:indent
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=IndentationRuleTest.Issue1350 - Given a for-loop.Issue 1350 - Given a for-loop with a multiline expression then indent that expression normally

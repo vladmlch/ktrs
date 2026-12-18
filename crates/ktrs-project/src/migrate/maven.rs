@@ -1,4 +1,4 @@
-//! Maven (README "Integrations > Maven"): gantsign's ktlint-maven-plugin -> `io.github.hexay:
+//! Maven (docs/build-tools.md): gantsign's ktlint-maven-plugin -> `io.github.hexay:
 //! ktrs-ktlint-maven-plugin`; Spotless `<kotlin>` `<ktfmt>`/`<ktlint>` get `implementation=` and the plugin the
 //! `io.github.hexay:ktrs` dependency.
 
@@ -101,7 +101,7 @@ fn spotless(doc: &mut Doc, plugin: &El, src: &str, props: &HashMap<String, Strin
                 };
                 if !ok {
                     notes.maven(format!(
-                        "Spotless <{}> version {raw}: ktrs matches ktfmt 0.65 and ktlint 1.8.0 / 2.0.0-ALPHA-4; change or drop <version>, then rerun",
+                        "Spotless <{}> version {raw}: ktrs matches ktfmt 0.65.1 and ktlint 1.8.0 / 2.0.0; change or drop <version>, then rerun",
                         step.name
                     ));
                     continue;

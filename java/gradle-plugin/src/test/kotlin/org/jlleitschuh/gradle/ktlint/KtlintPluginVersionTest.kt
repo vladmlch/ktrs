@@ -78,7 +78,7 @@ class KtlintPluginVersionTest : AbstractPluginTest() {
 
             buildAndFail(CHECK_PARENT_TASK_NAME) {
                 assertThat(task(":${LoadReportersTask.TASK_NAME}")?.outcome).isEqualTo(TaskOutcome.FAILED)
-                assertThat(output).contains("ktrs runs ktlint 1.8.0 or 2.0.0-ALPHA-4, not ktlint 1.5.0")
+                assertThat(output).contains("ktrs runs ktlint 1.8.0 or 2.0.0, not ktlint 1.5.0")
             }
         }
     }

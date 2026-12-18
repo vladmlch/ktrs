@@ -5,8 +5,8 @@ use std::sync::LazyLock;
 use ktrs_ast::{Ast, NodeId};
 use ktrs_editorconfig::{EnumValue, PropertyType};
 use ktrs_syntax::SyntaxKind::{
-    CLASS_BODY, CONST_KEYWORD, FILE, GET_KEYWORD, IDENTIFIER, OBJECT_DECLARATION, OVERRIDE_KEYWORD, PROPERTY, PROPERTY_ACCESSOR,
-    VAL_KEYWORD,
+    CLASS_BODY, COMPANION_BLOCK, CONST_KEYWORD, FILE, GET_KEYWORD, IDENTIFIER, OBJECT_DECLARATION, OVERRIDE_KEYWORD, PROPERTY,
+    PROPERTY_ACCESSOR, VAL_KEYWORD,
 };
 
 use crate::ast_node_extension::AstNodeExtension;
@@ -120,7 +120,10 @@ fn contains_val_keyword(ast: &Ast, node: NodeId) -> bool {
 
 fn is_object_value(ast: &Ast, node: NodeId) -> bool {
     ast.parent(node).map(|it| ast.element_type(it)) == Some(CLASS_BODY)
-        && ast.parent(node).and_then(|it| ast.parent(it)).map(|it| ast.element_type(it)) == Some(OBJECT_DECLARATION)
+        && matches!(
+            ast.parent(node).and_then(|it| ast.parent(it)).map(|it| ast.element_type(it)),
+            Some(OBJECT_DECLARATION | COMPANION_BLOCK)
+        )
         && contains_val_keyword(ast, node)
         && !ast.has_modifier(node, OVERRIDE_KEYWORD)
 }

@@ -1,0 +1,4 @@
+rules=standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=IndentationRuleTest.Given a comment on a separate line after the function body expression.Given an EOL comment directly below a function body expression than indent that comment on same indent as expression

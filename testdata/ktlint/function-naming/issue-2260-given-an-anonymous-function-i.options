@@ -1,4 +1,4 @@
 rules=standard:function-naming
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionNamingRuleTest.Issue 2260 - Given an anonymous function in a property assignment

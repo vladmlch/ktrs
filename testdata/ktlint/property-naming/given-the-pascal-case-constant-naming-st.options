@@ -1,5 +1,5 @@
 rules=standard:property-naming
-ec.ktlint_property_naming_constant_naming=pascal_case
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_property_naming_constant_naming=PASCAL_CASE
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=PropertyNamingRuleTest.Given the pascal_case constant naming style, and a const property name not in pascal_case notation then do emit

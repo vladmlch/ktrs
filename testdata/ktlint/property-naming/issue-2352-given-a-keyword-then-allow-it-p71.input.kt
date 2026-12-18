@@ -1,5 +1,5 @@
-var `annotation` = "some-value"
+var `external` = "some-value"
 fun foo() {
-    var `annotation` = "some-value"
-    val `annotation` = "some-value"
+    var `external` = "some-value"
+    val `external` = "some-value"
 }

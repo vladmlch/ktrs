@@ -1,1 +1,1 @@
-fun `value`() = "foo"
+fun `data`() = "foo"

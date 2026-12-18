@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Checks out the pinned ktlint (third_party/ktlint, gitignored) and fetches its CLI fat jar into
 # tools/ktlint-oracle/lib (gitignored). The fat jar carries everything the oracle needs: rule engine,
-# standard rule set, the embedded Kotlin compiler (2.4.10 for 2.0.0-ALPHA-4) and kotlin-stdlib.
+# standard rule set, the embedded Kotlin compiler (2.5.0 for 2.0.0) and kotlin-stdlib.
 set -euo pipefail
-KTLINT_TAG=2.0.0-ALPHA-4
+KTLINT_TAG=2.0.0
 root="$(cd "$(dirname "$0")/.." && pwd)"
 
 dir="$root/third_party/ktlint"

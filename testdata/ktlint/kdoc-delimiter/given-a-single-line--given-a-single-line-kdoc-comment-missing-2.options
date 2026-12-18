@@ -1,0 +1,4 @@
+rules=standard:kdoc-delimiter
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given a single-line KDoc comment with incorrect spacing.Given a single-line KDoc comment missing the leading space then reformat

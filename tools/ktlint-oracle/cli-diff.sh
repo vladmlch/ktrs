@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Differential test of the `ktlint` drop-in (crates/ktrs-cli/src/ktlint) against the ktlint 2.0.0-ALPHA-4 CLI jar.
+# Differential test of the `ktlint` drop-in (crates/ktrs-cli/src/ktlint) against the ktlint CLI jar sync-ktlint.sh pins.
 #   cli-diff.sh [path/to/ktlint-binary]   (default: target/release/ktlint, else target/debug/ktlint)
 # Each scenario runs both tools on a fresh copy of the same fixture tree, from inside it, and compares
 # stdout, stderr (log timestamps, the fixture's path and JVM stack frames masked), the exit code and the
@@ -23,7 +23,8 @@ if [[ $version == 1.8 ]]; then
     https://repo1.maven.org/maven2/com/pinterest/ktlint/ktlint-cli/1.8.0/ktlint-cli-1.8.0-all.jar
   provider=com.pinterest.ktlint.ruleset.standard.StandardRuleSetProvider
 else
-  jar=${JAR:-$here/lib/ktlint-cli-2.0.0-ALPHA-4-all.jar}
+  tag=$(sed -n 's/^KTLINT_TAG=//p' "$repo/tools/sync-ktlint.sh")
+  jar=${JAR:-$here/lib/ktlint-cli-$tag-all.jar}
   [[ -f $jar ]] || "$repo/tools/sync-ktlint.sh" >&2
   provider=io.github.ktlint.core.ruleset.standard.StandardRuleSetProvider
 fi
@@ -188,6 +189,11 @@ scenario build_dir "" "" --relative build
 scenario kts "" "" --relative src/build.gradle.kts
 scenario crlf "" "" --relative src/Crlf.kt
 scenario editorconfig_nested "" "" --relative ec
+# 2.0.0 walks for existing files too once there is a glob: walk order, no duplicates, hidden directories skipped.
+scenario file_and_glob "" "" --relative src/sub/B.kt 'src/*.kt'
+scenario file_twice_and_glob "" "" --relative src/A.kt src/A.kt 'src/sub/*.kt'
+scenario hidden_file_and_glob "" "" --relative .hidden/D.kt 'src/*.kt'
+scenario file_and_negation "" "" --relative src/A.kt '!src/sub/**'
 
 # Lint and format.
 scenario format "" "" -F src
@@ -199,6 +205,8 @@ scenario lint_ignore "" "" --ignore-autocorrect-failures --relative src
 scenario format_force_lint "" "" -F --force-lint-after-format --relative src
 scenario format_limit "" "" -F --limit=1 --relative src/A.kt
 scenario limit "" "" --limit=2 --relative src
+scenario format_no_rerun "" "" -F --no-rerun-format-after-autocorrect --relative src
+scenario typo_no_rerun "" "" --no-rerun-format src
 
 # Engine output: a rule crash (indent's "Stack should be empty", format only), a file that doesn't converge in
 # 3 format runs, the engine's own warnings. Inputs: corpus files in cli-diff-data/ (Apache-2.0).
@@ -213,6 +221,13 @@ scenario crash_stdin crash/example-flow-09.kt "$crash" --stdin -F
 scenario converge_format "" "$converge" -F --relative converge
 scenario converge_stdin converge/AndroidDnsTest.kt "$converge" --stdin -F
 scenario converge_lint "" "$converge" --relative converge
+# Does not settle on 2.0.0 (a format run finds violations and leaves the text as is); wildcard import is reported twice.
+not_converging='mkdir -p nc && printf '\''import a.*\n\nfun f(a: Boolean) {\n    if (a) {\n        g()\n    } else @Suppress("UnstableApiUsage") {\n        h()\n    }\n}\n'\'' > nc/NotConverging.kt'
+scenario not_converging_format "" "$not_converging" -F --relative nc
+scenario not_converging_format_abs "" "$not_converging" -F nc
+scenario not_converging_no_rerun "" "$not_converging" -F --no-rerun-format-after-autocorrect --relative nc
+scenario not_converging_json "" "$not_converging" -F --relative --reporter=json nc
+scenario not_converging_stdin nc/NotConverging.kt "$not_converging" --stdin -F
 scenario suppression_disabled "" "printf 'ktlint_internal_ktlint-suppression = disabled\n' >> .editorconfig" --relative src/A.kt
 
 # Reporters.
@@ -249,40 +264,8 @@ scenario color_group "" "" --color '--reporter=plain?group_by_file' --relative s
 # Stdin, patterns from stdin, editor integrations.
 source "$here/cli-diff-stdin.sh"
 
-# Baseline, .editorconfig defaults, rule sets.
-scenario baseline_create "" "" --relative --baseline=bl.xml src
-scenario baseline_create_abs "" "" --baseline=out/bl.xml src
-scenario baseline_valid "" "$baseline_xml" --relative --baseline=bl.xml src
-scenario baseline_valid_abs "" "$baseline_xml" --baseline=bl.xml src
-scenario baseline_format "" "$baseline_xml" -F --relative --baseline=bl.xml src
-scenario baseline_garbage "" "printf 'garbage<' > bl.xml" --relative --baseline=bl.xml src
-scenario baseline_truncated "" "printf '<baseline><file name=\"a\">' > bl.xml" --relative --baseline=bl.xml src
-scenario baseline_empty "" ": > bl.xml" --relative --baseline=bl.xml src
-scenario baseline_bad_line "" "printf '<baseline><file name=\"src/A.kt\"><error line=\"x\" column=\"1\" source=\"s\"/></file></baseline>' > bl.xml" --relative --baseline=bl.xml src
-scenario editorconfig_missing "" "" --relative --editorconfig=nothere src/A.kt
-scenario editorconfig_file "" "" --relative --editorconfig=alt-editorconfig src/A.kt
-scenario editorconfig_dir "" "" --relative --editorconfig=ec src/A.kt
-scenario ruleset_missing "" "" -R nothere.jar src
-scenario ruleset_not_jar "" "" -R src/A.kt src
-scenario ruleset_debug "" "" -R src/A.kt --log-level=debug src
-scenario ruleset_two "" "" --ruleset=src/A.kt,nothere.jar src
-# A real rule set JAR (RULESET_JAR=<path>): a compose-rules release ktrs runs natively, or any other, which ktrs
-# hands to the ktlint jar (this script's $jar, through KTRS_KTLINT_JAR).
-if [[ -n ${RULESET_JAR:-} ]]; then
-  rs=$RULESET_JAR; command -v cygpath >/dev/null && rs=$(cygpath -m "$rs")
-  export KTRS_KTLINT_JAR="$jar"
-  [[ -n $bundled ]] && export JAVA_HOME="${bundled%/bin}"
-  compose_kt='printf "@Composable\nfun Screen(modifier: Modifier, text: String) {\n    Text(text)\n    Text(text)\n}\n\n@Preview\n@Composable\nfun ScreenPreview(m: Modifier = Modifier) {\n    Row(modifier = m) {}\n}\n" > src/Compose.kt'
-  scenario ruleset_jar_lint "" "$compose_kt" -R "$rs" --relative src
-  scenario ruleset_jar_format "" "$compose_kt" -R "$rs" -F --relative src
-  scenario ruleset_jar_json "" "$compose_kt" -R "$rs" --reporter=json src
-  scenario ruleset_jar_stdin src/Compose.kt "$compose_kt" -R "$rs" --stdin
-  scenario ruleset_jar_stdin_format src/Compose.kt "$compose_kt" -R "$rs" --stdin -F
-  scenario ruleset_jar_ale src/Compose.kt "$compose_kt" --ruleset "$rs" --stdin
-  scenario ruleset_jar_ale_fix src/Compose.kt "$compose_kt" --ruleset "$rs" --stdin --format
-  scenario ruleset_jar_disabled "" "$compose_kt && printf 'ktlint_compose = disabled\n' >> .editorconfig" -R "$rs" --relative src
-  scenario ruleset_jar_gen "" "" -R "$rs" generateEditorConfig --code-style=ktlint_official
-fi
+# Baseline, .editorconfig defaults, rule sets (RULESET_JAR).
+source "$here/cli-diff-config.sh"
 
 # Subcommands.
 scenario gen_missing "" "" generateEditorConfig

@@ -1,5 +1,5 @@
 class Foo {
-    private val elementList: List<Element>
+    public val elementList: List<Element>
         get() = _elementList
 
     private companion object {

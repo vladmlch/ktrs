@@ -1,4 +1,4 @@
 rules=standard:curly-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=SpacingAroundCurlyRuleTest.Given an opening curly brace on the same line as the controlling statement.Given a do-while-statement with the opening curly brace on a new line

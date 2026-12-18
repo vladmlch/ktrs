@@ -1,5 +1,5 @@
 rules=standard:property-wrapping,standard:max-line-length
 ec.max_line_length=46
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=PropertyWrappingRuleTest.Given that the type does not fit on the same line as the variable name

@@ -1,4 +1,4 @@
 rules=standard:indent,standard:chain-wrapping
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=IndentationRuleTest.Issue 1993 - An or operator at start of line followed by a dot qualified expressions should not throw an exception

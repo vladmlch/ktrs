@@ -1,1 +1,1 @@
-3:21	standard:string-template	auto	Redundant ".toString()" call in string template
+3:21	standard:string-template	auto	Redundant '.toString()' call in string template

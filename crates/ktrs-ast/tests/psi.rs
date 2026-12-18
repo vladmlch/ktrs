@@ -1,4 +1,4 @@
-//! Typed PSI over the mutable AST, against the compiler's PSI (psi-api sources; the ALPHA-4 jar's 2.4.10
+//! Typed PSI over the mutable AST, against the compiler's PSI (psi-api sources; the ktlint jar's
 //! bytecode for `KtImportDirective`, `KtNamedFunction`, `KtWhenEntry`, `ImportPath`).
 
 mod common;
@@ -102,8 +102,11 @@ fn is_kt_annotated_by_element_type() {
     assert!(!psi::is_kt_annotated(&a, find(&a, FUN_KEYWORD, 0)));
     let ws = find(&a, WHITE_SPACE, 0);
     assert!(panics(|| psi::is_kt_annotated(&a, ws)));
-    let b = ast("fun f() {}");
-    assert!(panics(|| psi::is_kt_annotated(&b, find(&b, BLOCK, 0))), "a lazy type in the jar's 2.4.10");
+    // ktlint #3510: a lazy-parseable type answers since 2.0.0, and threw before.
+    let mut b = ast("fun f() {}");
+    assert!(!psi::is_kt_annotated(&b, find(&b, BLOCK, 0)));
+    b.set_embedded_kotlin(psi::EmbeddedKotlin::V2_2_21);
+    assert!(panics(|| psi::is_kt_annotated(&b, find(&b, BLOCK, 0))));
 }
 
 fn panics<T>(f: impl FnOnce() -> T) -> bool {

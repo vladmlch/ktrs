@@ -1,5 +1,5 @@
-var `dynamic` = "some-value"
+var `vararg` = "some-value"
 fun foo() {
-    var `dynamic` = "some-value"
-    val `dynamic` = "some-value"
+    var `vararg` = "some-value"
+    val `vararg` = "some-value"
 }

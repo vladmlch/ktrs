@@ -1,4 +1,4 @@
 rules=standard:comment-wrapping
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=CommentWrappingRuleTest.Given a block comment followed by a code element on the same line.Given a comment followed by a property but not separated with space

@@ -1,1 +1,1 @@
-class `expect`
+class `suspend`

@@ -1,0 +1,1 @@
+3:71	standard:kdoc-delimiter	manual	Closing '*/' of a multi-line KDoc comment should not be preceded by any other text on the same line

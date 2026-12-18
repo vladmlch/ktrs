@@ -46,7 +46,7 @@ run lint 0 build //src/... "${aspect[@]}"
 check "violation: exit code 1" exits 1 "$out.out.exit_code"
 # The human report is coloured; the SARIF one is rebuilt by rules_lint from ktlint's plain rows.
 check "violation: reports op-spacing" has "$out.out" "(standard:op-spacing)"
-check "violation: SARIF report has the message" has "$out.report" "No whitespace expected in empty parameter list (standard:function-signature)"
+check "violation: SARIF report has the message" has "$out.report" "No whitespace expected in empty parameter list (can be auto-corrected) (standard:function-signature)"
 check "violation: SARIF report has the path" has "$out.report" '"uri": "src/Violation.kt"'
 check "violation: the declared .editorconfig disables no-wildcard-imports" lacks "$out.out" "no-wildcard-imports"
 check "violation: only its own srcs are linted" lacks "$out.out" "Clean.kt"

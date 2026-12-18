@@ -1,4 +1,4 @@
-3:9	standard:op-spacing	auto	Missing spacing after "+="
-4:9	standard:op-spacing	auto	Missing spacing after "-="
-5:9	standard:op-spacing	auto	Missing spacing after "/="
-6:9	standard:op-spacing	auto	Missing spacing after "*="
+3:9	standard:op-spacing	auto	Missing spacing after '+='
+4:9	standard:op-spacing	auto	Missing spacing after '-='
+5:9	standard:op-spacing	auto	Missing spacing after '/='
+6:9	standard:op-spacing	auto	Missing spacing after '*='

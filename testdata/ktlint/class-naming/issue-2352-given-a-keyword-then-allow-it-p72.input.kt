@@ -1,1 +1,1 @@
-class `crossinline`
+class `annotation`

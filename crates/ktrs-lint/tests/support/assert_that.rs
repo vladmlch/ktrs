@@ -164,7 +164,8 @@ impl AssertThat {
         let mut errors = Vec::new();
         let formatted = self
             .engine()
-            .format(&self.snippet(), &mut |e| {
+            // `rerunAfterAutocorrect = false`: `withRerunFormatAfterAutocorrect` is not ported (no test here uses it).
+            .format_with(&self.snippet(), false, &mut |_| {}, &mut |e| {
                 errors.push(e.clone());
                 AutocorrectDecision::AllowAutocorrect
             })

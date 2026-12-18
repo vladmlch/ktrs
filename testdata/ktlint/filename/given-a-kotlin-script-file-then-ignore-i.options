@@ -1,5 +1,5 @@
 rules=standard:filename
 path=/project/some/path/Bar.kts
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FilenameRuleTest.Given a kotlin script file then ignore it

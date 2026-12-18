@@ -1,1 +1,1 @@
-fun `reified`() = "foo"
+fun `out`() = "foo"

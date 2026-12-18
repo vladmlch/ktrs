@@ -1,5 +1,5 @@
-var `tailrec` = "some-value"
+var `noinline` = "some-value"
 fun foo() {
-    var `tailrec` = "some-value"
-    val `tailrec` = "some-value"
+    var `noinline` = "some-value"
+    val `noinline` = "some-value"
 }

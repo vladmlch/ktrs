@@ -1,1 +1,2 @@
 1:11	standard:function-expression-body	auto	Function body should be replaced with body expression
+1:12	standard:function-signature	auto	First line of body expression fits on same line as function signature

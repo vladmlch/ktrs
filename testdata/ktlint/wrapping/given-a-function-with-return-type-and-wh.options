@@ -1,0 +1,4 @@
+rules=standard:wrapping,standard:max-line-length,standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=WrappingRuleTest.Given a function with return type and WHERE and unexpected newline before comma between type constraints 

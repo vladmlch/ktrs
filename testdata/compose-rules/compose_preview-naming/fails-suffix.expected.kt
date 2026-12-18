@@ -1,3 +1,0 @@
-@Preview
-@Composable
-fun APreview() { }

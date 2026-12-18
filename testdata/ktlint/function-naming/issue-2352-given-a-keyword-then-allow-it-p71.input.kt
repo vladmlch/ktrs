@@ -1,1 +1,1 @@
-fun `annotation`() = "foo"
+fun `external`() = "foo"

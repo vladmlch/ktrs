@@ -1,1 +1,1 @@
-class `const`
+class `infix`

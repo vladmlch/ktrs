@@ -1,4 +1,4 @@
-//! Port of the ktlint 2.0.0-ALPHA-4 CLI (`ktlint-cli`): the `ktlint` binary's flags, messages, reporters
+//! Port of the ktlint 2.0.0 CLI (`ktlint-cli`): the `ktlint` binary's flags, messages, reporters
 //! and exit codes, over ktrs-lint's engine and standard rules. Differential test: tools/ktlint-oracle/cli-diff.sh.
 //! With `--ktlint-version=1.8` (or `ktrs_ktlint_version = 1.8`) it is the 1.8.0 CLI instead: [`version`].
 //!
@@ -25,15 +25,16 @@ pub mod jpath;
 pub mod kotlinter;
 pub mod ktrs_only;
 pub mod ktlint_jar;
-mod legacy_rule_set;
 pub mod logger;
 mod parallel;
 mod patterns;
 mod process;
+mod process_exceptions;
 pub mod reporter;
 mod reporter_aggregator;
 mod run;
 pub(crate) use ktrs_compose::jar::sha256;
+mod subcommand_args;
 mod subcommands;
 pub mod version;
 

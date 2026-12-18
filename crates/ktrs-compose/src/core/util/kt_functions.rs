@@ -79,6 +79,6 @@ pub fn has_any_context_arguments(ast: &Ast, function: KtNamedFunction, kotlin: E
 fn context_parameters_or_empty(ast: &Ast, function: KtNamedFunction, kotlin: EmbeddedKotlin) -> Vec<NodeId> {
     match kotlin {
         EmbeddedKotlin::V2_2_21 => Vec::new(),
-        EmbeddedKotlin::V2_4_10 => function.context_parameters(ast).into_iter().map(|p| p.node()).collect(),
+        EmbeddedKotlin::V2_5_0 => function.context_parameters(ast).into_iter().map(|p| p.node()).collect(),
     }
 }

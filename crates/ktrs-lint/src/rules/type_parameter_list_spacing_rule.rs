@@ -2,12 +2,12 @@
 
 use ktrs_ast::{Ast, NodeId};
 use ktrs_syntax::SyntaxKind::{
-    CLASS, CLASS_BODY, CONSTRUCTOR_KEYWORD, EQ, FUN, GT, LT, PRIMARY_CONSTRUCTOR, TYPEALIAS, TYPE_PARAMETER_LIST,
+    CLASS, CLASS_BODY, CONSTRUCTOR_KEYWORD, EQ, FUN, GT, LT, PRIMARY_CONSTRUCTOR, PROPERTY, TYPEALIAS, TYPE_PARAMETER_LIST,
 };
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::AstNodeExtension;
-use crate::editorconfig::{INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, PropertyRef};
+use crate::editorconfig::{INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, KtlintVersion, PropertyRef};
 use crate::indent_config::IndentConfig;
 use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
@@ -17,11 +17,12 @@ const VISITED_TYPES: TokenSet = TokenSet::create(&[TYPE_PARAMETER_LIST]);
 /// Lints and formats the spacing before and after the angle brackets of a type parameter list.
 pub struct TypeParameterListSpacingRule {
     indent_config: IndentConfig,
+    ktlint_version: KtlintVersion,
 }
 
 impl TypeParameterListSpacingRule {
     pub fn new() -> TypeParameterListSpacingRule {
-        TypeParameterListSpacingRule { indent_config: IndentConfig::default_indent_config() }
+        TypeParameterListSpacingRule { indent_config: IndentConfig::default_indent_config(), ktlint_version: KtlintVersion::default() }
     }
 }
 
@@ -49,6 +50,7 @@ impl RuleV2 for TypeParameterListSpacingRule {
     }
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
         self.indent_config = IndentConfig::new(editor_config.get(&INDENT_STYLE_PROPERTY), editor_config.get(&INDENT_SIZE_PROPERTY));
     }
 
@@ -59,7 +61,9 @@ impl RuleV2 for TypeParameterListSpacingRule {
         match ast.parent(node).map(|p| ast.element_type(p)) {
             Some(CLASS) => visit_class_declaration(ast, node, emit),
             Some(TYPEALIAS) => visit_type_alias_declaration(ast, node, emit),
-            Some(FUN) => visit_function_declaration(ast, node, emit),
+            Some(FUN) => visit_function_or_property_declaration(ast, node, emit),
+            // 1.8 does not check the type parameter list of a property.
+            Some(PROPERTY) if !self.ktlint_version.is_1_8() => visit_function_or_property_declaration(ast, node, emit),
             _ => {}
         }
         self.visit_inside_type_parameter_list(ast, node, emit);
@@ -122,9 +126,10 @@ fn visit_type_alias_declaration(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>
     }
 }
 
-fn visit_function_declaration(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-    // Single space expected before type parameter list of function
+fn visit_function_or_property_declaration(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+    // Single space expected before type parameter list of function or property
     //    fun<T> foo(...)
+    //    val<T> List<T>.foo: T
     if let Some(prev_leaf) = ast.prev_leaf(node) {
         if ast.is_white_space(prev_leaf) {
             single_space_expected(ast, prev_leaf, emit);
@@ -134,9 +139,10 @@ fn visit_function_declaration(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) 
         }
     }
 
-    // Single space expected after type parameter list of function
+    // Single space expected after type parameter list of function or property
     //   fun <T>foo(...)
     //   fun <T>List<T>foo(...)
+    //   val <T>List<T>.foo: T
     let last_child_node = ast.last_child_node(node).expect("NullPointerException: lastChildNode");
     if let Some(next_sibling) = ast.next_leaf(last_child_node) {
         single_space_expected(ast, next_sibling, emit);

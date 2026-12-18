@@ -87,27 +87,50 @@ impl RuleV2 for FunctionLiteralRule {
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         if ast.element_type(node) == FUNCTION_LITERAL {
-            if let Some(it) = ast.find_child_by_type(node, VALUE_PARAMETER_LIST) {
-                self.visit_value_parameter_list(ast, it, emit);
-            }
-            if let Some(it) = ast.find_child_by_type(node, ARROW) {
-                rewrite::visit_arrow(ast, it, emit);
-            }
-            if let Some(it) = ast.find_child_by_type(node, BLOCK) {
-                self.visit_block(ast, it, emit);
+            if self.ktlint_version.is_1_8() {
+                self.visit_function_literal_1_8(ast, node, emit);
+            } else {
+                self.visit_function_literal(ast, node, emit);
             }
         }
     }
 }
 
 impl FunctionLiteralRule {
+    fn visit_function_literal(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        let value_parameter_list = ast.find_child_by_type(node, VALUE_PARAMETER_LIST);
+        if value_parameter_list.is_some_and(|it| rewrite::has_empty_parameter_list(ast, it)) {
+            if rewrite::has_redundant_arrow(ast, node) {
+                rewrite::remove_all_between_lbrace_and_arrow(ast, node, emit);
+            }
+        } else if let Some(it) = value_parameter_list {
+            self.visit_value_parameter_list(ast, it, emit);
+        }
+        if let Some(it) = ast.find_child_by_type(node, BLOCK) {
+            self.visit_block(ast, it, emit);
+        }
+    }
+
+    /// 1.8.0's `beforeVisitChildNodes` body: the arrow of an empty parameter list is judged by `visitArrow`.
+    fn visit_function_literal_1_8(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        if let Some(it) = ast.find_child_by_type(node, VALUE_PARAMETER_LIST) {
+            self.visit_value_parameter_list(ast, it, emit);
+        }
+        if let Some(it) = ast.find_child_by_type(node, ARROW) {
+            rewrite::visit_arrow_1_8(ast, it, emit);
+        }
+        if let Some(it) = ast.find_child_by_type(node, BLOCK) {
+            self.visit_block(ast, it, emit);
+        }
+    }
+
     fn visit_value_parameter_list(&self, ast: &mut Ast, parameter_list: NodeId, emit: &mut Emit<'_>) {
         let value_parameters = ast.children(parameter_list).filter(|&it| ast.element_type(it) == VALUE_PARAMETER).count();
         if value_parameters > 1 || self.wrap_first_parameter_to_newline(ast, parameter_list) {
             if ast.text_contains(parameter_list, '\n') || self.does_not_fit_on_same_line_as_start_of_function_literal(ast, parameter_list) {
                 self.rewrite_to_multiline_parameter_list(ast, parameter_list, emit);
             } else {
-                rewrite::rewrite_to_single_line_function_literal(ast, parameter_list, emit);
+                rewrite::rewrite_to_single_line_parameter_list(ast, parameter_list, emit);
             }
         } else if ast.text_contains(parameter_list, '\n') {
             // Allow a single parameter which is multiline itself (e.g. an annotated type):
@@ -120,7 +143,7 @@ impl FunctionLiteralRule {
             //    }
         } else {
             // Disallow `{\n bar ->` and `{ bar\n ->`
-            rewrite::rewrite_to_single_line_function_literal(ast, parameter_list, emit);
+            rewrite::rewrite_to_single_line_parameter_list(ast, parameter_list, emit);
         }
     }
 

@@ -4,6 +4,9 @@ use ktrs_editorconfig::{EnumValue, PropertyValue};
 
 /// `SafeEnumValueParser`: ec4j's enum parser, but the value is trimmed first (an EOL comment after a
 /// value leaves its separating space behind).
+// Gotcha: 2.0.0 upper-cased the enum constants (`RuleExecution.ENABLED`) and upper-cases the value to match.
+// [`EnumValue::name`] stays the `.editorconfig` spelling (lower case), which 1.8 prints verbatim and 2.0.0
+// lower-cases wherever it prints one; only the message of `IllegalArgumentException` shows the constant.
 pub fn safe_enum_value_parser<E: EnumValue>(_name: &str, value: Option<&str>) -> PropertyValue<E> {
     match value {
         None => PropertyValue::invalid(
@@ -14,7 +17,12 @@ pub fn safe_enum_value_parser<E: EnumValue>(_name: &str, value: Option<&str>) ->
             Some(e) => PropertyValue::valid(value, Some(e)),
             None => PropertyValue::invalid(
                 value,
-                format!("Unexpected parsed \"{v}\" for enum {}", E::ENUM_TYPE_NAME),
+                format!(
+                    "Unexpected parsed \"{v}\" for enum {enum_type}: No enum constant {}.{}",
+                    E::ENUM_TYPE_NAME.replace('$', "."),
+                    v.trim().to_uppercase(),
+                    enum_type = E::ENUM_TYPE_NAME,
+                ),
             ),
         },
     }

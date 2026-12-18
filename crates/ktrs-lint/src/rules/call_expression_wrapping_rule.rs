@@ -3,7 +3,7 @@
 use ktrs_ast::{Ast, NodeId};
 use ktrs_syntax::SyntaxKind::{
     ARROW, CALL_EXPRESSION, FUNCTION_LITERAL, LAMBDA_ARGUMENT, LAMBDA_EXPRESSION, LBRACE, LPAR, RBRACE, REFERENCE_EXPRESSION, RPAR,
-    VALUE_ARGUMENT_LIST,
+    STRING_TEMPLATE, VALUE_ARGUMENT_LIST,
 };
 
 use crate::ast_node_edit::AstNodeEdit;
@@ -12,6 +12,7 @@ use crate::editorconfig::{INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, MAX_LINE_
 use crate::indent_config::IndentConfig;
 use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
+use crate::rules::max_line_length_rule::max_line_length;
 
 pub struct CallExpressionWrappingRule {
     indent_config: IndentConfig,
@@ -60,14 +61,13 @@ impl RuleV2 for CallExpressionWrappingRule {
         true
     }
 
-    // Upstream reads the raw property here, not `maxLineLength()`.
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
         self.indent_config = IndentConfig::new(editor_config.get(&INDENT_STYLE_PROPERTY), editor_config.get(&INDENT_SIZE_PROPERTY));
-        self.max_line_length = editor_config.get(&MAX_LINE_LENGTH_PROPERTY);
+        self.max_line_length = max_line_length(editor_config);
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        if ast.element_type(node) == CALL_EXPRESSION {
+        if ast.element_type(node) == CALL_EXPRESSION && !ast.text_contains(node, '\n') {
             self.visit_call_expression(ast, node, emit);
         }
     }
@@ -75,6 +75,10 @@ impl RuleV2 for CallExpressionWrappingRule {
 
 impl CallExpressionWrappingRule {
     fn visit_call_expression(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        // Ignore call expressions inside string template as strings are allowed to exceed max-line-length
+        if ast.find_parent_by_type(node, STRING_TEMPLATE).is_some() {
+            return;
+        }
         if let Some(it) = ast
             .find_child_by_type(node, REFERENCE_EXPRESSION)
             .and_then(|it| ast.next_sibling_matching(it, |it| ast.element_type(it) == VALUE_ARGUMENT_LIST))
@@ -88,7 +92,7 @@ impl CallExpressionWrappingRule {
 
     fn visit_reference_expression_value_argument_list(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         require(ast.element_type(node) == VALUE_ARGUMENT_LIST);
-        if ast.text_contains(node, '\n') || self.exceeds_max_line_length(ast, node, ast.last_child_leaf_or_self(node)) {
+        if self.exceeds_max_line_length(ast, node, ast.last_child_leaf_or_self(node)) {
             if let Some(lpar) =
                 ast.find_child_by_type(node, LPAR).filter(|&it| !ast.is_white_space_with_newline(ast.next_sibling(it)))
             {
@@ -110,7 +114,7 @@ impl CallExpressionWrappingRule {
 
     fn visit_lambda_argument(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         require(ast.element_type(node) == LAMBDA_ARGUMENT);
-        if ast.text_contains(node, '\n') || self.exceeds_max_line_length(ast, node, ast.last_child_leaf_or_self(node)) {
+        if self.exceeds_max_line_length(ast, node, ast.last_child_leaf_or_self(node)) {
             let function_literal =
                 ast.find_child_by_type(node, LAMBDA_EXPRESSION).and_then(|it| ast.find_child_by_type(it, FUNCTION_LITERAL));
             let arrow = function_literal.and_then(|it| ast.find_child_by_type(it, ARROW));

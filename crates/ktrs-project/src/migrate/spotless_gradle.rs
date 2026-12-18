@@ -1,5 +1,5 @@
 //! Spotless's Gradle `ktfmt()` / `ktlint()` steps -> `addStep(KtrsStep..)` / `addStep(KtrsKtlintStep..)`, plus
-//! the `io.github.hexay:ktrs` classpath entry (README "Integrations > Gradle", Spotless).
+//! the `io.github.hexay:ktrs` classpath entry (docs/build-tools.md).
 
 use super::Notes;
 use super::VERSIONS_2_0_AND_1_8;
@@ -142,7 +142,7 @@ fn ktfmt(s: &Script, links: &[Link], resolve: Resolve) -> Result<StepEdits, Stri
     if let Some((_, v)) = version_arg(s, &links[0], resolve)?
         && !(v == "0.65" || v.starts_with("0.65."))
     {
-        return Err(format!("ktfmt {v}: ktrs formats as ktfmt 0.65"));
+        return Err(format!("ktfmt {v}: ktrs formats as ktfmt 0.65.1"));
     }
     let mut style = "meta";
     let mut options = String::new();
@@ -218,7 +218,7 @@ fn ktlint(s: &Script, links: &[Link], resolve: Resolve) -> Result<StepEdits, Str
     let base = match version_arg(s, &links[0], resolve)? {
         None => "defaults()".to_string(),
         Some((_, v)) if !VERSIONS_2_0_AND_1_8.contains(&v.as_str()) => {
-            return Err(format!("ktlint {v}: KtrsKtlintStep runs only 1.8.0 or 2.0.0-ALPHA-4"));
+            return Err(format!("ktlint {v}: KtrsKtlintStep runs only 1.8.0 or 2.0.0"));
         }
         Some((src, v)) if v == "1.8.0" && src.len() == v.len() + 2 => "defaults()".to_string(),
         Some((src, _)) => format!("of({src})"),

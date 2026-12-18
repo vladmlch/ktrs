@@ -122,6 +122,7 @@ visitor! {
         visit_class_literal_expression(KtClassLiteralExpression) => visit_double_colon_expression(KtDoubleColonExpression);
         visit_dot_qualified_expression(KtDotQualifiedExpression) => visit_qualified_expression(KtQualifiedExpression);
         visit_safe_qualified_expression(KtSafeQualifiedExpression) => visit_qualified_expression(KtQualifiedExpression);
+        visit_error_safe_qualified_expression(KtErrorSafeQualifiedExpression) => visit_qualified_expression(KtQualifiedExpression);
         visit_object_literal_expression(KtObjectLiteralExpression) => visit_expression(KtExpression);
         visit_block_expression(KtBlockExpression) => visit_expression(KtExpression);
         visit_catch_section(KtCatchClause) => visit_kt_element(KtElement);
@@ -144,6 +145,7 @@ visitor! {
         visit_function_type(KtFunctionType) => visit_kt_element(KtElement);
         visit_nullable_type(KtNullableType) => visit_kt_element(KtElement);
         visit_intersection_type(KtIntersectionType) => visit_kt_element(KtElement);
+        visit_union_type(KtUnionType) => visit_kt_element(KtElement);
         visit_binary_with_type_rhs_expression(KtBinaryExpressionWithTypeRHS) => visit_expression(KtExpression);
         visit_string_template_expression(KtStringTemplateExpression) => visit_expression(KtExpression);
         visit_string_interpolation_prefix(KtStringInterpolationPrefix) => visit_kt_element(KtElement);

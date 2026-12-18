@@ -31,9 +31,9 @@ fn release_of(ktlint_version: KtlintVersion) -> Release {
             sha256: "a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75",
         },
         KtlintVersion::V2_0 => Release {
-            version: "2.0.0-ALPHA-4",
-            url: "https://github.com/ktlint/ktlint/releases/download/2.0.0-ALPHA-4/ktlint",
-            sha256: "fb28b3cd57116d1de78867ebd8ce398ede91e91b280b33dc367e0108336b79f1",
+            version: "2.0.0",
+            url: "https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint",
+            sha256: "863fb449dff3d682a28eef9d00efec86e7da80228a413a11d235eda7472478e5",
         },
     }
 }

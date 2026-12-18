@@ -1,0 +1,6 @@
+rules=standard:kdoc-delimiter
+ec.ktlint_code_style=ANDROID_STUDIO
+ec.ktlint_standard_kdoc-delimiter=ENABLED
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given a malformed KDoc comment and a code style other than ktlint_official then the rule can still be run explicitly[1]

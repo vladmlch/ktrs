@@ -1,5 +1,5 @@
-var `inline` = "some-value"
+var `value` = "some-value"
 fun foo() {
-    var `inline` = "some-value"
-    val `inline` = "some-value"
+    var `value` = "some-value"
+    val `value` = "some-value"
 }

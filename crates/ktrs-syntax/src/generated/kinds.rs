@@ -83,7 +83,9 @@ pub enum SyntaxKind {
     ANDAND,
     AND,
     OROR,
+    OR,
     SAFE_ACCESS,
+    ERROR_SAFE_ACCESS,
     ELVIS,
     QUEST,
     COLONCOLON,
@@ -120,6 +122,9 @@ pub enum SyntaxKind {
     CONSTRUCTOR_KEYWORD,
     INIT_KEYWORD,
     CONTEXT_KEYWORD,
+    CATCH_KEYWORD,
+    DYNAMIC_KEYWORD,
+    FINALLY_KEYWORD,
     ABSTRACT_KEYWORD,
     ENUM_KEYWORD,
     CONTRACT_KEYWORD,
@@ -130,14 +135,12 @@ pub enum SyntaxKind {
     PUBLIC_KEYWORD,
     INTERNAL_KEYWORD,
     PROTECTED_KEYWORD,
-    CATCH_KEYWORD,
     OUT_KEYWORD,
     VARARG_KEYWORD,
     REIFIED_KEYWORD,
-    DYNAMIC_KEYWORD,
     COMPANION_KEYWORD,
     SEALED_KEYWORD,
-    FINALLY_KEYWORD,
+    ERROR_KEYWORD,
     FINAL_KEYWORD,
     LATEINIT_KEYWORD,
     DATA_KEYWORD,
@@ -155,7 +158,6 @@ pub enum SyntaxKind {
     EXPECT_KEYWORD,
     ACTUAL_KEYWORD,
     FILE,
-    KT_FILE,
     CLASS,
     FUN,
     PROPERTY,
@@ -204,6 +206,7 @@ pub enum SyntaxKind {
     FUNCTION_TYPE_RECEIVER,
     NULLABLE_TYPE,
     INTERSECTION_TYPE,
+    UNION_TYPE,
     TYPE_PROJECTION,
     PROPERTY_ACCESSOR,
     BACKING_FIELD,
@@ -264,6 +267,7 @@ pub enum SyntaxKind {
     CALLABLE_REFERENCE_EXPRESSION,
     CLASS_LITERAL_EXPRESSION,
     SAFE_ACCESS_EXPRESSION,
+    ERROR_SAFE_ACCESS_EXPRESSION,
     OBJECT_LITERAL,
     WHEN,
     WHEN_ENTRY,
@@ -297,11 +301,12 @@ pub enum SyntaxKind {
     ERROR_ELEMENT,
     CODE_FRAGMENT,
     DUMMY_HOLDER,
+    KT_FILE,
 }
 
 use SyntaxKind::*;
 
-pub(crate) const ALL: [SyntaxKind; 293] = [
+pub(crate) const ALL: [SyntaxKind; 298] = [
     EOF,
     RESERVED,
     BLOCK_COMMENT,
@@ -381,7 +386,9 @@ pub(crate) const ALL: [SyntaxKind; 293] = [
     ANDAND,
     AND,
     OROR,
+    OR,
     SAFE_ACCESS,
+    ERROR_SAFE_ACCESS,
     ELVIS,
     QUEST,
     COLONCOLON,
@@ -418,6 +425,9 @@ pub(crate) const ALL: [SyntaxKind; 293] = [
     CONSTRUCTOR_KEYWORD,
     INIT_KEYWORD,
     CONTEXT_KEYWORD,
+    CATCH_KEYWORD,
+    DYNAMIC_KEYWORD,
+    FINALLY_KEYWORD,
     ABSTRACT_KEYWORD,
     ENUM_KEYWORD,
     CONTRACT_KEYWORD,
@@ -428,14 +438,12 @@ pub(crate) const ALL: [SyntaxKind; 293] = [
     PUBLIC_KEYWORD,
     INTERNAL_KEYWORD,
     PROTECTED_KEYWORD,
-    CATCH_KEYWORD,
     OUT_KEYWORD,
     VARARG_KEYWORD,
     REIFIED_KEYWORD,
-    DYNAMIC_KEYWORD,
     COMPANION_KEYWORD,
     SEALED_KEYWORD,
-    FINALLY_KEYWORD,
+    ERROR_KEYWORD,
     FINAL_KEYWORD,
     LATEINIT_KEYWORD,
     DATA_KEYWORD,
@@ -453,7 +461,6 @@ pub(crate) const ALL: [SyntaxKind; 293] = [
     EXPECT_KEYWORD,
     ACTUAL_KEYWORD,
     FILE,
-    KT_FILE,
     CLASS,
     FUN,
     PROPERTY,
@@ -502,6 +509,7 @@ pub(crate) const ALL: [SyntaxKind; 293] = [
     FUNCTION_TYPE_RECEIVER,
     NULLABLE_TYPE,
     INTERSECTION_TYPE,
+    UNION_TYPE,
     TYPE_PROJECTION,
     PROPERTY_ACCESSOR,
     BACKING_FIELD,
@@ -562,6 +570,7 @@ pub(crate) const ALL: [SyntaxKind; 293] = [
     CALLABLE_REFERENCE_EXPRESSION,
     CLASS_LITERAL_EXPRESSION,
     SAFE_ACCESS_EXPRESSION,
+    ERROR_SAFE_ACCESS_EXPRESSION,
     OBJECT_LITERAL,
     WHEN,
     WHEN_ENTRY,
@@ -595,6 +604,7 @@ pub(crate) const ALL: [SyntaxKind; 293] = [
     ERROR_ELEMENT,
     CODE_FRAGMENT,
     DUMMY_HOLDER,
+    KT_FILE,
 ];
 
 impl SyntaxKind {
@@ -680,7 +690,9 @@ impl SyntaxKind {
             ANDAND => "ANDAND",
             AND => "AND",
             OROR => "OROR",
+            OR => "OR",
             SAFE_ACCESS => "SAFE_ACCESS",
+            ERROR_SAFE_ACCESS => "ERROR_SAFE_ACCESS",
             ELVIS => "ELVIS",
             QUEST => "QUEST",
             COLONCOLON => "COLONCOLON",
@@ -717,6 +729,9 @@ impl SyntaxKind {
             CONSTRUCTOR_KEYWORD => "constructor",
             INIT_KEYWORD => "init",
             CONTEXT_KEYWORD => "context",
+            CATCH_KEYWORD => "catch",
+            DYNAMIC_KEYWORD => "dynamic",
+            FINALLY_KEYWORD => "finally",
             ABSTRACT_KEYWORD => "abstract",
             ENUM_KEYWORD => "enum",
             CONTRACT_KEYWORD => "contract",
@@ -727,14 +742,12 @@ impl SyntaxKind {
             PUBLIC_KEYWORD => "public",
             INTERNAL_KEYWORD => "internal",
             PROTECTED_KEYWORD => "protected",
-            CATCH_KEYWORD => "catch",
             OUT_KEYWORD => "out",
             VARARG_KEYWORD => "vararg",
             REIFIED_KEYWORD => "reified",
-            DYNAMIC_KEYWORD => "dynamic",
             COMPANION_KEYWORD => "companion",
             SEALED_KEYWORD => "sealed",
-            FINALLY_KEYWORD => "finally",
+            ERROR_KEYWORD => "error",
             FINAL_KEYWORD => "final",
             LATEINIT_KEYWORD => "lateinit",
             DATA_KEYWORD => "data",
@@ -752,9 +765,8 @@ impl SyntaxKind {
             EXPECT_KEYWORD => "expect",
             ACTUAL_KEYWORD => "actual",
             FILE => "kotlin.FILE",
-            KT_FILE => "FILE",
             CLASS => "CLASS",
-            FUN => "FUN",
+            FUN => "FUNCTION",
             PROPERTY => "PROPERTY",
             DESTRUCTURING_DECLARATION => "DESTRUCTURING_DECLARATION",
             DESTRUCTURING_DECLARATION_ENTRY => "DESTRUCTURING_DECLARATION_ENTRY",
@@ -801,6 +813,7 @@ impl SyntaxKind {
             FUNCTION_TYPE_RECEIVER => "FUNCTION_TYPE_RECEIVER",
             NULLABLE_TYPE => "NULLABLE_TYPE",
             INTERSECTION_TYPE => "INTERSECTION_TYPE",
+            UNION_TYPE => "UNION_TYPE",
             TYPE_PROJECTION => "TYPE_PROJECTION",
             PROPERTY_ACCESSOR => "PROPERTY_ACCESSOR",
             BACKING_FIELD => "BACKING_FIELD",
@@ -861,6 +874,7 @@ impl SyntaxKind {
             CALLABLE_REFERENCE_EXPRESSION => "CALLABLE_REFERENCE_EXPRESSION",
             CLASS_LITERAL_EXPRESSION => "CLASS_LITERAL_EXPRESSION",
             SAFE_ACCESS_EXPRESSION => "SAFE_ACCESS_EXPRESSION",
+            ERROR_SAFE_ACCESS_EXPRESSION => "ERROR_SAFE_ACCESS_EXPRESSION",
             OBJECT_LITERAL => "OBJECT_LITERAL",
             WHEN => "WHEN",
             WHEN_ENTRY => "WHEN_ENTRY",
@@ -894,6 +908,7 @@ impl SyntaxKind {
             ERROR_ELEMENT => "ERROR_ELEMENT",
             CODE_FRAGMENT => "CODE_FRAGMENT",
             DUMMY_HOLDER => "DUMMY_HOLDER",
+            KT_FILE => "FILE",
         }
     }
 
@@ -978,7 +993,9 @@ impl SyntaxKind {
                 | ANDAND
                 | AND
                 | OROR
+                | OR
                 | SAFE_ACCESS
+                | ERROR_SAFE_ACCESS
                 | ELVIS
                 | QUEST
                 | COLONCOLON
@@ -1015,6 +1032,9 @@ impl SyntaxKind {
                 | CONSTRUCTOR_KEYWORD
                 | INIT_KEYWORD
                 | CONTEXT_KEYWORD
+                | CATCH_KEYWORD
+                | DYNAMIC_KEYWORD
+                | FINALLY_KEYWORD
                 | ABSTRACT_KEYWORD
                 | ENUM_KEYWORD
                 | CONTRACT_KEYWORD
@@ -1025,14 +1045,12 @@ impl SyntaxKind {
                 | PUBLIC_KEYWORD
                 | INTERNAL_KEYWORD
                 | PROTECTED_KEYWORD
-                | CATCH_KEYWORD
                 | OUT_KEYWORD
                 | VARARG_KEYWORD
                 | REIFIED_KEYWORD
-                | DYNAMIC_KEYWORD
                 | COMPANION_KEYWORD
                 | SEALED_KEYWORD
-                | FINALLY_KEYWORD
+                | ERROR_KEYWORD
                 | FINAL_KEYWORD
                 | LATEINIT_KEYWORD
                 | DATA_KEYWORD
@@ -1122,6 +1140,9 @@ impl SyntaxKind {
             [b'c', b'o', b'n', b's', b't', b'r', b'u', b'c', b't', b'o', b'r'] => CONSTRUCTOR_KEYWORD, // constructor
             [b'i', b'n', b'i', b't'] => INIT_KEYWORD, // init
             [b'c', b'o', b'n', b't', b'e', b'x', b't'] => CONTEXT_KEYWORD, // context
+            [b'c', b'a', b't', b'c', b'h'] => CATCH_KEYWORD, // catch
+            [b'd', b'y', b'n', b'a', b'm', b'i', b'c'] => DYNAMIC_KEYWORD, // dynamic
+            [b'f', b'i', b'n', b'a', b'l', b'l', b'y'] => FINALLY_KEYWORD, // finally
             [b'a', b'b', b's', b't', b'r', b'a', b'c', b't'] => ABSTRACT_KEYWORD, // abstract
             [b'e', b'n', b'u', b'm'] => ENUM_KEYWORD, // enum
             [b'c', b'o', b'n', b't', b'r', b'a', b'c', b't'] => CONTRACT_KEYWORD, // contract
@@ -1132,14 +1153,12 @@ impl SyntaxKind {
             [b'p', b'u', b'b', b'l', b'i', b'c'] => PUBLIC_KEYWORD, // public
             [b'i', b'n', b't', b'e', b'r', b'n', b'a', b'l'] => INTERNAL_KEYWORD, // internal
             [b'p', b'r', b'o', b't', b'e', b'c', b't', b'e', b'd'] => PROTECTED_KEYWORD, // protected
-            [b'c', b'a', b't', b'c', b'h'] => CATCH_KEYWORD, // catch
             [b'o', b'u', b't'] => OUT_KEYWORD, // out
             [b'v', b'a', b'r', b'a', b'r', b'g'] => VARARG_KEYWORD, // vararg
             [b'r', b'e', b'i', b'f', b'i', b'e', b'd'] => REIFIED_KEYWORD, // reified
-            [b'd', b'y', b'n', b'a', b'm', b'i', b'c'] => DYNAMIC_KEYWORD, // dynamic
             [b'c', b'o', b'm', b'p', b'a', b'n', b'i', b'o', b'n'] => COMPANION_KEYWORD, // companion
             [b's', b'e', b'a', b'l', b'e', b'd'] => SEALED_KEYWORD, // sealed
-            [b'f', b'i', b'n', b'a', b'l', b'l', b'y'] => FINALLY_KEYWORD, // finally
+            [b'e', b'r', b'r', b'o', b'r'] => ERROR_KEYWORD, // error
             [b'f', b'i', b'n', b'a', b'l'] => FINAL_KEYWORD, // final
             [b'l', b'a', b't', b'e', b'i', b'n', b'i', b't'] => LATEINIT_KEYWORD, // lateinit
             [b'd', b'a', b't', b'a'] => DATA_KEYWORD, // data
@@ -1209,6 +1228,9 @@ impl SyntaxKind {
             CONSTRUCTOR_KEYWORD => "constructor",
             INIT_KEYWORD => "init",
             CONTEXT_KEYWORD => "context",
+            CATCH_KEYWORD => "catch",
+            DYNAMIC_KEYWORD => "dynamic",
+            FINALLY_KEYWORD => "finally",
             ABSTRACT_KEYWORD => "abstract",
             ENUM_KEYWORD => "enum",
             CONTRACT_KEYWORD => "contract",
@@ -1219,14 +1241,12 @@ impl SyntaxKind {
             PUBLIC_KEYWORD => "public",
             INTERNAL_KEYWORD => "internal",
             PROTECTED_KEYWORD => "protected",
-            CATCH_KEYWORD => "catch",
             OUT_KEYWORD => "out",
             VARARG_KEYWORD => "vararg",
             REIFIED_KEYWORD => "reified",
-            DYNAMIC_KEYWORD => "dynamic",
             COMPANION_KEYWORD => "companion",
             SEALED_KEYWORD => "sealed",
-            FINALLY_KEYWORD => "finally",
+            ERROR_KEYWORD => "error",
             FINAL_KEYWORD => "final",
             LATEINIT_KEYWORD => "lateinit",
             DATA_KEYWORD => "data",

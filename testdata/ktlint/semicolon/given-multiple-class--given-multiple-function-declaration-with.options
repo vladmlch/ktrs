@@ -1,0 +1,4 @@
+rules=standard:semicolon
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SemicolonRuleTest.Issue 1078 - Given multiple expression separated with semi in a single line.Given multiple classes, functions and init blocks.Given multiple function declaration with comments

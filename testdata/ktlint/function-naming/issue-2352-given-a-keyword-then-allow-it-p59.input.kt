@@ -1,1 +1,1 @@
-fun `dynamic`() = "foo"
+fun `vararg`() = "foo"

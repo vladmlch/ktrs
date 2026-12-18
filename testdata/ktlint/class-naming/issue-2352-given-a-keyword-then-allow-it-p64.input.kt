@@ -1,1 +1,1 @@
-class `lateinit`
+class `final`

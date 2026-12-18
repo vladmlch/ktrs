@@ -163,8 +163,12 @@ impl SyntaxKind {
     pub const AND: SyntaxKind = SyntaxKind(Raw::AND);
     /// The `OROR` token.
     pub const OROR: SyntaxKind = SyntaxKind(Raw::OROR);
+    /// The `OR` token.
+    pub const OR: SyntaxKind = SyntaxKind(Raw::OR);
     /// The `SAFE_ACCESS` token.
     pub const SAFE_ACCESS: SyntaxKind = SyntaxKind(Raw::SAFE_ACCESS);
+    /// The `ERROR_SAFE_ACCESS` token.
+    pub const ERROR_SAFE_ACCESS: SyntaxKind = SyntaxKind(Raw::ERROR_SAFE_ACCESS);
     /// The `ELVIS` token.
     pub const ELVIS: SyntaxKind = SyntaxKind(Raw::ELVIS);
     /// The `QUEST` token.
@@ -237,6 +241,12 @@ impl SyntaxKind {
     pub const INIT_KEYWORD: SyntaxKind = SyntaxKind(Raw::INIT_KEYWORD);
     /// The `CONTEXT_KEYWORD` token.
     pub const CONTEXT_KEYWORD: SyntaxKind = SyntaxKind(Raw::CONTEXT_KEYWORD);
+    /// The `CATCH_KEYWORD` token.
+    pub const CATCH_KEYWORD: SyntaxKind = SyntaxKind(Raw::CATCH_KEYWORD);
+    /// The `DYNAMIC_KEYWORD` token.
+    pub const DYNAMIC_KEYWORD: SyntaxKind = SyntaxKind(Raw::DYNAMIC_KEYWORD);
+    /// The `FINALLY_KEYWORD` token.
+    pub const FINALLY_KEYWORD: SyntaxKind = SyntaxKind(Raw::FINALLY_KEYWORD);
     /// The `ABSTRACT_KEYWORD` token.
     pub const ABSTRACT_KEYWORD: SyntaxKind = SyntaxKind(Raw::ABSTRACT_KEYWORD);
     /// The `ENUM_KEYWORD` token.
@@ -257,22 +267,18 @@ impl SyntaxKind {
     pub const INTERNAL_KEYWORD: SyntaxKind = SyntaxKind(Raw::INTERNAL_KEYWORD);
     /// The `PROTECTED_KEYWORD` token.
     pub const PROTECTED_KEYWORD: SyntaxKind = SyntaxKind(Raw::PROTECTED_KEYWORD);
-    /// The `CATCH_KEYWORD` token.
-    pub const CATCH_KEYWORD: SyntaxKind = SyntaxKind(Raw::CATCH_KEYWORD);
     /// The `OUT_KEYWORD` token.
     pub const OUT_KEYWORD: SyntaxKind = SyntaxKind(Raw::OUT_KEYWORD);
     /// The `VARARG_KEYWORD` token.
     pub const VARARG_KEYWORD: SyntaxKind = SyntaxKind(Raw::VARARG_KEYWORD);
     /// The `REIFIED_KEYWORD` token.
     pub const REIFIED_KEYWORD: SyntaxKind = SyntaxKind(Raw::REIFIED_KEYWORD);
-    /// The `DYNAMIC_KEYWORD` token.
-    pub const DYNAMIC_KEYWORD: SyntaxKind = SyntaxKind(Raw::DYNAMIC_KEYWORD);
     /// The `COMPANION_KEYWORD` token.
     pub const COMPANION_KEYWORD: SyntaxKind = SyntaxKind(Raw::COMPANION_KEYWORD);
     /// The `SEALED_KEYWORD` token.
     pub const SEALED_KEYWORD: SyntaxKind = SyntaxKind(Raw::SEALED_KEYWORD);
-    /// The `FINALLY_KEYWORD` token.
-    pub const FINALLY_KEYWORD: SyntaxKind = SyntaxKind(Raw::FINALLY_KEYWORD);
+    /// The `ERROR_KEYWORD` token.
+    pub const ERROR_KEYWORD: SyntaxKind = SyntaxKind(Raw::ERROR_KEYWORD);
     /// The `FINAL_KEYWORD` token.
     pub const FINAL_KEYWORD: SyntaxKind = SyntaxKind(Raw::FINAL_KEYWORD);
     /// The `LATEINIT_KEYWORD` token.
@@ -307,8 +313,6 @@ impl SyntaxKind {
     pub const ACTUAL_KEYWORD: SyntaxKind = SyntaxKind(Raw::ACTUAL_KEYWORD);
     /// The `FILE` node.
     pub const FILE: SyntaxKind = SyntaxKind(Raw::FILE);
-    /// The `KT_FILE` node.
-    pub const KT_FILE: SyntaxKind = SyntaxKind(Raw::KT_FILE);
     /// The `CLASS` node.
     pub const CLASS: SyntaxKind = SyntaxKind(Raw::CLASS);
     /// The `FUN` node.
@@ -405,6 +409,8 @@ impl SyntaxKind {
     pub const NULLABLE_TYPE: SyntaxKind = SyntaxKind(Raw::NULLABLE_TYPE);
     /// The `INTERSECTION_TYPE` node.
     pub const INTERSECTION_TYPE: SyntaxKind = SyntaxKind(Raw::INTERSECTION_TYPE);
+    /// The `UNION_TYPE` node.
+    pub const UNION_TYPE: SyntaxKind = SyntaxKind(Raw::UNION_TYPE);
     /// The `TYPE_PROJECTION` node.
     pub const TYPE_PROJECTION: SyntaxKind = SyntaxKind(Raw::TYPE_PROJECTION);
     /// The `PROPERTY_ACCESSOR` node.
@@ -525,6 +531,8 @@ impl SyntaxKind {
     pub const CLASS_LITERAL_EXPRESSION: SyntaxKind = SyntaxKind(Raw::CLASS_LITERAL_EXPRESSION);
     /// The `SAFE_ACCESS_EXPRESSION` node.
     pub const SAFE_ACCESS_EXPRESSION: SyntaxKind = SyntaxKind(Raw::SAFE_ACCESS_EXPRESSION);
+    /// The `ERROR_SAFE_ACCESS_EXPRESSION` node.
+    pub const ERROR_SAFE_ACCESS_EXPRESSION: SyntaxKind = SyntaxKind(Raw::ERROR_SAFE_ACCESS_EXPRESSION);
     /// The `OBJECT_LITERAL` node.
     pub const OBJECT_LITERAL: SyntaxKind = SyntaxKind(Raw::OBJECT_LITERAL);
     /// The `WHEN` node.
@@ -591,10 +599,13 @@ impl SyntaxKind {
     pub const CODE_FRAGMENT: SyntaxKind = SyntaxKind(Raw::CODE_FRAGMENT);
     /// The `DUMMY_HOLDER` node.
     pub const DUMMY_HOLDER: SyntaxKind = SyntaxKind(Raw::DUMMY_HOLDER);
+    /// The `KT_FILE` node.
+    #[deprecated(note = "never produced. Kotlin 2.5.0: the file node is `FILE`")]
+    pub const KT_FILE: SyntaxKind = SyntaxKind(Raw::KT_FILE);
 }
 
 /// Kind names, indexed by the internal kind's discriminant.
-pub(crate) const NAMES: [&str; 293] = [
+pub(crate) const NAMES: [&str; 298] = [
     "EOF",
     "RESERVED",
     "BLOCK_COMMENT",
@@ -674,7 +685,9 @@ pub(crate) const NAMES: [&str; 293] = [
     "ANDAND",
     "AND",
     "OROR",
+    "OR",
     "SAFE_ACCESS",
+    "ERROR_SAFE_ACCESS",
     "ELVIS",
     "QUEST",
     "COLONCOLON",
@@ -711,6 +724,9 @@ pub(crate) const NAMES: [&str; 293] = [
     "CONSTRUCTOR_KEYWORD",
     "INIT_KEYWORD",
     "CONTEXT_KEYWORD",
+    "CATCH_KEYWORD",
+    "DYNAMIC_KEYWORD",
+    "FINALLY_KEYWORD",
     "ABSTRACT_KEYWORD",
     "ENUM_KEYWORD",
     "CONTRACT_KEYWORD",
@@ -721,14 +737,12 @@ pub(crate) const NAMES: [&str; 293] = [
     "PUBLIC_KEYWORD",
     "INTERNAL_KEYWORD",
     "PROTECTED_KEYWORD",
-    "CATCH_KEYWORD",
     "OUT_KEYWORD",
     "VARARG_KEYWORD",
     "REIFIED_KEYWORD",
-    "DYNAMIC_KEYWORD",
     "COMPANION_KEYWORD",
     "SEALED_KEYWORD",
-    "FINALLY_KEYWORD",
+    "ERROR_KEYWORD",
     "FINAL_KEYWORD",
     "LATEINIT_KEYWORD",
     "DATA_KEYWORD",
@@ -746,7 +760,6 @@ pub(crate) const NAMES: [&str; 293] = [
     "EXPECT_KEYWORD",
     "ACTUAL_KEYWORD",
     "FILE",
-    "KT_FILE",
     "CLASS",
     "FUN",
     "PROPERTY",
@@ -795,6 +808,7 @@ pub(crate) const NAMES: [&str; 293] = [
     "FUNCTION_TYPE_RECEIVER",
     "NULLABLE_TYPE",
     "INTERSECTION_TYPE",
+    "UNION_TYPE",
     "TYPE_PROJECTION",
     "PROPERTY_ACCESSOR",
     "BACKING_FIELD",
@@ -855,6 +869,7 @@ pub(crate) const NAMES: [&str; 293] = [
     "CALLABLE_REFERENCE_EXPRESSION",
     "CLASS_LITERAL_EXPRESSION",
     "SAFE_ACCESS_EXPRESSION",
+    "ERROR_SAFE_ACCESS_EXPRESSION",
     "OBJECT_LITERAL",
     "WHEN",
     "WHEN_ENTRY",
@@ -888,10 +903,12 @@ pub(crate) const NAMES: [&str; 293] = [
     "ERROR_ELEMENT",
     "CODE_FRAGMENT",
     "DUMMY_HOLDER",
+    "KT_FILE",
 ];
 
 /// Every kind, sorted by name.
-pub(crate) const BY_NAME: [(&str, SyntaxKind); 293] = [
+#[allow(deprecated)]
+pub(crate) const BY_NAME: [(&str, SyntaxKind); 298] = [
     ("ABSTRACT_KEYWORD", SyntaxKind::ABSTRACT_KEYWORD),
     ("ACTUAL_KEYWORD", SyntaxKind::ACTUAL_KEYWORD),
     ("ALL_KEYWORD", SyntaxKind::ALL_KEYWORD),
@@ -984,6 +1001,9 @@ pub(crate) const BY_NAME: [(&str, SyntaxKind); 293] = [
     ("EQEQ", SyntaxKind::EQEQ),
     ("EQEQEQ", SyntaxKind::EQEQEQ),
     ("ERROR_ELEMENT", SyntaxKind::ERROR_ELEMENT),
+    ("ERROR_KEYWORD", SyntaxKind::ERROR_KEYWORD),
+    ("ERROR_SAFE_ACCESS", SyntaxKind::ERROR_SAFE_ACCESS),
+    ("ERROR_SAFE_ACCESS_EXPRESSION", SyntaxKind::ERROR_SAFE_ACCESS_EXPRESSION),
     ("ESCAPE_SEQUENCE", SyntaxKind::ESCAPE_SEQUENCE),
     ("ESCAPE_STRING_TEMPLATE_ENTRY", SyntaxKind::ESCAPE_STRING_TEMPLATE_ENTRY),
     ("EXCL", SyntaxKind::EXCL),
@@ -1089,6 +1109,7 @@ pub(crate) const BY_NAME: [(&str, SyntaxKind); 293] = [
     ("OPEN_QUOTE", SyntaxKind::OPEN_QUOTE),
     ("OPERATION_REFERENCE", SyntaxKind::OPERATION_REFERENCE),
     ("OPERATOR_KEYWORD", SyntaxKind::OPERATOR_KEYWORD),
+    ("OR", SyntaxKind::OR),
     ("OROR", SyntaxKind::OROR),
     ("OUT_KEYWORD", SyntaxKind::OUT_KEYWORD),
     ("OVERRIDE_KEYWORD", SyntaxKind::OVERRIDE_KEYWORD),
@@ -1164,6 +1185,7 @@ pub(crate) const BY_NAME: [(&str, SyntaxKind); 293] = [
     ("TYPE_PARAMETER_LIST", SyntaxKind::TYPE_PARAMETER_LIST),
     ("TYPE_PROJECTION", SyntaxKind::TYPE_PROJECTION),
     ("TYPE_REFERENCE", SyntaxKind::TYPE_REFERENCE),
+    ("UNION_TYPE", SyntaxKind::UNION_TYPE),
     ("USER_TYPE", SyntaxKind::USER_TYPE),
     ("VALUE_ARGUMENT", SyntaxKind::VALUE_ARGUMENT),
     ("VALUE_ARGUMENT_LIST", SyntaxKind::VALUE_ARGUMENT_LIST),

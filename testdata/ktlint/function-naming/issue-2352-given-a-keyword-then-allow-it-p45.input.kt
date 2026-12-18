@@ -1,1 +1,1 @@
-fun `abstract`() = "foo"
+fun `catch`() = "foo"

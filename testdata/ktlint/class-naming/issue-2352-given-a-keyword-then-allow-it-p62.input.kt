@@ -1,1 +1,1 @@
-class `finally`
+class `sealed`

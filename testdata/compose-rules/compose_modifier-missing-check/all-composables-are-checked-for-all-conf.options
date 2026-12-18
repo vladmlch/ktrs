@@ -1,6 +1,5 @@
-ktlint=1.8
 rules=compose:modifier-missing-check
 ec.compose_check_modifiers_for_visibility=all
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=ModifierMissingCheckTest.all Composables are checked for 'all' configuration

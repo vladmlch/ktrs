@@ -1,1 +1,1 @@
-class `abstract`
+class `catch`

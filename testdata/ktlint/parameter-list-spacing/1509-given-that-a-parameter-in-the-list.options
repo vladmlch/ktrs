@@ -1,4 +1,4 @@
 rules=standard:parameter-list-spacing,standard:max-line-length
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ParameterListSpacingRuleTest.1509 - Given that a parameter in the list is followed by a comment then do not remove the space before the EOL-comment

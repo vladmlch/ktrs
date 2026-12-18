@@ -1,7 +1,7 @@
 //! Port of `rules/PreviewNaming.kt`.
 
 use ktrs_ast::Ast;
-use ktrs_ast::psi::KtFunction;
+use ktrs_ast::psi::{EmbeddedKotlin, KtFunction, quote_if_needed};
 
 use crate::core::compose_kt_config::ComposeKtConfig;
 use crate::core::compose_kt_visitor::ComposeKtVisitor;
@@ -35,26 +35,30 @@ impl ComposeKtVisitor for PreviewNaming {
         match strategy {
             PreviewNamingType::Suffix => {
                 if !name.ends_with("Preview") {
-                    emitter.report(ast, function.node(), PREVIEW_DOES_NOT_END_WITH_PREVIEW, true).if_fix(|| {
-                        function.set_name(ast, &format!("{name}Preview"), kotlin);
-                    });
+                    let auto_correct = &mut |ast: &mut Ast| rename_preview(ast, function, &format!("{name}Preview"), kotlin);
+                    emitter.report(ast, function.node(), PREVIEW_DOES_NOT_END_WITH_PREVIEW, Some(auto_correct));
                 }
             }
             PreviewNamingType::Prefix => {
                 if !name.starts_with("Preview") {
-                    emitter.report(ast, function.node(), PREVIEW_DOES_NOT_START_WITH_PREVIEW, true).if_fix(|| {
-                        function.set_name(ast, &format!("Preview{name}"), kotlin);
-                    });
+                    let auto_correct = &mut |ast: &mut Ast| rename_preview(ast, function, &format!("Preview{name}"), kotlin);
+                    emitter.report(ast, function.node(), PREVIEW_DOES_NOT_START_WITH_PREVIEW, Some(auto_correct));
                 }
             }
             PreviewNamingType::Anywhere => {
                 if !name.contains("Preview") {
-                    emitter.report(ast, function.node(), PREVIEW_DOES_NOT_CONTAIN_PREVIEW, true).if_fix(|| {
-                        function.set_name(ast, &format!("{name}Preview"), kotlin);
-                    });
+                    let auto_correct = &mut |ast: &mut Ast| rename_preview(ast, function, &format!("{name}Preview"), kotlin);
+                    emitter.report(ast, function.node(), PREVIEW_DOES_NOT_CONTAIN_PREVIEW, Some(auto_correct));
                 }
             }
         }
+    }
+}
+
+/// `KtFunction.renamePreview(name)`: patches the name identifier leaf in place.
+fn rename_preview(ast: &mut Ast, function: KtFunction, name: &str, kotlin: EmbeddedKotlin) {
+    if let Some(name_identifier) = function.name_identifier(ast).filter(|&it| ast.is_leaf_element(it)) {
+        ast.raw_replace_with_text(name_identifier, &quote_if_needed(name, kotlin));
     }
 }
 

@@ -6,12 +6,12 @@
 1:64	standard:annotation	auto	Expected newline after last annotation
 1:92	standard:annotation	auto	Expected newline before annotation
 2:6	standard:annotation	auto	Expected newline after last annotation
-2:18	standard:indent	auto	Unexpected indentation (4) (should be 0)
-2:50	standard:annotation	auto	Expected newline
-2:63	standard:annotation	auto	Expected newline
-2:80	standard:annotation	auto	Expected newline
+2:54	standard:annotation	auto	Expected newline
+2:67	standard:annotation	auto	Expected newline
+2:84	standard:annotation	auto	Expected newline
 1:1	standard:annotation	auto	Expected newline
 1:1	standard:annotation	auto	Expected newline
-2:94	standard:annotation	auto	Expected newline after last annotation
 1:1	standard:annotation	auto	Expected newline after last annotation
+1:1	standard:annotation	auto	Expected newline after last annotation
+2:18	standard:indent	auto	Unexpected indentation (4) (should be 0)
 1:1	standard:indent	auto	Unexpected indentation (4) (should be 0)

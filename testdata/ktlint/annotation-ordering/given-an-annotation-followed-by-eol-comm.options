@@ -1,0 +1,4 @@
+rules=standard:annotation-ordering
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationOrderRuleTest.Given an annotation followed by EOL comment on same line, and some unsorted annotations on the next line

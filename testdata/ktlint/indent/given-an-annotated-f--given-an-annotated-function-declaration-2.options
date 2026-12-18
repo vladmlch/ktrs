@@ -1,4 +1,4 @@
 rules=standard:indent
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
-test=IndentationRuleTest.Given an annotated function declaration.Given an annotated function declaration
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=IndentationRuleTest.Given an annotated function declaration.Given an annotated function declaration with space indentation

@@ -1,5 +1,5 @@
 // Prints the ids of ktlint's standard rules, one per line (cli-diff.sh disables the ones ktrs lacks).
-//   java -cp tools/ktlint-oracle/lib/ktlint-cli-2.0.0-ALPHA-4-all.jar tools/ktlint-oracle/RuleIds.java [provider class]
+//   java -cp tools/ktlint-oracle/lib/ktlint-cli-2.0.0-all.jar tools/ktlint-oracle/RuleIds.java [provider class]
 // The provider class defaults to 2.0's; 1.8.0's is com.pinterest.ktlint.ruleset.standard.StandardRuleSetProvider.
 import java.lang.reflect.Method;
 import java.util.Collection;

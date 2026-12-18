@@ -53,7 +53,7 @@ const TYPE_REF_FIRST: TokenSet = TokenSet::create(&[LBRACKET, IDENTIFIER, LPAR, 
 const LBRACE_RBRACE_TYPE_REF_FIRST_SET: TokenSet = TokenSet::or_set(&[TokenSet::create(&[LBRACE, RBRACE]), TYPE_REF_FIRST]);
 const COLON_COMMA_LBRACE_RBRACE_TYPE_REF_FIRST_SET: TokenSet =
     TokenSet::or_set(&[TokenSet::create(&[COLON, COMMA, LBRACE, RBRACE]), TYPE_REF_FIRST]);
-const RECEIVER_TYPE_TERMINATORS: TokenSet = TokenSet::create(&[DOT, SAFE_ACCESS]);
+const RECEIVER_TYPE_TERMINATORS: TokenSet = TokenSet::create(&[DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS]);
 const VALUE_PARAMETER_FIRST: TokenSet = TokenSet::or_set(&[
     TokenSet::create(&[IDENTIFIER, LBRACKET, VAL_KEYWORD, VAR_KEYWORD]),
     TokenSet::and_not(MODIFIER_KEYWORDS, TokenSet::create(&[FUN_KEYWORD])),
@@ -72,7 +72,7 @@ const SEMICOLON_SET: TokenSet = TokenSet::create(&[SEMICOLON]);
 const COMMA_COLON_GT_SET: TokenSet = TokenSet::create(&[COMMA, COLON, GT]);
 const IDENTIFIER_RBRACKET_LBRACKET_SET: TokenSet = TokenSet::create(&[IDENTIFIER, RBRACKET, LBRACKET]);
 const LBRACE_RBRACE_SET: TokenSet = TokenSet::create(&[LBRACE, RBRACE]);
-const COMMA_SEMICOLON_RBRACE_SET: TokenSet = TokenSet::create(&[COMMA, SEMICOLON, RBRACE]);
+const NO_MODIFIERS_BEFORE_FOR_ENUM_ENTRY: TokenSet = TokenSet::create(&[COMMA, SEMICOLON, RBRACE, LPAR, LBRACE]);
 const VALUE_ARGS_RECOVERY_SET: TokenSet = TokenSet::create(&[LBRACE, SEMICOLON, RPAR, EOL_OR_SEMICOLON, RBRACE]);
 const PROPERTY_NAME_FOLLOW_SET: TokenSet =
     TokenSet::create(&[COLON, EQ, LBRACE, RBRACE, SEMICOLON, VAL_KEYWORD, VAR_KEYWORD, FUN_KEYWORD, CLASS_KEYWORD]);
@@ -127,7 +127,7 @@ impl Parser {
         }
 
         self.check_unclosed_block_comment();
-        file_marker.done(self, KT_FILE);
+        file_marker.done(self, FILE);
     }
 
     fn check_unclosed_block_comment(&mut self) {
@@ -154,7 +154,7 @@ impl Parser {
 
     pub(crate) fn parse_expression_code_fragment(&mut self) {
         let marker = self.mark();
-        self.parse_expression();
+        self.parse_block_level_expression();
 
         self.check_for_unexpected_symbols();
 
@@ -206,7 +206,7 @@ impl Parser {
         script_marker.done(self, SCRIPT);
         script_marker.set_custom_edge_token_binders(self, Some(EdgeBinder::PrecedingAll), Some(EdgeBinder::TrailingAll));
 
-        file_marker.done(self, KT_FILE);
+        file_marker.done(self, FILE);
     }
 
     fn check_for_unexpected_symbols(&mut self) {

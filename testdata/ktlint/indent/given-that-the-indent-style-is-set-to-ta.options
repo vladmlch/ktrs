@@ -1,5 +1,5 @@
 rules=standard:indent
 ec.indent_style=tab
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=IndentationRuleTest.Given that the indent style is set to tabs and the code is properly indented then do not return lint errors

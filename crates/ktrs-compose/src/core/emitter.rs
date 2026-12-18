@@ -2,22 +2,8 @@
 
 use ktrs_ast::{Ast, NodeId};
 
-/// `fun interface Emitter`. The extension `report(element, errorMessage)` is `report(ast, element, message, false)`.
+/// `fun interface Emitter`: `auto_correct` runs (on the tree it is handed) when the engine allows the fix. The
+/// extension `report(element, errorMessage)` is `report(ast, element, message, None)`.
 pub trait Emitter {
-    fn report(&mut self, ast: &Ast, element: NodeId, error_message: &str, can_be_auto_corrected: bool) -> Decision;
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Decision {
-    Fix,
-    Ignore,
-}
-
-impl Decision {
-    /// `ifFix { }`: runs `block` when the engine allows the fix.
-    pub fn if_fix(self, block: impl FnOnce()) {
-        if self == Decision::Fix {
-            block();
-        }
-    }
+    fn report(&mut self, ast: &mut Ast, element: NodeId, error_message: &str, auto_correct: Option<&mut dyn FnMut(&mut Ast)>);
 }

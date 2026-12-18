@@ -1,1 +1,1 @@
-fun `suspend`() = "foo"
+fun `const`() = "foo"

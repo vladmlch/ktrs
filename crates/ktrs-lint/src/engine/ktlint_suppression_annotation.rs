@@ -13,6 +13,7 @@ use ktrs_syntax::SyntaxKind::{
 };
 
 use crate::ast_node_extension::AstNodeExtension;
+use crate::editorconfig::KtlintVersion;
 use crate::engine::ast_helpers::{
     create_psi_file_first_child_from_text, find_child_by_type_recursively,
     indent_without_newline_prefix, is_root, psi_is_kt_expression, psi_kind, replace_with,
@@ -56,24 +57,21 @@ pub(crate) fn merge_into(
     suppressions: &BTreeSet<String>,
     annotation_node: NodeId,
     suppress_type: SuppressAnnotationType,
+    ktlint_version: KtlintVersion,
 ) {
     let mut merged = existing_suppressions(ast, annotation_node);
     merged.extend(suppressions.iter().cloned());
     if merged.contains(KTLINT_SUPPRESSION_ID_ALL_RULES) {
         merged.retain(|it| !is_ktlint_suppression_id(it));
     }
-    create_suppress_annotation(ast, annotation_node, suppress_type, &merged);
+    create_suppress_annotation(ast, annotation_node, suppress_type, &merged, ktlint_version);
 }
 
 fn existing_suppressions(ast: &Ast, n: NodeId) -> BTreeSet<String> {
-    existing_suppressions_from_named_argument_or_null(ast, n)
-        .unwrap_or_else(|| get_value_arguments(ast, n))
+    existing_suppressions_from_named_argument_or_null(ast, n).unwrap_or_else(|| get_value_arguments(ast, n))
 }
 
-fn existing_suppressions_from_named_argument_or_null(
-    ast: &Ast,
-    n: NodeId,
-) -> Option<BTreeSet<String>> {
+fn existing_suppressions_from_named_argument_or_null(ast: &Ast, n: NodeId) -> Option<BTreeSet<String>> {
     let collection = find_child_by_type_recursively(ast, n, COLLECTION_LITERAL_EXPRESSION)?;
     Some(
         ast.children(collection)
@@ -138,6 +136,7 @@ pub(crate) fn create_suppress_annotation(
     n: NodeId,
     suppress_type: SuppressAnnotationType,
     suppressions: &BTreeSet<String>,
+    ktlint_version: KtlintVersion,
 ) {
     let target_node = if ast.element_type(n) == ANNOTATION_ENTRY {
         ast.parent(n).expect("NullPointerException: parent!!")
@@ -168,16 +167,7 @@ pub(crate) fn create_suppress_annotation(
         }
     } else if matches!(
         psi,
-        Some(
-            CLASS
-                | ENUM_ENTRY
-                | FUN
-                | FUNCTION_LITERAL
-                | PRIMARY_CONSTRUCTOR
-                | SECONDARY_CONSTRUCTOR
-                | PROPERTY
-                | PROPERTY_ACCESSOR
-        )
+        Some(CLASS | ENUM_ENTRY | FUN | FUNCTION_LITERAL | PRIMARY_CONSTRUCTOR | SECONDARY_CONSTRUCTOR | PROPERTY | PROPERTY_ACCESSOR)
     ) {
         let indent = ast.indent(n);
         let white_space = ast.new_leaf(WHITE_SPACE, &indent);
@@ -194,7 +184,15 @@ pub(crate) fn create_suppress_annotation(
         let annotated_expression =
             create_annotated_expression(ast, target_node, suppress_type, suppressions);
         let parent = ast.parent(n).expect("NullPointerException: parent!!");
-        ast.replace_child(parent, target_node, annotated_expression);
+        if ktlint_version.is_1_8() {
+            ast.replace_child(parent, target_node, annotated_expression);
+            return;
+        }
+        // 2.0.0 (#3510) inserts the annotation before the expression instead of replacing the expression.
+        let entry = ast
+            .find_child_by_type(annotated_expression, ANNOTATION_ENTRY)
+            .expect("NullPointerException: ANNOTATION_ENTRY!!");
+        add_annotation_entry_before(ast, parent, entry, n, target_node);
     } else {
         let modifier_list =
             create_modifier_list_with_annotation_entry(ast, suppress_type, suppressions);
@@ -202,11 +200,16 @@ pub(crate) fn create_suppress_annotation(
             .find_child_by_type(modifier_list, ANNOTATION_ENTRY)
             .expect("NullPointerException: ANNOTATION_ENTRY!!");
         let parent = ast.parent(n).expect("NullPointerException: parent!!");
-        ast.add_child(parent, entry, Some(n));
-        let indent = ast.indent(n);
-        let white_space = ast.new_leaf(WHITE_SPACE, &indent);
-        ast.add_child(parent, white_space, Some(n));
+        add_annotation_entry_before(ast, parent, entry, n, n);
     }
+}
+
+/// `parent.addChild(entry, anchor)`, then `parent.addChild(PsiWhiteSpaceImpl(n.indent), anchor)`.
+fn add_annotation_entry_before(ast: &mut Ast, parent: NodeId, entry: NodeId, n: NodeId, anchor: NodeId) {
+    ast.add_child(parent, entry, Some(anchor));
+    let indent = ast.indent(n);
+    let white_space = ast.new_leaf(WHITE_SPACE, &indent);
+    ast.add_child(parent, white_space, Some(anchor));
 }
 
 fn annotation_text(

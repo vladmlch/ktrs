@@ -1,4 +1,4 @@
-rules=standard:function-expression-body
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+rules=standard:function-expression-body,standard:function-signature
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionExpressionBodyRuleTest.Given a function with a return type and a body with a return statement

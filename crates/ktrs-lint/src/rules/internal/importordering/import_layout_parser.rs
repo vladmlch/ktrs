@@ -16,7 +16,7 @@ pub fn parse_imports_layout(imports_layout: &str) -> Result<Vec<PatternEntry>, S
     }
 
     if !imports_list.contains(&WILDCARD_CHAR) {
-        return Err("<all other imports> symbol (\"*\") must be present in the custom imports layout".to_owned());
+        return Err("<all other imports> symbol ('*') must be present in the custom imports layout".to_owned());
     }
 
     Ok(imports_list

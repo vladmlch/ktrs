@@ -1,0 +1,1 @@
+1:4	standard:kdoc-delimiter	manual	Opening '/**' of a multi-line KDoc comment should not be followed by any other text on the same line

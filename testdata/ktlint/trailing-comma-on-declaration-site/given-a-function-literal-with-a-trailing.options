@@ -1,5 +1,5 @@
-rules=standard:trailing-comma-on-declaration-site,standard:indent
+rules=standard:trailing-comma-on-declaration-site
 ec.ij_kotlin_allow_trailing_comma=true
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=TrailingCommaOnDeclarationSiteRuleTest.Given a function literal with a trailing comma in the parameter list and arrow on the next line then do not report a violation

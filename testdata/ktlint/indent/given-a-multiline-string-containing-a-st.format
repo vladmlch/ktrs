@@ -1,5 +1,4 @@
-2:13	standard:wrapping	auto	Missing newline after "("
-1:1	standard:wrapping	auto	Missing newline before ")"
-4:1	standard:indent	auto	Unexpected indentation (4) (should be 8)
-4:1	standard:indent	auto	Unexpected indentation (8) (should be 12)
+2:13	standard:wrapping	auto	Missing newline after '('
+1:1	standard:wrapping	auto	Missing newline before ')'
+4:1	standard:indent	auto	Unexpected indentation (4) (should be 12)
 1:1	standard:indent	auto	Unexpected indentation (4) (should be 8)

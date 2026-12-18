@@ -76,6 +76,7 @@ pub fn lint_no_foo(
             }
         })
         .unwrap();
+    errors.sort_by_key(|e| (e.line, e.col));
     errors
 }
 

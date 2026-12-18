@@ -26,7 +26,7 @@ impl ComposeKtVisitor for CompositionLocalAllowlist {
             .filter(|it| !it.name_identifier(ast).is_some_and(|n| allowed.contains(&ast.text(n))))
             .collect();
         for composition_local in not_allowed {
-            emitter.report(ast, composition_local.node(), COMPOSITION_LOCAL_NOT_IN_ALLOWLIST, false);
+            emitter.report(ast, composition_local.node(), COMPOSITION_LOCAL_NOT_IN_ALLOWLIST, None);
         }
     }
 }

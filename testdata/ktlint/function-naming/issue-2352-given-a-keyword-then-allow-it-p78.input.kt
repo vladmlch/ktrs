@@ -1,1 +1,1 @@
-fun `actual`() = "foo"
+fun `expect`() = "foo"

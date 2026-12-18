@@ -7,7 +7,7 @@ use ktrs_ast::{Ast, NodeId};
 use ktrs_editorconfig::{EnumValue, PropertyType};
 use ktrs_syntax::SyntaxKind::{ENUM_ENTRY, IDENTIFIER};
 
-use crate::editorconfig::{EditorConfigProperty, PropertyRef, safe_enum_value_parser};
+use crate::editorconfig::{EditorConfigProperty, KtlintVersion, PropertyRef, safe_enum_value_parser};
 use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
 use crate::rules::internal::{KotlinRegex, reg_ex_ignoring_diacritics_and_strokes_on_letters};
@@ -15,7 +15,7 @@ use crate::rules::internal::{KotlinRegex, reg_ex_ignoring_diacritics_and_strokes
 #[derive(Default)]
 pub struct EnumEntryNameCaseRule {
     /// `lateinit`: set in `before_first_node`.
-    enum_entry_casing: Option<(&'static KotlinRegex, &'static str)>,
+    enum_entry_casing: Option<(&'static KotlinRegex, String)>,
 }
 
 const VISITED_TYPES: TokenSet = TokenSet::create(&[ENUM_ENTRY]);
@@ -43,30 +43,34 @@ impl RuleV2 for EnumEntryNameCaseRule {
             LazyLock::new(|| reg_ex_ignoring_diacritics_and_strokes_on_letters("[A-Z]([A-Za-z\\d]*)"));
         static UPPER_OR_CAMEL_CASES: LazyLock<KotlinRegex> =
             LazyLock::new(|| reg_ex_ignoring_diacritics_and_strokes_on_letters("[A-Z]([A-Za-z\\d]*|[A-Z_\\d]*)"));
+        let q = KtlintVersion::of(editor_config).quote();
         self.enum_entry_casing = Some(match editor_config.get(&ENUM_ENTRY_NAME_CASING_PROPERTY) {
-            EnumEntryNameCasing::UpperCases => {
-                (&*UPPER_CASES, "Enum entry name should be uppercase underscore-separated names like \"ENUM_ENTRY\"")
+            EnumEntryNameCasing::UpperCases => (
+                &*UPPER_CASES,
+                format!("Enum entry name should be uppercase underscore-separated names like {q}ENUM_ENTRY{q}"),
+            ),
+            EnumEntryNameCasing::CamelCases => {
+                (&*CAMEL_CASES, format!("Enum entry name should be upper camel-case like {q}EnumEntry{q}"))
             }
-            EnumEntryNameCasing::CamelCases => (&*CAMEL_CASES, "Enum entry name should be upper camel-case like \"EnumEntry\""),
             EnumEntryNameCasing::UpperOrCamelCases => (
                 &*UPPER_OR_CAMEL_CASES,
-                "Enum entry name should be uppercase underscore-separated names like \"ENUM_ENTRY\" or upper camel-case like \"EnumEntry\"",
+                format!(
+                    "Enum entry name should be uppercase underscore-separated names like {q}ENUM_ENTRY{q} or upper camel-case like \
+                     {q}EnumEntry{q}"
+                ),
             ),
         });
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        if ast.is_leaf_element(node) {
-            return;
-        }
-        if ast.element_type(node) != ENUM_ENTRY {
+        if ast.is_leaf_element(node) || ast.element_type(node) != ENUM_ENTRY {
             return;
         }
         let Some(name_node) = ast.find_child_by_type(node, IDENTIFIER) else { return };
         let name = unquote_identifier(&ast.text(name_node));
 
         let (enum_entry_casing_regex, enum_entry_casing_violation) =
-            self.enum_entry_casing.expect("UninitializedPropertyAccessException: lateinit property enumEntryCasingRegex");
+            self.enum_entry_casing.as_ref().expect("UninitializedPropertyAccessException: lateinit property enumEntryCasingRegex");
         if !enum_entry_casing_regex.matches(&name) {
             emit(ast, ast.start_offset(node), enum_entry_casing_violation, false);
         }
@@ -102,8 +106,8 @@ crate::enum_property_value_type!(EnumEntryNameCasing);
 
 pub static ENUM_ENTRY_NAME_CASING_PROPERTY_TYPE: PropertyType<EnumEntryNameCasing> = PropertyType {
     name: "ktlint_enum_entry_name_casing",
-    description: "Enforce all enum entry names to be uppercase underscore-separated names like \"ENUM_ENTRY\" and/or upper \
-                  camel-case like \"EnumEntry\". Digits, diacritics and strokes are always allowed.",
+    description: "Enforce all enum entry names to be uppercase underscore-separated names like 'ENUM_ENTRY' and/or upper \
+                  camel-case like 'EnumEntry'. Digits, diacritics and strokes are always allowed.",
     parser: safe_enum_value_parser::<EnumEntryNameCasing>,
     possible_values: &["upper_cases", "camel_cases", "upper_or_camel_cases"],
     lower_casing: true,

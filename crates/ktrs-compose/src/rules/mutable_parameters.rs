@@ -12,8 +12,10 @@ pub struct MutableParameters;
 
 impl ComposeKtVisitor for MutableParameters {
     fn visit_composable(&self, ast: &mut Ast, function: KtFunction, emitter: &mut dyn Emitter, _config: &dyn ComposeKtConfig) {
-        for parameter in function.value_parameters(ast).into_iter().filter(|it| is_type_mutable(ast, it.node())) {
-            emitter.report(ast, parameter.node(), MUTABLE_PARAMETER_IN_COMPOSE, false);
+        for parameter in function.value_parameters(ast) {
+            if is_type_mutable(ast, parameter.node()) {
+                emitter.report(ast, parameter.node(), MUTABLE_PARAMETER_IN_COMPOSE, None);
+            }
         }
     }
 }

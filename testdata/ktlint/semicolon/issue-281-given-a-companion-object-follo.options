@@ -1,0 +1,4 @@
+rules=standard:semicolon
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SemicolonRuleTest.Issue 281 - Given a companion object followed by a block and semicolon then do return a lint error

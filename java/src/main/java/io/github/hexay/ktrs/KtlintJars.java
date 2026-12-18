@@ -22,12 +22,12 @@ import java.util.zip.ZipOutputStream;
 /**
  * Rule set and reporter JARs for {@code ktrs ktlint} ({@code -R}, reporter {@code artifact=}), shared by the ktrs build
  * plugins. Upstream plugins put the whole resolved classpath on one class loader; the ktlint CLI loads each JAR on its own
- * and rejects one that declares no provider, so a rule set with dependencies (compose-rules' Maven artifact needs
- * {@code common-ktlint}) becomes one merged JAR.
+ * and rejects one that declares no provider, so a rule set with dependencies (compose-rules' Maven artifact needed
+ * {@code common-ktlint} up to 0.6.10) becomes one merged JAR.
  */
 public final class KtlintJars {
     public static final String V1_8 = "1.8.0";
-    public static final String V2_0 = "2.0.0-ALPHA-4";
+    public static final String V2_0 = "2.0.0";
 
     // What the ktlint jar itself provides: loading them again would shadow its own classes.
     private static final List<String> KTLINT_RUNTIME_GROUPS = List.of("com.pinterest", "io.github.ktlint",

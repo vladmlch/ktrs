@@ -1,7 +1,7 @@
 2:12	standard:parameter-list-wrapping	auto	Expected new line before function type as it does not fit on a single line
+2:53	standard:parameter-list-wrapping	auto	Expected new line after function type as it does not fit on a single line
 2:13	standard:parameter-list-wrapping	auto	Parameter should start on a newline
 2:24	standard:parameter-list-wrapping	auto	Parameter should start on a newline
 2:35	standard:parameter-list-wrapping	auto	Parameter should start on a newline
-2:44	standard:parameter-list-wrapping	auto	Missing newline before ")"
+2:44	standard:parameter-list-wrapping	auto	Missing newline before ')'
 2:46	standard:max-line-length	manual	Exceeded max line length (45)
-2:53	standard:parameter-list-wrapping	auto	Expected new line after function type as it does not fit on a single line

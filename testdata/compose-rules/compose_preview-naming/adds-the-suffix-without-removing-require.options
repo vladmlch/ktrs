@@ -1,0 +1,6 @@
+rules=compose:preview-naming
+ec.compose_preview_naming_enabled=true
+ec.compose_preview_naming_strategy=suffix
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
+test=PreviewNamingCheckTest.adds the suffix without removing required identifier quotes

@@ -1,4 +1,4 @@
-//! Port of the ktlint 2.0.0-ALPHA-4 rule engine (`ktlint-rule-engine`, `ktlint-rule-engine-core`) and of
+//! Port of the ktlint 2.0.0 rule engine (`ktlint-rule-engine`, `ktlint-rule-engine-core`) and of
 //! standard rules, over the mutable [`ktrs_ast::Ast`]. Scope and status: research/15-ktlint-spike.md.
 //!
 //! # Porting conventions (Kotlin -> Rust)

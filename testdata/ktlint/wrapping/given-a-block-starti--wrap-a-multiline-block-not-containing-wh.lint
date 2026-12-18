@@ -1,2 +1,4 @@
-2:22	standard:wrapping	auto	Missing newline after "{"
-3:18	standard:wrapping	auto	Missing newline before "}"
+2:22	standard:wrapping	auto	Missing newline after '{'
+3:18	standard:wrapping	auto	Missing newline before '}'
+2:22	standard:wrapping	auto	Missing newline after '{'
+3:18	standard:wrapping	auto	Missing newline before '}'

@@ -1,5 +1,5 @@
 rules=standard:class-signature,standard:max-line-length
-ec.ktlint_code_style=intellij_idea
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_code_style=INTELLIJ_IDEA
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ClassSignatureRuleTest.Given a single line class signature and max-line-length is not set.Given non-ktlint_official code style[2]

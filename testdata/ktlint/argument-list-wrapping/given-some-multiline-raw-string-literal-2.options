@@ -1,5 +1,5 @@
 rules=standard:argument-list-wrapping,standard:max-line-length
 ec.max_line_length=45
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ArgumentListWrappingRuleTest.Given some multiline raw string literal containing a string template not exceeding the max line length then do not wrap

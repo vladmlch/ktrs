@@ -1,0 +1,4 @@
+rules=standard:annotation-ordering
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationOrderRuleTest.Given some annotations on the same line.Given unsorted annotations with some annotations on same line then sort the annotations lines but do not wrap annotations

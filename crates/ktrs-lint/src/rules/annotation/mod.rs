@@ -1,7 +1,9 @@
-//! Port of ktlint-ruleset-standard `AnnotationRule.kt`, split in upstream order: this file (the rule up to
-//! `wrapTypeArgumentList`) and `entries.rs` (`visitAnnotationEntry` to the end).
+//! Port of ktlint-ruleset-standard `AnnotationRule.kt`, split in upstream order: this file (the rule's hooks, then
+//! `shouldWrapAnnotations` to `wrapTypeArgumentList`), `wrap.rs` (`visitAnnotationList` to `visitAnnotatedExpression`)
+//! and `entries.rs` (`visitAnnotationEntry` to the end).
 
 mod entries;
+mod wrap;
 
 use std::sync::LazyLock;
 
@@ -9,7 +11,7 @@ use ktrs_ast::{Ast, NodeId};
 use ktrs_editorconfig::PropertyType;
 use ktrs_syntax::SyntaxKind::{
     self, ANNOTATED_EXPRESSION, ANNOTATION, ANNOTATION_ENTRY, CONSTRUCTOR_KEYWORD, FILE_ANNOTATION_LIST, GT, LAMBDA_EXPRESSION,
-    MODIFIER_LIST, OPERATION_REFERENCE, TYPE_ARGUMENT_LIST, TYPE_PROJECTION, TYPE_REFERENCE, VALUE_ARGUMENT, VALUE_PARAMETER,
+    MODIFIER_LIST, TYPE_ARGUMENT_LIST, TYPE_PROJECTION, TYPE_REFERENCE, VALUE_ARGUMENT, VALUE_PARAMETER,
 };
 
 use crate::ast_node_edit::AstNodeEdit;
@@ -117,7 +119,7 @@ impl RuleV2 for AnnotationRule {
             // Annotation array
             //     @[...]
             ANNOTATION => entries::visit_annotation(ast, node, emit),
-            ANNOTATION_ENTRY => entries::visit_annotation_entry(ast, node, emit),
+            ANNOTATION_ENTRY => self.visit_annotation_entry(ast, node, emit),
             TYPE_ARGUMENT_LIST => self.visit_type_argument_list(ast, node, emit),
             _ => {}
         }
@@ -125,81 +127,6 @@ impl RuleV2 for AnnotationRule {
 }
 
 impl AnnotationRule {
-    fn visit_annotation_list(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        assert!(ANNOTATION_CONTAINER.contains(&ast.element_type(node)), "{FAILED_REQUIREMENT}");
-
-        if !self.should_wrap_annotations(ast, node) {
-            return;
-        }
-        let expected_indent = if ast.element_type(node) == ANNOTATED_EXPRESSION {
-            self.indent_config.sibling_indent_of(ast, node)
-        } else if self.has_annotation_before_constructor(ast, node) {
-            self.indent_config.sibling_indent_of(ast, ast.parent(node).expect("NullPointerException: parent!!"))
-        } else {
-            self.indent_config.parent_indent_of(ast, node)
-        };
-
-        // A lazy walk of the live children, as upstream's `children.filter { }.forEachIndexed { }`.
-        let mut index = 0;
-        let mut child = ast.first_child_node(node);
-        while let Some(annotation_entry) = child {
-            if ast.element_type(annotation_entry) == ANNOTATION_ENTRY
-                && (self.is_annotation_entry_with_value_argument_list_that_should_be_wrapped(ast, annotation_entry)
-                    || !self.is_preceded_by_other_annotation_entry_without_parameters_on_the_same_line(ast, annotation_entry))
-            {
-                let prev_leaf = ast.prev_leaf(annotation_entry);
-                // Allow in ktlint_official code style:
-                //     class Foo(
-                //         bar: Bar,
-                //     ) : @Suppress("DEPRECATION")
-                //         FooBar()
-                let allowed = index == 0
-                    && self.code_style == CodeStyleValue::KtlintOfficial
-                    && entries::annotation_on_same_line_as_closing_parenthesis_of_class_parameter_list(ast, prev_leaf);
-                if let Some(prev_leaf) = prev_leaf.filter(|&it| !allowed && !ast.is_white_space_with_newline(it)) {
-                    emit(ast, ast.start_offset(prev_leaf), "Expected newline before annotation", true).if_autocorrect_allowed(|| {
-                        // Let the indentation rule determine the exact indentation and only report and fix when the line needs
-                        // to be wrapped
-                        let text = ast.text(prev_leaf);
-                        let before_last_newline = text.rfind('\n').map_or("", |i| &text[..i]);
-                        ast.upsert_whitespace_before_me(prev_leaf, &format!("{before_last_newline}{expected_indent}"));
-                    });
-                }
-                index += 1;
-            }
-            child = ast.next_sibling(annotation_entry);
-        }
-
-        if let Some(prev_leaf) = ast
-            .children(node)
-            .filter(|&it| ast.element_type(it) == ANNOTATION_ENTRY)
-            .last()
-            .map(|it| ast.last_child_leaf_or_self(it))
-            .and_then(|it| ast.next_code_leaf(it))
-            .and_then(|it| ast.prev_leaf(it))
-            .filter(|&it| !ast.is_white_space_with_newline(it))
-        {
-            // Let the indentation rule determine the exact indentation and only report and fix when the line needs to be wrapped
-            emit(ast, ast.start_offset(prev_leaf), "Expected newline after last annotation", true)
-                .if_autocorrect_allowed(|| ast.upsert_whitespace_after_me(prev_leaf, &expected_indent));
-        }
-
-        if let Some(leaf) = Some(node)
-            .filter(|&it| ast.element_type(it) == ANNOTATED_EXPRESSION)
-            .filter(|&it| ast.next_code_sibling(it).map(|s| ast.element_type(s)) != Some(OPERATION_REFERENCE))
-            .map(|it| ast.last_child_leaf_or_self(it))
-            .and_then(|it| ast.next_code_leaf(it))
-            .and_then(|it| ast.prev_leaf(it))
-            .filter(|&it| !ast.is_white_space_with_newline(it))
-        {
-            // Let the indentation rule determine the exact indentation and only report and fix when the line needs to be wrapped
-            emit(ast, ast.start_offset(leaf), "Expected newline", true).if_autocorrect_allowed(|| {
-                let indent = ast.indent(node);
-                ast.upsert_whitespace_before_me(leaf, &indent);
-            });
-        }
-    }
-
     /// 1.8 also wraps an annotated expression before a lambda (#3268).
     fn should_wrap_annotations(&self, ast: &Ast, n: NodeId) -> bool {
         if !self.ktlint_version.is_1_8() && is_annotated_expression_before_lambda_expression(ast, n) {

@@ -1,4 +1,4 @@
 rules=standard:comment-wrapping
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=CommentWrappingRuleTest.Given a block comment containing a newline which is preceded by another element on the same line then raise lint error but do not autocorrect

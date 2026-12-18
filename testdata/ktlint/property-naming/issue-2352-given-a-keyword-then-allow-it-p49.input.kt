@@ -1,5 +1,5 @@
-var `inner` = "some-value"
+var `enum` = "some-value"
 fun foo() {
-    var `inner` = "some-value"
-    val `inner` = "some-value"
+    var `enum` = "some-value"
+    val `enum` = "some-value"
 }

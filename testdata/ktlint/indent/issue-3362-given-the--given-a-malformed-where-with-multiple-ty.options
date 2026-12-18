@@ -1,0 +1,5 @@
+rules=standard:indent
+ec.indent_style=tab
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=IndentationRuleTest.Issue 3362 - Given the WHERE keyword and tab indentation.Given a malformed WHERE with multiple type constraints, and too few spaces before second type constraint

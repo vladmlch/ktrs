@@ -82,6 +82,31 @@ fn given_a_block_comment_containing_a_ktlint_disable_directive_inside_an_init_bl
 }
 
 #[test]
+fn issue_3510_given_a_pair_of_matching_ktlint_directives_in_block_comments_inside_a_nested_block_of_a_function_body_then_do_not_throw_an_exception()
+ {
+    assert_that(
+        r#"
+        fun foo(x: Int) {
+            if (x < 1) {
+                /* ktlint-disable standard:no-multi-spaces */
+                println(x  or 1)
+                /* ktlint-enable standard:no-multi-spaces */
+            }
+        }
+        "#,
+    )
+    .has_lint_violations(&[v(3, 12, DISABLE), v(5, 12, ENABLE)])
+    .is_formatted_as(&t(r#"
+        fun foo(x: Int) {
+            @Suppress("ktlint:standard:no-multi-spaces")
+            if (x < 1) {
+                println(x  or 1)
+            }
+        }
+        "#));
+}
+
+#[test]
 fn given_a_pair_of_matching_ktlint_directives_in_block_comments_as_siblings_in_same_parent_node() {
     assert_that(
         r#"

@@ -1,1 +1,1 @@
-fun `contract`() = "foo"
+fun `finally`() = "foo"

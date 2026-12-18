@@ -1,0 +1,4 @@
+rules=standard:string-template-indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=StringTemplateIndentRuleTest.Given a raw string with text on the opening line and a column-0 interpolation on a following line

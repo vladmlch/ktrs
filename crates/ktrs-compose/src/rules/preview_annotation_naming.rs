@@ -19,7 +19,7 @@ impl ComposeKtVisitor for PreviewAnnotationNaming {
             return;
         }
         if !clazz.name_as_safe_name(ast).starts_with("Preview") {
-            emitter.report(ast, clazz.node(), PREVIEW_ANNOTATION_DOES_NOT_START_WITH_PREVIEW, false);
+            emitter.report(ast, clazz.node(), PREVIEW_ANNOTATION_DOES_NOT_START_WITH_PREVIEW, None);
         }
     }
 }

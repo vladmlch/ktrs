@@ -155,7 +155,7 @@ fn write_tables(opts: &Options, results: &[FileResult], wall: f64) {
     }
     let ok: Vec<&FileResult> = results.iter().filter(|r| r.failure.is_none()).collect();
     let summary = format!(
-        "ktrs_lint probe (ktlint 2.0.0-ALPHA-4 port), rules={}\nfiles {}, failed {}\nfiles changed {}, diverged (any pass) {}\n\
+        "ktrs_lint probe (ktlint 2.0.0 port), rules={}\nfiles {}, failed {}\nfiles changed {}, diverged (any pass) {}\n\
          wall {wall:.1} s; per-file time sums: format {:.1} s (probe {:.1} s of it)\n",
         opts.rules.join(","),
         results.len(),

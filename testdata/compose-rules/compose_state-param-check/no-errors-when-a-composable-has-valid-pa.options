@@ -1,5 +1,4 @@
-ktlint=1.8
 rules=compose:state-param-check
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=StateParameterCheckTest.no errors when a Composable has valid parameters

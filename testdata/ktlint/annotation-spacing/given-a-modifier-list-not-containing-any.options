@@ -1,0 +1,4 @@
+rules=standard:annotation-spacing
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationSpacingRuleTest.Given a modifier list not containing any annotation then do nothing

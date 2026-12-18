@@ -1,4 +1,4 @@
 rules=standard:wrapping,standard:max-line-length
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=WrappingRuleTest.Given a block starting and ending on the same line.Wrap a multiline block not containing a newline between the LBRACE and the first statement in that block even in case the line containing the start of the block does not exceed the max-line-length

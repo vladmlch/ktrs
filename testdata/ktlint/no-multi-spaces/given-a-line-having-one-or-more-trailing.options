@@ -1,4 +1,4 @@
 rules=standard:no-multi-spaces
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
-test=NoMultipleSpacesRuleTest.Given a line having one or more trailing spaces followed by an indented line should not remove the newline and indentation
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=NoMultipleSpacesRuleTest.Given a line having one or more trailing spaces then ignore the trailing spaces as they are handled by the no-trailing-spaces rule

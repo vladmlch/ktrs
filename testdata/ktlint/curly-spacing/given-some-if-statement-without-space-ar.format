@@ -1,4 +1,4 @@
-1:19	standard:curly-spacing	auto	Missing spacing around "{"
-1:23	standard:curly-spacing	auto	Missing spacing around "}"
-1:1	standard:curly-spacing	auto	Missing spacing around "{"
-1:1	standard:curly-spacing	auto	Missing spacing before "}"
+1:19	standard:curly-spacing	auto	Missing spacing around '{'
+1:23	standard:curly-spacing	auto	Missing spacing around '}'
+1:1	standard:curly-spacing	auto	Missing spacing around '{'
+1:1	standard:curly-spacing	auto	Missing spacing before '}'

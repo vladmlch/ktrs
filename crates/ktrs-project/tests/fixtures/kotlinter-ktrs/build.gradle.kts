@@ -4,7 +4,7 @@ plugins {
 }
 
 kotlinter {
-    ktlintVersion = "2.0.0-ALPHA-4"
+    ktlintVersion = "2.0.0"
 }
 
 dependencies {

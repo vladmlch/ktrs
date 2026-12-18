@@ -1,0 +1,4 @@
+2:9	standard:annotation-ordering	auto	Annotation 'Alpha' in the annotation group '@field:[Alp...]' should be sorted alphabetically according to the configured annotation order 'Gamma, *'
+5:32	standard:annotation-ordering	auto	Annotation 'Alpha' in the annotation group '@field:[Alp...]' should be sorted alphabetically according to the configured annotation order 'Gamma, *'
+1:1	standard:annotation-ordering	auto	Grouped annotation '@field:[Gam...]' should be sorted after @field:[Del...]
+5:1	standard:annotation-ordering	auto	Grouped annotation '@field:[Gam...]' should be sorted after @field:[Del...]

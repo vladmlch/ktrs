@@ -30,15 +30,19 @@ impl ComposeKtVisitor for ParameterOrder {
             let trailing_lambda: Vec<KtParameter> =
                 if has_trailing_function { vec![*current_order.last().unwrap()] } else { Vec::new() };
             let leading = if has_trailing_function { &current_order[..current_order.len() - 1] } else { &current_order[..] };
-            let (mut with_defaults, without_defaults): (Vec<KtParameter>, Vec<KtParameter>) =
+            let (with_defaults, without_defaults): (Vec<KtParameter>, Vec<KtParameter>) =
                 leading.iter().partition(|it| it.has_default_value(ast));
+            let mut sorted_with_defaults = with_defaults.clone();
             // Stable, like `sortedWith`.
-            with_defaults.sort_by_key(|it| {
+            sorted_with_defaults.sort_by_key(|it| {
                 (Reverse(is_modifier(ast, it.node(), config)), Reverse(it.name(ast).as_deref() == Some("modifier")))
             });
+            let with_defaults_are_sorted = with_defaults == sorted_with_defaults;
             let proper_order: Vec<KtParameter> =
-                without_defaults.into_iter().chain(with_defaults).chain(trailing_lambda).collect();
+                without_defaults.into_iter().chain(sorted_with_defaults).chain(trailing_lambda).collect();
             let should_be_lenient = !has_trailing_function
+                && current_order.last().is_some_and(|it| !it.has_default_value(ast))
+                && with_defaults_are_sorted
                 && proper_order.last().is_some_and(|last_param| {
                     let type_ref = last_param.type_reference(ast);
                     last_param.has_default_value(ast)
@@ -49,7 +53,7 @@ impl ComposeKtVisitor for ParameterOrder {
                 });
             if !should_be_lenient && current_order != proper_order {
                 let message = create_error_message(ast, &current_order, &proper_order);
-                emitter.report(ast, function.node(), &message, false);
+                emitter.report(ast, function.node(), &message, None);
             }
         }
     }

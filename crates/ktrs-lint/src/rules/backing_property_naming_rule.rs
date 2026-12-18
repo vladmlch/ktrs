@@ -10,7 +10,7 @@ use ktrs_syntax::SyntaxKind::{
 };
 
 use crate::ast_node_extension::AstNodeExtension;
-use crate::editorconfig::{CODE_STYLE_PROPERTY, CodeStyleValue, PropertyRef};
+use crate::editorconfig::{CODE_STYLE_PROPERTY, CodeStyleValue, KtlintVersion, PropertyRef};
 use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
 use crate::rules::internal::kotlin_string::replace_first_char_uppercase;
@@ -18,11 +18,12 @@ use crate::rules::internal::{KotlinRegex, reg_ex_ignoring_diacritics_and_strokes
 
 pub struct BackingPropertyNamingRule {
     code_style: CodeStyleValue,
+    ktlint_version: KtlintVersion,
 }
 
 impl BackingPropertyNamingRule {
     pub fn new() -> BackingPropertyNamingRule {
-        BackingPropertyNamingRule { code_style: CODE_STYLE_PROPERTY.default_value }
+        BackingPropertyNamingRule { code_style: CODE_STYLE_PROPERTY.default_value, ktlint_version: KtlintVersion::default() }
     }
 }
 
@@ -52,6 +53,7 @@ impl RuleV2 for BackingPropertyNamingRule {
     }
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
         self.code_style = editor_config.get(&CODE_STYLE_PROPERTY);
     }
 
@@ -85,12 +87,13 @@ impl BackingPropertyNamingRule {
             emit(ast, ast.start_offset(identifier), "Backing property not allowed when 'private' modifier is missing", false);
         }
 
-        // A backing property can only exist when a correlated public property or function exists
+        // A backing property can only exist when a correlated non-private property or function exists
         match find_correlated_property_or_function(ast, identifier) {
             None => {
                 emit(ast, ast.start_offset(identifier), "Backing property is only allowed when a matching property or function exists", false);
             }
-            Some(correlated_property_or_function) => {
+            // 1.8 requires the correlated property or function to be public; 2.0.0 to be non-private.
+            Some(correlated_property_or_function) if self.ktlint_version.is_1_8() => {
                 if self.code_style == CodeStyleValue::AndroidStudio || is_public(ast, correlated_property_or_function) {
                     return;
                 }
@@ -98,6 +101,17 @@ impl BackingPropertyNamingRule {
                     ast,
                     ast.start_offset(identifier),
                     "Backing property is only allowed when the matching property or function is public",
+                    false,
+                );
+            }
+            Some(correlated_property_or_function) => {
+                if self.code_style == CodeStyleValue::AndroidStudio || is_non_private(ast, correlated_property_or_function) {
+                    return;
+                }
+                emit(
+                    ast,
+                    ast.start_offset(identifier),
+                    "Backing property is only allowed when the matching property or function is not private",
                     false,
                 );
             }
@@ -187,6 +201,11 @@ fn capitalize_first_char(ast: &Ast, node: NodeId) -> String {
     replace_first_char_uppercase(text.strip_prefix('_').unwrap_or(&text))
 }
 
+fn is_non_private(ast: &Ast, node: NodeId) -> bool {
+    !ast.has_modifier(node, PRIVATE_KEYWORD)
+}
+
+/// ktlint 1.8.0's `isPublic` (replaced by `isNonPrivate` in 2.0.0).
 fn is_public(ast: &Ast, node: NodeId) -> bool {
     !ast.has_modifier(node, PRIVATE_KEYWORD) && !ast.has_modifier(node, PROTECTED_KEYWORD) && !ast.has_modifier(node, INTERNAL_KEYWORD)
 }

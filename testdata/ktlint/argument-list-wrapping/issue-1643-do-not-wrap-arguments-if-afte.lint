@@ -1,5 +1,5 @@
-8:52	standard:wrapping	auto	Missing newline after "{"
+8:52	standard:wrapping	auto	Missing newline after '{'
 8:68	standard:argument-list-wrapping	auto	Argument should be on a separate line (unless all arguments can fit a single line)
-8:79	standard:max-line-length	manual	Exceeded max line length (78)
 8:118	standard:argument-list-wrapping	auto	Argument should be on a separate line (unless all arguments can fit a single line)
-8:122	standard:argument-list-wrapping	auto	Missing newline before ")"
+8:122	standard:argument-list-wrapping	auto	Missing newline before ')'
+8:79	standard:max-line-length	manual	Exceeded max line length (78)

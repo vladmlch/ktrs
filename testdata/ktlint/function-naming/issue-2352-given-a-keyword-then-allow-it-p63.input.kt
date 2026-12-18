@@ -1,1 +1,1 @@
-fun `final`() = "foo"
+fun `error`() = "foo"

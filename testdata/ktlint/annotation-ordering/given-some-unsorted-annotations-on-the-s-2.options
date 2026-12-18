@@ -1,0 +1,4 @@
+rules=standard:annotation-ordering
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationOrderRuleTest.Given some unsorted annotations on the same line followed by an EOL comment then do not autocorrect the violation

@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class KtrsKtlintStepTest {
-    static final Path COMPOSE_JAR = Paths.get("../tools/compose-rules/lib/ktlint-compose-0.6.7-all.jar").toAbsolutePath();
+    static final Path COMPOSE_JAR = Paths.get("../tools/compose-rules/lib/ktlint-compose-0.7.0-all.jar").toAbsolutePath();
 
     @TempDir
     Path dir;
@@ -67,7 +67,7 @@ class KtrsKtlintStepTest {
     @Test
     void unsupportedVersionsFailAtCreation() {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> KtrsKtlintStep.create("1.5.0"));
-        assertTrue(e.getMessage().contains("1.8.0 and 2.0.0-ALPHA-4"), e.getMessage());
+        assertTrue(e.getMessage().contains("1.8.0 and 2.0.0"), e.getMessage());
     }
 
     @Test
@@ -84,7 +84,7 @@ class KtrsKtlintStepTest {
     @Test
     void composeRulesRunNatively() throws Exception {
         assumeTrue(Files.isRegularFile(COMPOSE_JAR), "needs tools/sync-compose-rules.sh");
-        KtlintOptions options = KtlintOptions.defaults()
+        KtlintOptions options = KtlintOptions.of(KtlintOptions.VERSION_2_0)
                 .withCustomRuleSets(List.of(COMPOSE_JAR.toFile()))
                 .withEditorConfigOverride(Map.of("ktlint_function_naming_ignore_when_annotated_with", "Composable"));
         try (FormatterStep step = KtrsKtlintStep.create(options)) {

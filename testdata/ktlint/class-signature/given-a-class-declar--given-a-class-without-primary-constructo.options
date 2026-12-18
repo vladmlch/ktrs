@@ -1,5 +1,5 @@
 rules=standard:class-signature,standard:max-line-length,standard:indent
-ec.ktlint_code_style=ktlint_official
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_code_style=KTLINT_OFFICIAL
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ClassSignatureRuleTest.Given a class declaration.Given a class without primary constructor, a multiline super type call entry starting on the same line as the class keyword and at least one other super type entry

@@ -147,6 +147,7 @@ oracle already existed.
 ## Missing (TODO pointers in code)
 
 All 105 standard rules and the CLI are ported since; corpus parity per code style: research/19-ktlint-parity.md.
+Since 2026-12-15 the target is ktlint 2.0.0 final (107 rules, Kotlin 2.5.0 inside the jar); see the note at the top of research/19.
 
 - `EditorConfigFinder` (`editorConfigFilePaths`), engine log output (upstream warnings are dropped), a file-system
   abstraction (tests use temp dirs).

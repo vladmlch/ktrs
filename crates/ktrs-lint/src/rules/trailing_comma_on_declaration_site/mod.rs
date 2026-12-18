@@ -16,11 +16,12 @@ use ktrs_syntax::SyntaxKind::{
 };
 
 use crate::ast_node_extension::{AstNodeExtension, AstNodeLines};
-use crate::editorconfig::{EditorConfigProperty, PropertyRef};
+use crate::editorconfig::{EditorConfigProperty, INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, KtlintVersion, PropertyRef};
+use crate::indent_config::IndentConfig;
 use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, VisitorModifier};
 use crate::rules::STANDARD_RULE_ABOUT;
 
-use report::{closing_element_destructuring_declaration_entries, report_and_correct_trailing_comma_node_before};
+use report::closing_element_destructuring_declaration_entries;
 
 static TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY_TYPE: PropertyType<bool> = PropertyType {
     name: "ij_kotlin_allow_trailing_comma",
@@ -56,11 +57,17 @@ const NO_MATCHING_ELEMENT: &str = "NoSuchElementException: Sequence contains no 
 /// Linting trailing comma for declaration site (https://kotlinlang.org/docs/coding-conventions.html#trailing-commas).
 pub struct TrailingCommaOnDeclarationSiteRule {
     allow_trailing_comma: bool,
+    indent_config: IndentConfig,
+    ktlint_version: KtlintVersion,
 }
 
 impl TrailingCommaOnDeclarationSiteRule {
     pub fn new() -> TrailingCommaOnDeclarationSiteRule {
-        TrailingCommaOnDeclarationSiteRule { allow_trailing_comma: TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY.default_value }
+        TrailingCommaOnDeclarationSiteRule {
+            allow_trailing_comma: TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY.default_value,
+            indent_config: IndentConfig::default_indent_config(),
+            ktlint_version: KtlintVersion::default(),
+        }
     }
 }
 
@@ -92,11 +99,17 @@ impl RuleV2 for TrailingCommaOnDeclarationSiteRule {
     }
 
     fn uses_editor_config_properties(&self) -> Vec<PropertyRef> {
-        vec![PropertyRef::from(&*TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY)]
+        vec![
+            PropertyRef::from(&*INDENT_SIZE_PROPERTY),
+            PropertyRef::from(&*INDENT_STYLE_PROPERTY),
+            PropertyRef::from(&*TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY),
+        ]
     }
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
         self.allow_trailing_comma = editor_config.get(&TRAILING_COMMA_ON_DECLARATION_SITE_PROPERTY);
+        self.indent_config = IndentConfig::new(editor_config.get(&INDENT_STYLE_PROPERTY), editor_config.get(&INDENT_SIZE_PROPERTY));
+        self.ktlint_version = KtlintVersion::of(editor_config);
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
@@ -117,7 +130,7 @@ impl RuleV2 for TrailingCommaOnDeclarationSiteRule {
 impl TrailingCommaOnDeclarationSiteRule {
     fn visit_destructuring_declaration(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         let inspect_node = closing_element_destructuring_declaration_entries(ast, node);
-        report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
+        self.report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
     }
 
     fn is_trailing_comma_allowed(&self, ast: &Ast, n: NodeId) -> bool {
@@ -127,20 +140,20 @@ impl TrailingCommaOnDeclarationSiteRule {
     fn visit_function_literal(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         // lambda w/o an arrow -> no arguments -> no commas
         let Some(inspect_node) = ast.children(node).filter(|&it| ast.element_type(it) == ARROW).last() else { return };
-        report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
+        self.report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
     }
 
     fn visit_value_list(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         if ast.parent(node).map(|it| ast.element_type(it)) != Some(FUNCTION_LITERAL)
             && let Some(inspect_node) = ast.children(node).filter(|&it| ast.element_type(it) == RPAR).last()
         {
-            report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
+            self.report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
         }
     }
 
     fn visit_type_list(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         let inspect_node = ast.children(node).find(|&it| ast.element_type(it) == GT).expect(NO_MATCHING_ELEMENT);
-        report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
+        self.report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
     }
 
     fn visit_when_entry(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
@@ -152,7 +165,7 @@ impl TrailingCommaOnDeclarationSiteRule {
         }
 
         let inspect_node = ast.children(node).find(|&it| ast.element_type(it) == ARROW).expect(NO_MATCHING_ELEMENT);
-        report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
+        self.report_and_correct_trailing_comma_node_before(ast, node, inspect_node, self.is_trailing_comma_allowed(ast, node), emit);
     }
 
     fn visit_class(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
@@ -164,9 +177,9 @@ impl TrailingCommaOnDeclarationSiteRule {
         let Some(class_body) = ast.find_child_by_type(node, CLASS_BODY).filter(|&it| !no_enum_entries(ast, it)) else { return };
         let Some(node_after_last_enum_entry) = find_node_after_last_enum_entry(ast, class_body) else { return };
         if !self.is_trailing_comma_allowed(ast, node) && ast.element_type(node_after_last_enum_entry) == RBRACE {
-            report_and_correct_trailing_comma_node_before(ast, node, node_after_last_enum_entry, false, emit);
+            self.report_and_correct_trailing_comma_node_before(ast, node, node_after_last_enum_entry, false, emit);
         } else if !last_two_enum_entries_are_on_same_line(ast, class_body) {
-            report_and_correct_trailing_comma_node_before(
+            self.report_and_correct_trailing_comma_node_before(
                 ast,
                 node,
                 node_after_last_enum_entry,

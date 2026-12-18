@@ -1,0 +1,2 @@
+2:1	standard:annotation-ordering	auto	Annotation '@Beta' should be sorted after '@Alpha'
+6:8	standard:annotation-ordering	auto	Annotation '@Beta' should be sorted after '@Alpha'

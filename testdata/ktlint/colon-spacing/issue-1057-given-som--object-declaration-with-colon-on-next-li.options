@@ -1,0 +1,4 @@
+rules=standard:colon-spacing
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SpacingAroundColonRuleTest.Issue 1057 - Given some declaration with an unexpected newline before the colon.Object declaration with colon on next line

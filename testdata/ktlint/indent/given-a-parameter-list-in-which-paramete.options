@@ -1,4 +1,4 @@
 rules=standard:indent
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=IndentationRuleTest.Given a parameter list in which parameters are prefixed with a comment block

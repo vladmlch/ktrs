@@ -5,12 +5,16 @@ use ktrs_syntax::SyntaxKind::{CLASS_BODY, LBRACE, OBJECT_LITERAL, RBRACE};
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::AstNodeExtension;
+use crate::editorconfig::{EditorConfig, KtlintVersion};
 use crate::rule::{About, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
 
 const VISITED_TYPES: TokenSet = TokenSet::create(&[CLASS_BODY]);
 
-pub struct NoEmptyClassBodyRule;
+#[derive(Default)]
+pub struct NoEmptyClassBodyRule {
+    ktlint_version: KtlintVersion,
+}
 
 impl RuleV2 for NoEmptyClassBodyRule {
     fn rule_id(&self) -> RuleId {
@@ -25,9 +29,14 @@ impl RuleV2 for NoEmptyClassBodyRule {
         STANDARD_RULE_ABOUT
     }
 
+    fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
+    }
+
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        if ast.element_type(node) == CLASS_BODY && is_empty_block_body(ast, node) && !ast.is_part_of(node, OBJECT_LITERAL) && is_not_companion(ast, node) {
-            emit(ast, ast.start_offset(node), "Unnecessary block (\"{}\")", true).if_autocorrect_allowed(|| {
+        if is_removable_empty_class_body(ast, node) {
+            let q = self.ktlint_version.quote();
+            emit(ast, ast.start_offset(node), &format!("Unnecessary block ({q}{{}}{q})"), true).if_autocorrect_allowed(|| {
                 if let Some(prev_sibling) = ast.prev_sibling(node).filter(|&it| ast.is_white_space(it)) {
                     ast.remove(prev_sibling);
                 }
@@ -35,6 +44,10 @@ impl RuleV2 for NoEmptyClassBodyRule {
             });
         }
     }
+}
+
+fn is_removable_empty_class_body(ast: &Ast, node: NodeId) -> bool {
+    ast.element_type(node) == CLASS_BODY && is_empty_block_body(ast, node) && !ast.is_part_of(node, OBJECT_LITERAL) && is_not_companion(ast, node)
 }
 
 fn is_empty_block_body(ast: &Ast, node: NodeId) -> bool {

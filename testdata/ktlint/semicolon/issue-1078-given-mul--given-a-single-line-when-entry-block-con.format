@@ -1,0 +1,6 @@
+3:16	standard:statement-wrapping	auto	Missing newline after '{'
+4:11	standard:statement-wrapping	auto	Missing newline before '}'
+4:4	standard:semicolon	auto	Replace ';' with newline
+1:1	standard:statement-wrapping	auto	Missing newline after '{'
+1:1	standard:statement-wrapping	auto	Missing newline before '}'
+1:1	standard:semicolon	auto	Replace ';' with newline

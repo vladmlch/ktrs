@@ -1,0 +1,5 @@
+rules=standard:property-wrapping,standard:max-line-length
+ec.max_line_length=67
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=PropertyWrappingRuleTest.Issue 3458 - Given a property with a call expression for which the first line fits on the same line then do not wrap

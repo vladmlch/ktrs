@@ -1,0 +1,4 @@
+rules=standard:semicolon,standard:statement-wrapping
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SemicolonRuleTest.Given multiple statements on a single line and semicolon not followed by space then do return a lint error

@@ -1,1 +1,1 @@
-fun `override`() = "foo"
+fun `contract`() = "foo"

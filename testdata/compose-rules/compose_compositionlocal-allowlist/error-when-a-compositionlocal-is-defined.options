@@ -1,5 +1,4 @@
-ktlint=1.8
 rules=compose:compositionlocal-allowlist
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=CompositionLocalAllowlistCheckTest.error when a CompositionLocal is defined

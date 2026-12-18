@@ -1,5 +1,5 @@
 rules=standard:multiline-expression-wrapping,standard:indent
-ec.ktlint_code_style=ktlint_official
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_code_style=KTLINT_OFFICIAL
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=MultilineExpressionWrappingRuleTest.Move a multiline when statement as part of an assignment

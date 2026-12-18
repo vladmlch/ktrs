@@ -1,2 +1,2 @@
-4:6	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma before ">"
-8:7	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma before ">"
+4:6	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma before '>'
+8:7	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma before '>'

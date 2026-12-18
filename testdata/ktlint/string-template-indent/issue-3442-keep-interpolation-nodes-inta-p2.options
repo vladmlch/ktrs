@@ -1,0 +1,4 @@
+rules=standard:string-template-indent,standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=StringTemplateIndentRuleTest.Issue 3442 - Keep interpolation nodes intact when moving text off the opening line[2]

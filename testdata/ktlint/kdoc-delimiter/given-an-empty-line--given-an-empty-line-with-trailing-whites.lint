@@ -1,0 +1,1 @@
+3:3	standard:kdoc-delimiter	auto	An empty line in a KDoc comment should not contain trailing whitespace after the leading asterisk

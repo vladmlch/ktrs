@@ -1,4 +1,4 @@
 rules=standard:function-return-type-spacing,standard:max-line-length
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionReturnTypeSpacingRuleTest.Given a function signature with at least one space between the closing parenthesis and the colon of the return type then reformat

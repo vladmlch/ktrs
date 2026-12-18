@@ -1,17 +1,18 @@
-//! `PsiElement.delete()` as the ALPHA-4 jar (Kotlin 2.4.10) runs it; every path ends in
+//! `PsiElement.delete()` as the ktlint jars run it; every path ends in
 //! `CodeEditUtil.removeChild(parent, child)` (`CompositeElement.deleteChildInternal`).
 
 use ktrs_syntax::SyntaxKind::*;
 
 use super::classes::{KtElement, KtEnumEntry, PsiComment, PsiWhiteSpace};
-use super::psi_parent;
+use super::{EmbeddedKotlin, psi_parent};
 use crate::arena::{Ast, NodeId};
 use crate::code_edit_util;
 
 /// `psi.delete()`:
 /// - a leaf (`LeafPsiElement.delete`): `getTreeParent().deleteChildInternal(this)`, then `invalidate()`,
 ///   so the leaf ends up with no parent although its dummy holder still lists it;
-/// - a Kt element (`KtElementImpl`/`KtElementImplStub.delete`): `deleteSemicolon()`, then
+/// - a Kt element (`KtElementImpl`/`KtElementImplStub.delete`): `deleteSemicolon()` (Kotlin 2.2.21 only:
+///   2.5.0's `delete` is the bare `super.delete()`, see the `semicolon` case of `tests/data/edit_cases.tsv`), then
 ///   `ASTDelegatePsiElement.delete` ([`raw_delete`]);
 /// - any other composite (KDoc, error element): [`raw_delete`].
 pub fn delete(ast: &mut Ast, element: NodeId) {
@@ -21,7 +22,7 @@ pub fn delete(ast: &mut Ast, element: NodeId) {
         ast.invalidate(element);
         return;
     }
-    if KtElement::is(ast, element) {
+    if ast.embedded_kotlin() == EmbeddedKotlin::V2_2_21 && KtElement::is(ast, element) {
         delete_semicolon(ast, element);
     }
     raw_delete(ast, element);

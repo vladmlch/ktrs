@@ -1,0 +1,4 @@
+rules=standard:string-template-indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=StringTemplateIndentRuleTest.Issue 3442 - Given a raw string literal starting at position 0, and text with indent smaller than other indents after opening quotes than wrap and decrease indents with the common prefix length[1]

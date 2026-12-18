@@ -1,4 +1,4 @@
 4:19	standard:argument-list-wrapping	auto	Argument should be on a separate line (unless all arguments can fit a single line)
 4:31	standard:argument-list-wrapping	auto	Argument should be on a separate line (unless all arguments can fit a single line)
 1:1	standard:argument-list-wrapping	auto	Argument should be on a separate line (unless all arguments can fit a single line)
-1:1	standard:argument-list-wrapping	auto	Missing newline before ")"
+1:1	standard:argument-list-wrapping	auto	Missing newline before ')'

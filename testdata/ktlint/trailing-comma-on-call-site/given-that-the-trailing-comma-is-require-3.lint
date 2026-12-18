@@ -1,2 +1,2 @@
-3:11	standard:trailing-comma-on-call-site	auto	Missing trailing comma before ">"
-6:11	standard:trailing-comma-on-call-site	auto	Missing trailing comma before ">"
+3:11	standard:trailing-comma-on-call-site	auto	Missing trailing comma before '>'
+6:11	standard:trailing-comma-on-call-site	auto	Missing trailing comma before '>'

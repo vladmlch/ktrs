@@ -1,1 +1,1 @@
-fun `public`() = "foo"
+fun `inner`() = "foo"

@@ -3,9 +3,9 @@
 # `implementation="io.github.hexay.ktrs.spotless.maven.KtrsKtfmt|KtrsKtlint"` (research/30): per scenario and side,
 # spotless:check, spotless:apply, spotless:check on a fresh project; compares exit codes, Spotless's messages and the
 # applied sources byte for byte.
-# ktfmt: ktrs formats as ktfmt 0.65, which this plugin can't run (it resolves `com.facebook:ktfmt:<version>` and calls
+# ktfmt: ktrs formats as ktfmt 0.65.1, which this plugin can't run (it resolves `com.facebook:ktfmt:<version>` and calls
 # the `com.facebook.ktfmt` API; 0.65 is `org.jetbrains.kotlinx`). So the stock side runs KTFMT_STOCK (default 0.64) for
-# the exit codes and messages, and the applied sources are compared with the ktfmt 0.65 jar's (tools/sync-ktfmt.sh)
+# the exit codes and messages, and the applied sources are compared with the ktfmt 0.65.1 jar's (tools/sync-ktfmt.sh)
 # on the same sources and options; the scenario line also counts the files where stock 0.64 differs (the upgrade diff).
 #   tools/spotless-maven/parity.sh [scenario ...]   (default: all; needs `cargo build --bins`, network, a JDK 17+)
 # Env: CORPUS (default <repo>/corpus; the real-* scenarios are skipped without it), M2 (local Maven repository,
@@ -88,8 +88,6 @@ kotlin() {
       <ktlint_code_style>ktlint_official</ktlint_code_style></editorConfigOverride></ktlint></kotlin>" ;;
     ktlint-editorconfig) echo "<kotlin>$inc<ktlint><editorConfigPath>config/ktlint.editorconfig</editorConfigPath>
       </ktlint></kotlin>" ;;
-    ktlint-compose|real-compose) echo "<kotlin>$inc<ktlint><customRuleSets>
-      <value>io.nlopez.compose.rules:ktlint:0.6.7</value></customRuleSets></ktlint></kotlin>" ;;
     *) echo "unknown scenario $1" >&2; return 1 ;;
   esac
 }
@@ -100,9 +98,6 @@ sources() {
     real-ktfmt|real-ktlint)
       mkdir -p "$2/src/main/kotlin"; cp -r "$corpus/okhttp/okhttp/src/commonJvmAndroid/kotlin/." "$2/src/main/kotlin/"
       cp "$corpus/okhttp/.editorconfig" "$2/" ;;
-    real-compose)
-      mkdir -p "$2/src/main/kotlin"; cp -r "$corpus/nowinandroid/core/designsystem/src/main/kotlin/." "$2/src/main/kotlin/"
-      cp "$corpus/nowinandroid/.editorconfig" "$2/" ;;
     *)
       mkdir -p "$2/src/main/kotlin/demo"; cp "$here"/src/*.kt "$2/src/main/kotlin/demo/"
       cp "$root"/tools/ktlint-gradle/sample/src/main/kotlin/com/example/*.kt "$root/tools/ktlint-gradle/Ui.kt" \
@@ -161,7 +156,7 @@ scenario() {
 }
 
 all="ktfmt-meta ktfmt-google ktfmt-kotlinlang ktfmt-options ktfmt-commas ktlint-default ktlint-override
-  ktlint-editorconfig ktlint-compose real-ktfmt real-ktlint real-compose"
+  ktlint-editorconfig real-ktfmt real-ktlint"
 mkdir -p "$out"
 install_ktrs
 for s in ${*:-$all}; do

@@ -1,5 +1,5 @@
 rules=standard:indent
-ec.ktlint_code_style=android_studio
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_code_style=ANDROID_STUDIO
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=IndentationRuleTest.Issue 1217 & 3062 - Given a function parameter with a multiline expression starting on a new line[2]

@@ -1,5 +1,5 @@
-var `override` = "some-value"
+var `contract` = "some-value"
 fun foo() {
-    var `override` = "some-value"
-    val `override` = "some-value"
+    var `contract` = "some-value"
+    val `contract` = "some-value"
 }

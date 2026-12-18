@@ -1,1 +1,1 @@
-class `infix`
+class `operator`

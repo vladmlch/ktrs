@@ -1,0 +1,4 @@
+rules=standard:string-template-indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=StringTemplateIndentRuleTest.Issue 3442 - Given raw string literal starting at position 0, and text without indent after opening quotes than wrap but do not change indents of other lines[2]

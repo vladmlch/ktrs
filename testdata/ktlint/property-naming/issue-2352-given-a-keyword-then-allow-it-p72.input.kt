@@ -1,5 +1,5 @@
-var `crossinline` = "some-value"
+var `annotation` = "some-value"
 fun foo() {
-    var `crossinline` = "some-value"
-    val `crossinline` = "some-value"
+    var `annotation` = "some-value"
+    val `annotation` = "some-value"
 }

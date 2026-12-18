@@ -2,7 +2,7 @@
 # Checks out the pinned ktfmt and the google-java-format it builds on (third_party/, gitignored),
 # and fetches the ktfmt release jar used as the formatting oracle. Keep in sync with tools/ktfmt-oracle.sh.
 set -euo pipefail
-KTFMT_TAG=v0.65
+KTFMT_TAG=v0.65.1
 GJF_TAG=v1.23.0
 root="$(cd "$(dirname "$0")/.." && pwd)"
 

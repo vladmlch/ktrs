@@ -1,5 +1,4 @@
-ktlint=1.8
 rules=compose:modifier-reused-check
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=ModifierReusedCheckTest.passes when used on vals with lambdas

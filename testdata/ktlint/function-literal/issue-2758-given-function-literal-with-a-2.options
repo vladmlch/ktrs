@@ -1,4 +1,4 @@
 rules=standard:function-literal,standard:max-line-length
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionLiteralRuleTest.Issue 2758 - Given function literal with an arrow without parameters arrow literal as leaf of when then do not remove the arrow

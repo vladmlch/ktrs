@@ -1,5 +1,5 @@
 rules=standard:chain-method-continuation,standard:max-line-length
 ec.max_line_length=55
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ChainMethodContinuationRuleTest.Given that maximum line length is set, and a single line method chain does exceed the maximum line length then wrap

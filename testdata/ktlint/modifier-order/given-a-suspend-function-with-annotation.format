@@ -1,1 +1,1 @@
-1:1	standard:modifier-order	auto	Incorrect modifier order (should be "@Annotation... public suspend")
+1:1	standard:modifier-order	auto	Incorrect modifier order (should be '@Annotation... public suspend')

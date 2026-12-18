@@ -1,0 +1,7 @@
+rules=standard:function-signature,standard:max-line-length,standard:indent
+ec.max_line_length=45
+ec.ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than=unset
+ec.ktlint_function_signature_body_expression_wrapping=MULTILINE
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=FunctionSignatureRuleTest.Given a single line function signature followed by a body expression starting on that same line.Given that the function signature and first line of a multiline body expression body fit on the same line then do not reformat the function signature, move the body expression to a separate line[1]

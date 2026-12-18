@@ -1,0 +1,4 @@
+rules=standard:wrapping,standard:max-line-length,standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=WrappingRuleTest.Given a class with a multiline WHERE and two type constraints on the same line then wrap the second type constraint

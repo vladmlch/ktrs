@@ -1,5 +1,5 @@
 rules=standard:function-literal,standard:max-line-length,standard:multiline-expression-wrapping
 ec.max_line_length=47
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionLiteralRuleTest.Given a single line function literal exceeding the max line length and having a parameter list

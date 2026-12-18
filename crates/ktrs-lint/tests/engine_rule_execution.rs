@@ -8,7 +8,7 @@ use ktrs_ast::{Ast, NodeId};
 use ktrs_lint::editorconfig::{
     KTLINT_VERSION_PROPERTY, KtlintVersion, RuleExecution, create_rule_execution_editor_config_property,
 };
-use ktrs_lint::engine::visitor_provider::{VisitorProvider, get_sorted_rule_providers};
+use ktrs_lint::engine::visitor_provider::{VisitorProvider, get_grouped_and_sorted_rule_providers};
 use ktrs_lint::rule::TokenSet;
 use ktrs_lint::{
     About, AutocorrectDecision, Code, EditorConfig, EditorConfigOverride, Emit, KtLintException,
@@ -114,7 +114,7 @@ impl RuleV2 for R {
     }
 }
 
-fn sorted_rule_ids(rules: &[(&'static str, bool)]) -> Vec<&'static str> {
+fn grouped_and_sorted_rule_ids(rules: &[(&'static str, bool)]) -> Vec<Vec<&'static str>> {
     let providers: Vec<RuleV2Provider> = rules
         .iter()
         .map(|&(id, experimental)| {
@@ -126,24 +126,23 @@ fn sorted_rule_ids(rules: &[(&'static str, bool)]) -> Vec<&'static str> {
             })
         })
         .collect();
-    get_sorted_rule_providers(&providers)
+    get_grouped_and_sorted_rule_providers(&providers)
         .iter()
-        .map(|p| p.rule_id().value())
+        .map(|rule_providers| rule_providers.iter().map(|p| p.rule_id().value()).collect())
         .collect()
 }
 
 #[test]
-fn multiple_normal_rules_in_the_same_rule_set_are_run_in_alphabetical_order() {
+fn multiple_standard_rules_are_run_in_alphabetical_order() {
     assert_eq!(
-        sorted_rule_ids(&[("standard:rule-b", false), ("standard:rule-a", false)]),
-        ["standard:rule-a", "standard:rule-b"]
+        grouped_and_sorted_rule_ids(&[("standard:rule-b", false), ("standard:rule-a", false)]),
+        [["standard:rule-a", "standard:rule-b"]]
     );
 }
 
 #[test]
-fn multiple_normal_rules_in_different_rule_sets_are_run_in_alphabetical_order_but_grouped_standard_experimental_and_custom()
- {
-    let actual = sorted_rule_ids(&[
+fn multiple_rules_in_different_rule_sets_are_run_in_alphabetical_order_but_grouped_in_order_standard_and_custom() {
+    let actual = grouped_and_sorted_rule_ids(&[
         ("standard:rule-b", true),
         ("standard:rule-a", true),
         ("custom-rule-set-a:rule-b", false),
@@ -156,14 +155,9 @@ fn multiple_normal_rules_in_different_rule_sets_are_run_in_alphabetical_order_bu
     assert_eq!(
         actual,
         [
-            "standard:rule-a",
-            "standard:rule-b",
-            "standard:rule-c",
-            "standard:rule-d",
-            "custom-rule-set-a:rule-a",
-            "custom-rule-set-a:rule-b",
-            "custom-rule-set-b:rule-a",
-            "custom-rule-set-b:rule-b",
+            ["standard:rule-a", "standard:rule-b", "standard:rule-c", "standard:rule-d"],
+            // Rules from custom rule sets are all grouped together
+            ["custom-rule-set-a:rule-a", "custom-rule-set-a:rule-b", "custom-rule-set-b:rule-a", "custom-rule-set-b:rule-b"],
         ]
     );
 }

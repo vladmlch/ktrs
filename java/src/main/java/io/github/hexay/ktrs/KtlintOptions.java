@@ -20,8 +20,8 @@ public final class KtlintOptions implements Serializable {
     private static final long serialVersionUID = 1L;
 
     public static final String DEFAULT_VERSION = "1.8.0";
-    /** ktlint 2.0's pre-release, which ktrs's 2.0 mode matches. */
-    public static final String VERSION_2_0 = "2.0.0-ALPHA-4";
+    /** The ktlint release ktrs's 2.0 mode matches. */
+    public static final String VERSION_2_0 = "2.0.0";
 
     private final String version;
     private final SortedMap<String, String> editorConfigOverride;
@@ -75,7 +75,8 @@ public final class KtlintOptions implements Serializable {
 
     /**
      * Rule set JARs (Spotless's {@code customRuleSets}, as files). ktrs runs the compose-rules release it ports
-     * natively; any other JAR fails the request.
+     * natively (a ktlint {@value #VERSION_2_0} rule set: with {@value #DEFAULT_VERSION} the request fails); any other
+     * JAR fails the request.
      */
     public KtlintOptions withCustomRuleSets(Collection<File> customRuleSets) {
         List<File> files = new ArrayList<>(customRuleSets);

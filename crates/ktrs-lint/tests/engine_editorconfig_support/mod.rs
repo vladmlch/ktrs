@@ -61,9 +61,9 @@ impl Drop for TestFileSystem {
 pub fn convert_to_property_values(editor_config: &EditorConfig) -> Vec<String> {
     editor_config.map(|p| {
         let value = if p.is_unset() {
-            "unset"
+            "unset".to_owned()
         } else {
-            p.source_value().unwrap_or("null")
+            p.source_value().unwrap_or("null").to_lowercase()
         };
         format!("{} = {value}", p.name())
     })

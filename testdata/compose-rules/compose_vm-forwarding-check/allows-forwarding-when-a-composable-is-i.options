@@ -1,6 +1,5 @@
-ktlint=1.8
 rules=compose:vm-forwarding-check
 ec.compose_allowed_forwarding=.*Content
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=ViewModelForwardingCheckTest.allows forwarding when a composable is in the allowlist

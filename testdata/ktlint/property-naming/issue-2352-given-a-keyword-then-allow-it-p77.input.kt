@@ -1,5 +1,5 @@
-var `expect` = "some-value"
+var `suspend` = "some-value"
 fun foo() {
-    var `expect` = "some-value"
-    val `expect` = "some-value"
+    var `suspend` = "some-value"
+    val `suspend` = "some-value"
 }

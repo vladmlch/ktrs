@@ -1,1 +1,1 @@
-class `inner`
+class `enum`

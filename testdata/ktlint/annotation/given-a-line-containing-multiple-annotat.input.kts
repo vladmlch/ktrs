@@ -1,3 +1,3 @@
-@Foo1
-@Foo2 @Foo3
+@Foo1 @Foo2
+@Foo3
 fun foo() {}

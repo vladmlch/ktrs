@@ -1,5 +1,5 @@
-var `sealed` = "some-value"
+var `companion` = "some-value"
 fun foo() {
-    var `sealed` = "some-value"
-    val `sealed` = "some-value"
+    var `companion` = "some-value"
+    val `companion` = "some-value"
 }

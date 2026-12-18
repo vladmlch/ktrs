@@ -1,1 +1,1 @@
-fun `inner`() = "foo"
+fun `enum`() = "foo"

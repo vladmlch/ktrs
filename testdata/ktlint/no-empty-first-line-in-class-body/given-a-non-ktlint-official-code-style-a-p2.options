@@ -1,6 +1,6 @@
 rules=standard:no-empty-first-line-in-class-body
-ec.ktlint_code_style=intellij_idea
-ec.ktlint_standard_no-empty-first-line-in-class-body=enabled
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_code_style=INTELLIJ_IDEA
+ec.ktlint_standard_no-empty-first-line-in-class-body=ENABLED
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoEmptyFirstLineInClassBodyRuleTest.Given a non-ktlint-official code style, and the rule has been enabled explicitly, and a class body starting with a blank line then do report a lint violation[2]

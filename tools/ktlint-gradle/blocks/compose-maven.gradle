@@ -2,5 +2,5 @@ ktlint {
     version = "1.8.0"
 }
 dependencies {
-    ktlintRuleset "io.nlopez.compose.rules:ktlint:0.6.7"
+    ktlintRuleset "io.nlopez.compose.rules:ktlint:0.7.0"
 }

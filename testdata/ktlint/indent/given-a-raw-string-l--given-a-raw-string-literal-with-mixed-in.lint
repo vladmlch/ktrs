@@ -1,1 +1,1 @@
-1:11	standard:indent	manual	Indentation of multiline string should not contain both tab(s) and space(s)
+1:11	standard:indent	auto	Indentation of multiline string should not contain both tab(s) and space(s)

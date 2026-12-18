@@ -2,3 +2,4 @@ rules=standard:no-semi
 ec.ktlint_experimental=enabled
 ec.ktlint_standard=enabled
 test=NoSemicolonsRuleTest.Given a while loop with an empty body then do not report a lint error
+ktlint=1.8

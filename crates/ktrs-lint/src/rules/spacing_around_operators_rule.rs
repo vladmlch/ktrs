@@ -9,6 +9,7 @@ use ktrs_syntax::SyntaxKind::{
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::AstNodeExtension;
+use crate::editorconfig::{EditorConfig, KtlintVersion};
 use crate::rule::{About, Emit, RuleId, RuleV2};
 use crate::rules::STANDARD_RULE_ABOUT;
 
@@ -18,7 +19,10 @@ const OPERATORS: TokenSet = TokenSet::create(&[
 ]);
 const VISITED_TYPES: TokenSet = TokenSet::or_set(&[OPERATORS, TokenSet::create(&[IDENTIFIER])]);
 
-pub struct SpacingAroundOperatorsRule;
+#[derive(Default)]
+pub struct SpacingAroundOperatorsRule {
+    ktlint_version: KtlintVersion,
+}
 
 impl RuleV2 for SpacingAroundOperatorsRule {
     fn rule_id(&self) -> RuleId {
@@ -33,44 +37,48 @@ impl RuleV2 for SpacingAroundOperatorsRule {
         STANDARD_RULE_ABOUT
     }
 
+    fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
+    }
+
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        // Allow `val foo = -1`
-        if is_unary_operator(ast, node) {
-            return;
-        }
-        // Allow `foo(*array)`
-        if is_spread_operator(ast, node) {
-            return;
-        }
-        // Allow `import *`
-        if is_import(ast, node) {
-            return;
-        }
         let element_type = ast.element_type(node);
-        let parent_type = ast.parent(node).map(|p| ast.element_type(p));
-        // Allow `<T> fun foo(...)`, `class Foo<T> { ... }` and `Foo<*>`
-        if matches!(element_type, LT | GT | MUL) && parent_type != Some(OPERATION_REFERENCE) {
-            return;
-        }
-        if OPERATORS.contains(element_type) || (element_type == IDENTIFIER && parent_type == Some(OPERATION_REFERENCE)) {
-            let spacing_before = ast.is_white_space(ast.prev_leaf(node));
-            let spacing_after = ast.is_white_space(ast.next_leaf(node));
-            if !spacing_before && !spacing_after {
-                let message = format!("Missing spacing around \"{}\"", ast.text(node));
-                emit(ast, ast.start_offset(node), &message, true).if_autocorrect_allowed(|| {
-                    ast.upsert_whitespace_before_me(node, " ");
-                    ast.upsert_whitespace_after_me(node, " ");
-                });
-            } else if !spacing_before {
-                let message = format!("Missing spacing before \"{}\"", ast.text(node));
-                emit(ast, ast.start_offset(node), &message, true).if_autocorrect_allowed(|| ast.upsert_whitespace_before_me(node, " "));
-            } else if !spacing_after {
-                let message = format!("Missing spacing after \"{}\"", ast.text(node));
-                emit(ast, ast.start_offset(node) + ast.text_length(node), &message, true)
-                    .if_autocorrect_allowed(|| ast.upsert_whitespace_after_me(node, " "));
-            }
+        if OPERATORS.contains(element_type)
+            || (element_type == IDENTIFIER && ast.parent(node).map(|p| ast.element_type(p)) == Some(OPERATION_REFERENCE))
+        {
+            visit_operator(ast, node, self.ktlint_version.quote(), emit);
         }
     }
+}
+
+fn visit_operator(ast: &mut Ast, node: NodeId, q: &str, emit: &mut Emit<'_>) {
+    if should_check_spacing(ast, node) {
+        let spacing_before = ast.is_white_space(ast.prev_leaf(node));
+        let spacing_after = ast.is_white_space(ast.next_leaf(node));
+        if !spacing_before && !spacing_after {
+            let message = format!("Missing spacing around {q}{}{q}", ast.text(node));
+            emit(ast, ast.start_offset(node), &message, true).if_autocorrect_allowed(|| {
+                ast.upsert_whitespace_before_me(node, " ");
+                ast.upsert_whitespace_after_me(node, " ");
+            });
+        } else if !spacing_before {
+            let message = format!("Missing spacing before {q}{}{q}", ast.text(node));
+            emit(ast, ast.start_offset(node), &message, true).if_autocorrect_allowed(|| ast.upsert_whitespace_before_me(node, " "));
+        } else if !spacing_after {
+            let message = format!("Missing spacing after {q}{}{q}", ast.text(node));
+            emit(ast, ast.start_offset(node) + ast.text_length(node), &message, true)
+                .if_autocorrect_allowed(|| ast.upsert_whitespace_after_me(node, " "));
+        }
+    }
+}
+
+fn should_check_spacing(ast: &Ast, node: NodeId) -> bool {
+    !is_unary_operator(ast, node) && !is_spread_operator(ast, node) && !is_import(ast, node) && !is_type_parameter_or_spread_operator(ast, node)
+}
+
+fn is_type_parameter_or_spread_operator(ast: &Ast, node: NodeId) -> bool {
+    // Allow `<T> fun foo(...)`, `class Foo<T> { ... }` and `Foo<*>`
+    ast.parent(node).map(|p| ast.element_type(p)) != Some(OPERATION_REFERENCE) && matches!(ast.element_type(node), LT | GT | MUL)
 }
 
 fn is_unary_operator(ast: &Ast, node: NodeId) -> bool {

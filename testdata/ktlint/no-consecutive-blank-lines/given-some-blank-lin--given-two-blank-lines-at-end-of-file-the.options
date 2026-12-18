@@ -1,4 +1,4 @@
 rules=standard:no-consecutive-blank-lines
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoConsecutiveBlankLinesRuleTest.Given some blank lines at the end of the file.Given two blank lines at end of file then do return lint errors

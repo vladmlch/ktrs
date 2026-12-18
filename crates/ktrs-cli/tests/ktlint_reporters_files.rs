@@ -12,7 +12,14 @@ use ktlint_reporters_support::*;
 
 const HTML_HEAD: &str = "<html>\n<head>\n<link href=\"https://fonts.googleapis.com/css?family=Source+Code+Pro\" \
     rel=\"stylesheet\" />\n<meta http-equiv=\"Content-Type\" Content=\"text/html; Charset=UTF-8\">\n<style>\nbody {\n    \
-    font-family: 'Source Code Pro', monospace;\n}\nh3 {\n    font-size: 12pt;\n}</style>\n</head>\n<body>\n";
+    font-family: 'Source Code Pro', monospace;\n}\nh3 {\n    font-size: 12pt;\n}\n</style>\n</head>\n<body>\n";
+
+#[test]
+fn html_ktlint_1_8_has_no_line_break_before_the_style_end_tag() {
+    let (out, captured) = Printer::buffer();
+    HtmlReporter::new(out).ktlint_1_8().after_all();
+    assert!(captured.text().contains(&format!("font-size: 12pt;{LINE_SEPARATOR}}}</style>{LINE_SEPARATOR}")), "{}", captured.text());
+}
 
 fn html(errors: &[(&str, KtlintCliError)]) -> String {
     let (out, captured) = Printer::buffer();

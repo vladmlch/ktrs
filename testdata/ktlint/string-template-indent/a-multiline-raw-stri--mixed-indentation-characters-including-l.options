@@ -1,4 +1,4 @@
 rules=standard:string-template-indent
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=StringTemplateIndentRuleTest.A multiline raw string literal containing both tabs and spaces in the indentation margin can not be autocorrected.Mixed indentation characters including line with closing quotes

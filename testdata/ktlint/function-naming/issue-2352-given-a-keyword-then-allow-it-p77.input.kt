@@ -1,1 +1,1 @@
-fun `expect`() = "foo"
+fun `suspend`() = "foo"

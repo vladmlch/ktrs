@@ -81,7 +81,7 @@ class KtlintBaselineSupportTest : AbstractPluginTest() {
 
     @DisplayName("Should consider existing issues in baseline")
     @ParameterizedTest(name = "KtLint {0}: {displayName}")
-    @ValueSource(strings = ["1.8.0", "2.0.0-ALPHA-4"])
+    @ValueSource(strings = ["1.8.0", "2.0.0"])
     fun existingIssueFilteredByBaseline(ktLintVersion: String) {
         project {
             buildGradle.appendText("ktlint.version = \"$ktLintVersion\"\nktlint.debug = true\n")

@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.hexay"
-version = providers.gradleProperty("ktrsVersion").getOrElse("0.5.1")
+version = providers.gradleProperty("ktrsVersion").getOrElse("0.5.3")
 
 // Two destinations (see .github/workflows/release.yml): the Maven repo served by GitHub Pages
 // (`publishAllPublicationsToGithubPagesRepository -PpagesRepo=<checkout of gh-pages>/maven`), and
@@ -28,7 +28,7 @@ mavenPublishing {
     coordinates("io.github.hexay", "ktrs", version.toString())
     pom {
         name = "ktrs"
-        description = "Formats and lints Kotlin exactly like ktfmt 0.65 and ktlint 1.8/2.0, via a bundled native binary " +
+        description = "Formats and lints Kotlin exactly like ktfmt 0.65.1 and ktlint 1.8/2.0, via a bundled native binary " +
             "(no ktfmt or ktlint on the classpath)."
         url = "https://github.com/Hexay/ktrs"
         licenses {
@@ -100,7 +100,7 @@ dependencies {
     testRuntimeOnly("org.slf4j:slf4j-simple:2.0.17")
     spotlessKtlint("com.pinterest.ktlint:ktlint-cli:1.8.0")
     spotlessKtlintCompose("com.pinterest.ktlint:ktlint-cli:1.8.0")
-    spotlessKtlintCompose("io.nlopez.compose.rules:ktlint:0.6.7")
+    spotlessKtlintCompose("io.nlopez.compose.rules:ktlint:0.7.0")
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

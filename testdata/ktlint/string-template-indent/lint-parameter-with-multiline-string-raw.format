@@ -1,6 +1,6 @@
 3:34	standard:string-template-indent	auto	Expected newline before multiline string template
-5:4	standard:string-template-indent	auto	Unexpected indent of raw string literal
-5:25	standard:string-template-indent	auto	Unexpected indent of raw string literal
+4:13	standard:string-template-indent	auto	Unexpected indent inside raw string literal. Expected: 12. Found: 33
+4:34	standard:string-template-indent	auto	Unexpected indent inside raw string literal. Expected: 12. Found: 33
 5:37	standard:string-template-indent	auto	Expected newline before multiline string template
-6:19	standard:string-template-indent	auto	Unexpected indent of raw string literal
-7:25	standard:string-template-indent	auto	Unexpected indent of raw string literal
+6:3	standard:string-template-indent	auto	Unexpected indent inside raw string literal. Expected: 12. Found: 16
+7:9	standard:string-template-indent	auto	Unexpected indent inside raw string literal. Expected: 12. Found: 16

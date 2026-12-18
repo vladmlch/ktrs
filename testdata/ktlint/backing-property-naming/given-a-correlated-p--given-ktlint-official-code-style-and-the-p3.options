@@ -1,5 +1,5 @@
 rules=standard:backing-property-naming
-ec.ktlint_code_style=ktlint_official
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
-test=BackingPropertyNamingRuleTest.Given a backing property defined in a private companion object.Given a correlated property.Given ktlint_official code style, and the correlated property is non-public then emit[3]
+ec.ktlint_code_style=KTLINT_OFFICIAL
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=BackingPropertyNamingRuleTest.Given a backing property defined in a private companion object.Given a correlated property.Given ktlint_official code style, and the correlated property is non-private then do not emit[3]

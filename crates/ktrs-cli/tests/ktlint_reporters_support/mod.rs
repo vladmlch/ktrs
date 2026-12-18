@@ -1,4 +1,4 @@
-#![allow(dead_code)]
+#![allow(dead_code, unused_imports)]
 
 use ktrs_cli::ktlint::console::LINE_SEPARATOR;
 use ktrs_cli::ktlint::reporter::{KtlintCliError, ReporterOptions, ReporterV2, Status};

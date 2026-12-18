@@ -1,1 +1,1 @@
-fun `infix`() = "foo"
+fun `operator`() = "foo"

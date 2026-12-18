@@ -1,1 +1,1 @@
-class `catch`
+class `public`

@@ -1,0 +1,2 @@
+2:8	standard:string-template-indent	auto	Missing newline after opening quotes. Expected indent: 4. Found: 0
+3:6	standard:string-template-indent	auto	Unexpected indent inside raw string literal. Expected: 12. Found: 8

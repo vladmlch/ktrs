@@ -1,1 +1,1 @@
-class `protected`
+class `private`

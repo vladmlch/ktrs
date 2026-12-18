@@ -1,5 +1,5 @@
-var `public` = "some-value"
+var `inner` = "some-value"
 fun foo() {
-    var `public` = "some-value"
-    val `public` = "some-value"
+    var `inner` = "some-value"
+    val `inner` = "some-value"
 }

@@ -19,7 +19,7 @@ impl ComposeKtVisitor for ComposableAnnotationNaming {
         }
         let name = clazz.name_as_safe_name(ast);
         if !name.ends_with("Composable") {
-            emitter.report(ast, clazz.node(), COMPOSABLE_ANNOTATION_DOES_NOT_END_WITH_COMPOSABLE, false);
+            emitter.report(ast, clazz.node(), COMPOSABLE_ANNOTATION_DOES_NOT_END_WITH_COMPOSABLE, None);
         }
     }
 }

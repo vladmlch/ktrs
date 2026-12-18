@@ -31,7 +31,7 @@ impl ComposeKtVisitor for ModifierClickableOrder {
             .filter_map(|chain| find_call_expression_suspicious_order(ast, chain))
             .collect();
         for method_invocation in suspicious_order_modifiers {
-            emitter.report(ast, method_invocation.node(), MODIFIER_CHAIN_WITH_SUSPICIOUS_ORDER, false);
+            emitter.report(ast, method_invocation.node(), MODIFIER_CHAIN_WITH_SUSPICIOUS_ORDER, None);
         }
     }
 }

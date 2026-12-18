@@ -1,1 +1,1 @@
-class `operator`
+class `crossinline`

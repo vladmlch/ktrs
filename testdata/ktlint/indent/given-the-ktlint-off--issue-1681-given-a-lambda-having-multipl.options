@@ -1,5 +1,5 @@
 rules=standard:indent,standard:parameter-list-wrapping
-ec.ktlint_code_style=ktlint_official
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_code_style=KTLINT_OFFICIAL
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=IndentationRuleTest.Given the ktlint_official code style is enabled.Issue 1681 - Given a lambda having multiple arguments on different lines

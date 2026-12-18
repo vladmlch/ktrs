@@ -1,0 +1,4 @@
+rules=standard:string-template-indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=StringTemplateIndentRuleTest.Issue 3442 - Include leading whitespace on the opening line in the common indent[2]

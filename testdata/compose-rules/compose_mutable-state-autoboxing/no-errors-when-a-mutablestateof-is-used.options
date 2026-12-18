@@ -1,5 +1,4 @@
-ktlint=1.8
 rules=compose:mutable-state-autoboxing
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=MutableStateAutoboxingCheckTest.no errors when a mutableStateOf is used for other things

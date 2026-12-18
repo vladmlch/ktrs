@@ -1,4 +1,0 @@
-rules=standard:string-template-indent
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
-test=StringTemplateIndentRuleTest.A multiline raw string literal should not contain text on the same line as the opening quotes

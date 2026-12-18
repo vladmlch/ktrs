@@ -48,21 +48,29 @@ mod tests {
         let version = crate::COMPOSE_RULES_VERSION;
         let jar = lib.join(format!("ktlint-compose-{version}-all.jar"));
         if jar.is_file() {
-            assert_eq!(native_compose_rules_release(&jar), Some(version));
+            assert_eq!(native_compose_rules_release(&jar), Some(version), "{:?}", fingerprint(&[&jar]));
         }
         assert_eq!(native_compose_rules_release(&lib.join("missing.jar")), None);
     }
 
-    /// The Maven artifact and its `common-ktlint` dependency, merged into one JAR by the ktlint Gradle plugin.
+    /// The Maven artifact (the release's `-slim.jar`), which the Gradle and Maven plugins resolve.
     #[test]
-    fn pinned_maven_artifacts_merged_are_native() {
+    fn pinned_maven_artifact_is_native() {
         let lib = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/compose-rules/lib");
         let version = crate::COMPOSE_RULES_VERSION;
-        let (thin, common) = (lib.join(format!("ktlint-{version}.jar")), lib.join(format!("common-ktlint-{version}.jar")));
-        if thin.is_file() && common.is_file() {
-            let merged = fingerprint(&[&thin, &common]).unwrap();
-            assert!(crate::NATIVE_JARS.contains(&(version, merged.as_str())), "{merged}");
-            assert_eq!(native_compose_rules_release(&thin), None, "the thin JAR alone can't load");
+        let maven = lib.join(format!("ktlint-{version}.jar"));
+        if maven.is_file() {
+            assert_eq!(native_compose_rules_release(&maven), Some(version), "{:?}", fingerprint(&[&maven]));
+        }
+    }
+
+    /// Needs the previous pin's JAR from an older `tools/sync-compose-rules.sh`; skipped without it.
+    #[test]
+    fn other_releases_are_not_native() {
+        let lib = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/compose-rules/lib");
+        let jar = lib.join("ktlint-compose-0.6.10-all.jar");
+        if jar.is_file() {
+            assert_eq!(native_compose_rules_release(&jar), None);
         }
     }
 }

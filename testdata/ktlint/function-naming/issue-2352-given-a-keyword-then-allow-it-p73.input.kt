@@ -1,1 +1,1 @@
-fun `operator`() = "foo"
+fun `crossinline`() = "foo"

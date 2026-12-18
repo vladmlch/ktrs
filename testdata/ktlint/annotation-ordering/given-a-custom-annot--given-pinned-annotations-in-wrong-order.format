@@ -1,0 +1,1 @@
+1:1	standard:annotation-ordering	auto	Annotation '@Deprecated("Use bar instead")' should be sorted after '@Suppress("FOO")' according to the configured annotation order 'Suppress, Deprecated, *'

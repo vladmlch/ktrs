@@ -10,7 +10,7 @@ use common::{convert_line_separators, spans, testdata, walk};
 use ktrs_syntax::SyntaxKind;
 
 /// Tokens the parser builds from several lexer tokens.
-const JOINED: &[&str] = &["SAFE_ACCESS", "ELVIS", "EXCLEXCL"];
+const JOINED: &[&str] = &["SAFE_ACCESS", "ERROR_SAFE_ACCESS", "ELVIS", "EXCLEXCL"];
 
 /// `DebugUtil.fixWhiteSpaces`.
 fn escape(text: &str) -> String {

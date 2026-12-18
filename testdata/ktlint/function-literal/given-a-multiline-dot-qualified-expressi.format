@@ -1,0 +1,8 @@
+2:11	standard:multiline-expression-wrapping	auto	A multiline expression should start on a new line
+2:18	standard:chain-method-continuation	auto	Expected newline before '.'
+2:47	standard:chain-method-continuation	auto	Expected newline before '.'
+3:6	standard:chain-method-continuation	auto	Expected newline before '.'
+2:64	standard:function-literal	auto	Newline expected after opening brace
+1:1	standard:function-literal	auto	Newline expected before closing brace
+1:1	standard:indent	auto	Unexpected indentation (4) (should be 8)
+1:1	standard:chain-method-continuation	auto	Unexpected newline before '.'

@@ -1,5 +1,5 @@
-rules=standard:trailing-comma-on-declaration-site,standard:indent
+rules=standard:trailing-comma-on-declaration-site
 ec.ij_kotlin_allow_trailing_comma=false
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=TrailingCommaOnDeclarationSiteRuleTest.Given that a trailing comma is not allowed then remove it for enums where last two entries are on same line and followed by trailing comma

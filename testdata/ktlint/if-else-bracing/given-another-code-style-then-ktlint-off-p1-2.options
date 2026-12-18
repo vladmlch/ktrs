@@ -1,6 +1,6 @@
 rules=standard:if-else-bracing
-ec.ktlint_code_style=android_studio
-ec.ktlint_standard_if-else-bracing=enabled
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_code_style=ANDROID_STUDIO
+ec.ktlint_standard_if-else-bracing=ENABLED
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=IfElseBracingRuleTest.Given another code style then ktlint_official, and the rule has been enabled explicitly, and IF with inconsistent bracing of the branches[1]

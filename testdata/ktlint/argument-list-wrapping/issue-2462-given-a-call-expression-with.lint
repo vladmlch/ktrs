@@ -1,7 +1,7 @@
 3:12	standard:binary-expression-wrapping	auto	Newline expected after '{'
-3:12	standard:wrapping	auto	Missing newline after "{"
-3:21	standard:argument-list-wrapping	auto	Argument should be on a separate line (unless all arguments can fit a single line)
-3:45	standard:max-line-length	manual	Exceeded max line length (44)
-3:48	standard:argument-list-wrapping	auto	Missing newline before ")"
 3:50	standard:binary-expression-wrapping	auto	Newline expected before '}'
 3:59	standard:binary-expression-wrapping	auto	Line is exceeding max line length. Break line after 'returns' in binary expression
+3:12	standard:wrapping	auto	Missing newline after '{'
+3:21	standard:argument-list-wrapping	auto	Argument should be on a separate line (unless all arguments can fit a single line)
+3:48	standard:argument-list-wrapping	auto	Missing newline before ')'
+3:45	standard:max-line-length	manual	Exceeded max line length (44)

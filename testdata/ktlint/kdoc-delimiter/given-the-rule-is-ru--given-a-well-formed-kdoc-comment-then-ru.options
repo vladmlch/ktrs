@@ -1,0 +1,4 @@
+rules=standard:kdoc-delimiter,standard:kdoc-wrapping,standard:kdoc,standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given the rule is run together with other KDoc related rules.Given a well formed KDoc comment then running with kdoc-wrapping, kdoc and IndentationRule does not conflict

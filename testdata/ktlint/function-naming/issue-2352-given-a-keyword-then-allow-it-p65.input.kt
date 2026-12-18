@@ -1,1 +1,1 @@
-fun `data`() = "foo"
+fun `lateinit`() = "foo"

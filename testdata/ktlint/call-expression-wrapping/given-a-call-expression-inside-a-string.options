@@ -1,0 +1,5 @@
+rules=standard:call-expression-wrapping,standard:max-line-length
+ec.max_line_length=47
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=CallExpressionWrappingRuleTest.Given a call expression inside a string template, ending after the max-line-length then ignore the expression as strings may exceed the max-line-length

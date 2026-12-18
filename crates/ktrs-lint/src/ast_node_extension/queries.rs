@@ -1,7 +1,7 @@
 //! `ASTNodeExtension.kt` from `afterCodeSibling` to the end (bar `hasModifier`, `replaceWith`, `remove`):
 //! sibling-type tests, recursive search, PSI-type checks and the max-line-length suppression lookup.
 
-use ktrs_ast::psi::{self, DECLARATION_TYPES};
+use ktrs_ast::psi::{self, DECLARATION_TYPES, EmbeddedKotlin};
 use ktrs_ast::{Ast, NodeId};
 use ktrs_syntax::SyntaxKind::{self, *};
 
@@ -18,8 +18,7 @@ pub trait AstNodeQueries {
     fn find_child_by_type_recursively(&self, n: NodeId, element_type: SyntaxKind) -> Option<NodeId>;
     fn end_offset(&self, n: NodeId) -> usize;
     fn is_kt_annotated(&self, n: NodeId) -> bool;
-    /// The jar's (Kotlin 2.4.10) `KtTokenSets.DECLARATION_TYPES` lacks the `DESTRUCTURING_DECLARATION` of our 2.4.20 pin
-    /// (`tests/data/extension.jvm.txt`).
+    /// `KtTokenSets.DECLARATION_TYPES` has `DESTRUCTURING_DECLARATION` and `SCRIPT_INITIALIZER` only since Kotlin 2.5.0 (ktlint 2.0.0).
     fn is_declaration(&self, n: impl Into<Option<NodeId>>) -> bool;
     fn has_no_max_line_length_suppression(&self, n: NodeId) -> bool;
     /// ktlint 1.8 has no such check (#3255 added it to every "line too long" test), so it always holds.
@@ -55,7 +54,11 @@ impl AstNodeQueries for Ast {
     }
 
     fn is_declaration(&self, n: impl Into<Option<NodeId>>) -> bool {
-        n.into().is_some_and(|n| DECLARATION_TYPES.contains(self.element_type(n)) && self.element_type(n) != DESTRUCTURING_DECLARATION)
+        let before_2_5 = self.embedded_kotlin() == EmbeddedKotlin::V2_2_21;
+        n.into().is_some_and(|n| {
+            let element_type = self.element_type(n);
+            DECLARATION_TYPES.contains(element_type) && !(before_2_5 && matches!(element_type, DESTRUCTURING_DECLARATION | SCRIPT_INITIALIZER))
+        })
     }
 
     fn has_no_max_line_length_suppression(&self, n: NodeId) -> bool {

@@ -1,1 +1,1 @@
-class `final`
+class `error`

@@ -1,0 +1,4 @@
+rules=standard:kdoc-delimiter
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given a missing leading asterisk.Given a continuation line without a leading asterisk which is indented with a tab then only report the violation

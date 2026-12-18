@@ -3,7 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 // `io.github.hexay.ktrs`: a drop-in for cortinico's ktfmt-gradle 0.27.0 that formats through the
-// root project's `ktrs serve` wrapper (as ktfmt 0.65; that plugin release bundles 0.64); `io.github.hexay.ktrs.ktlint`: a drop-in
+// root project's `ktrs serve` wrapper (as ktfmt 0.65.1; that plugin release bundles 0.64); `io.github.hexay.ktrs.ktlint`: a drop-in
 // for JLLeitschuh's ktlint-gradle 14.2.0 over `ktrs ktlint`; `io.github.hexay.ktrs.kotlinter`: a drop-in for kotlinter-gradle
 // 5.7.0 over the same. Tests: `cargo build --bins`, then `java/gradlew -p java :ktrs-gradle-plugin:test`.
 plugins {
@@ -71,7 +71,7 @@ gradlePlugin {
             implementationClass = "io.github.hexay.ktrs.gradle.KtrsPlugin"
             displayName = "ktrs (ktfmt-gradle drop-in)"
             description = "Drop-in replacement for com.ncorti.ktfmt.gradle: same DSL and tasks, formatting through " +
-                "ktrs, a native port of ktfmt 0.65 with byte-identical output (ktfmt-gradle 0.27.0 itself bundles ktfmt 0.64)."
+                "ktrs, a native port of ktfmt 0.65.1 with byte-identical output (ktfmt-gradle 0.27.0 itself bundles ktfmt 0.64)."
             tags = listOf("kotlin", "ktfmt", "formatter")
             compatibility { features { configurationCache = true } }
         }
@@ -80,7 +80,7 @@ gradlePlugin {
             implementationClass = "org.jlleitschuh.gradle.ktlint.KtlintPlugin"
             displayName = "ktrs ktlint (ktlint-gradle drop-in)"
             description = "Drop-in replacement for org.jlleitschuh.gradle.ktlint 14.2.0: same DSL, tasks and " +
-                "reports, linting through ktrs, a native port of ktlint 1.8.0 and 2.0.0-ALPHA-4."
+                "reports, linting through ktrs, a native port of ktlint 1.8.0 and 2.0.0."
             tags = listOf("kotlin", "ktlint", "linter", "formatter")
             compatibility { features { configurationCache = true } }
         }
@@ -89,7 +89,7 @@ gradlePlugin {
             implementationClass = "org.jmailen.gradle.kotlinter.KotlinterPlugin"
             displayName = "ktrs kotlinter (kotlinter-gradle drop-in)"
             description = "Drop-in replacement for org.jmailen.kotlinter 5.7.0: same DSL, tasks and reports, " +
-                "linting through ktrs, a native port of ktlint 1.8.0 and 2.0.0-ALPHA-4."
+                "linting through ktrs, a native port of ktlint 1.8.0 and 2.0.0."
             tags = listOf("kotlin", "ktlint", "kotlinter", "linter", "formatter")
             compatibility { features { configurationCache = true } }
         }

@@ -57,7 +57,9 @@ task's sources (still dependsOn them).
 
 Rule sets (`JarServices.kt`): `ktlintRuleset` minus ktlint's own runtime groups (`com.pinterest*`, `io.github.ktlint*`,
 `org.jetbrains*`, `io.github.oshai`, `org.slf4j`, `org.ec4j`, `ch.qos.logback`); nothing if no JAR declares a rule set
-provider, the JAR itself if it is the only one, else all merged into one JAR (services concatenated). compose-rules
+provider, the JAR itself if it is the only one, else all merged into one JAR (services concatenated). (Since
+compose-rules 0.7.0 there is no `common-ktlint` and one fingerprint, and it loads only on ktlint 2.0: research/27; the
+rest of this paragraph describes 0.6.x.) compose-rules
 runs natively both as `files("…-all.jar")` and as the Maven artifact (`io.nlopez.compose.rules:ktlint` +
 `common-ktlint`, which the plugin merges): `ktrs_compose::NATIVE_JARS` holds both fingerprints per release
 (directory entries no longer count, so merge order and the merger's tool don't matter). The 19 of 197 compose classes

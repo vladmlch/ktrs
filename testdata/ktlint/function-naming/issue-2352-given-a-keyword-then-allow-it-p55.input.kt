@@ -1,1 +1,1 @@
-fun `catch`() = "foo"
+fun `public`() = "foo"

@@ -1,0 +1,4 @@
+rules=standard:string-template-indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=StringTemplateIndentRuleTest.Given a multiline raw string with a space after the opening quotes but not followed by any other content on the same line

@@ -39,6 +39,8 @@ class FileResult(val rel: String) {
 
 val STANDARD: Set<RuleV2Provider> = StandardRuleSetProvider().getRuleProviders()
 
+const val SUPPRESSION_RULE = "internal:ktlint-suppression"
+
 fun esc(s: String) = s.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
 
 fun LintError.row() = "$line\t$col\t${ruleId.value}\t${if (canBeAutoCorrected) "auto" else "manual"}\t${esc(detail)}"
@@ -77,10 +79,12 @@ fun process(engine: KtLintRuleEngine, file: File, rel: String, out: File, dumps:
         val t0 = System.nanoTime()
         val formatted =
             engine.format(code) { e ->
+                if (e.ruleId.value == SUPPRESSION_RULE) run.finishPass()
                 result.format += "${run.pass}\t${e.row()}"
                 if (e.canBeAutoCorrected) run.autocorrectsInPass++
                 AutocorrectDecision.ALLOW_AUTOCORRECT
             }
+        run.finishPass()
         result.formatNanos = System.nanoTime() - t0
         FileRun.CURRENT.set(null)
         if (formatted != code.content) write(File(out, "fmt/$rel"), formatted)
@@ -237,7 +241,7 @@ fun main(args: Array<String>) {
     opts.rules?.let { rules -> println("standard rules not in --rules: ${STANDARD.map { it.ruleId.value }.filter { it !in rules }.sorted()}") }
     val t0 = System.nanoTime()
     val results = runAll(engineFor(opts.rules), opts.src, files, opts.out, opts, opts.lint)
-    writeTables(opts.out, results, System.nanoTime() - t0, "ktlint 2.0.0-ALPHA-4 probe, rules=${opts.rules?.joinToString(",") ?: "standard (all)"}")
+    writeTables(opts.out, results, System.nanoTime() - t0, "ktlint 2.0.0 probe, rules=${opts.rules?.joinToString(",") ?: "standard (all)"}")
     if (opts.isolate) {
         val t1 = System.nanoTime()
         isolate(opts, files.toSet(), results)

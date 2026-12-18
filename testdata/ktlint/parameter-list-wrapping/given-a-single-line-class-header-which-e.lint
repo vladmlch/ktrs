@@ -1,5 +1,5 @@
 2:14	standard:parameter-list-wrapping	auto	Parameter should start on a newline
 2:30	standard:parameter-list-wrapping	auto	Parameter should start on a newline
 2:46	standard:parameter-list-wrapping	auto	Parameter should start on a newline
-2:60	standard:parameter-list-wrapping	auto	Missing newline before ")"
+2:60	standard:parameter-list-wrapping	auto	Missing newline before ')'
 2:60	standard:max-line-length	manual	Exceeded max line length (59)

@@ -1,1 +1,1 @@
-class `data`
+class `lateinit`

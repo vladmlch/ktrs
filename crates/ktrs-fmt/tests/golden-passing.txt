@@ -524,6 +524,7 @@ google/whenWithMultiLineCondition
 google/whileMaxWidthCondition
 google/whileWithMultilineContidion
 kotlinlang/addingTrailingCommaOnMaxWidth
+kotlinlang/gh725
 kotlinlang/nestedCalls
 new_codestyle/annotation/AnnotationArguments
 new_codestyle/annotation/AnnotationOnExpression

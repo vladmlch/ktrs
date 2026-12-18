@@ -1,0 +1,4 @@
+rules=compose:modifier-should-be-forwarded-to-every-branch
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
+test=ModifierShouldBeForwardedToEveryBranchCheckTest.skips branches without a definite missing modifier[2]

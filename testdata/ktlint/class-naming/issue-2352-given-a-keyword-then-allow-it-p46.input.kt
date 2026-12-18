@@ -1,1 +1,1 @@
-class `enum`
+class `dynamic`

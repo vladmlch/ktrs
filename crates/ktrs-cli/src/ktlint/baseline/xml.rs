@@ -37,11 +37,14 @@ struct Parser {
     pos: usize,
     line: usize,
     col: usize,
+    /// 2.0's `disallow-doctype-decl` feature: a DOCTYPE is a fatal error.
+    disallow_doctype_decl: bool,
 }
 
 /// Parses `text` into its root element, wrapped in a document node (so the root itself is found by name).
-pub fn parse_document(text: &str) -> Result<Element, XmlError> {
-    let mut p = Parser { chars: text.trim_start_matches('\u{feff}').chars().collect(), pos: 0, line: 1, col: 1 };
+pub fn parse_document(text: &str, disallow_doctype_decl: bool) -> Result<Element, XmlError> {
+    let chars = text.trim_start_matches('\u{feff}').chars().collect();
+    let mut p = Parser { chars, pos: 0, line: 1, col: 1, disallow_doctype_decl };
     p.skip_misc(true)?;
     if p.peek().is_none() {
         return Err(p.error("Premature end of file."));
@@ -99,6 +102,14 @@ impl Parser {
                 }
                 Some('<') if self.starts_with("<?") => self.skip_until("?>")?,
                 Some('<') if self.starts_with("<!--") => self.skip_until("-->")?,
+                Some('<') if prolog && self.starts_with("<!DOCTYPE") && self.disallow_doctype_decl => {
+                    "<!DOCTYPE".chars().for_each(|_| {
+                        self.bump();
+                    });
+                    return Err(self.error(
+                        "DOCTYPE is disallowed when the feature \"http://apache.org/xml/features/disallow-doctype-decl\" set to true.",
+                    ));
+                }
                 Some('<') if prolog && self.starts_with("<!DOCTYPE") => self.skip_until(">")?,
                 Some('<') if prolog => return Ok(()),
                 Some('<') => {

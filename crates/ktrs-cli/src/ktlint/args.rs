@@ -1,29 +1,33 @@
-//! The options of `KtlintCommandLine` and its subcommands (`Main.kt`), parsed the way Clikt does.
+//! The options of `KtlintCommandLine` (`Main.kt`), parsed the way Clikt does. Its subcommands': `subcommand_args.rs`.
 
 use std::{path::Path, sync::LazyLock};
 
-use ktrs_editorconfig::EnumValue;
-use ktrs_lint::editorconfig::{CodeStyleValue, KtlintVersion};
+use ktrs_lint::editorconfig::KtlintVersion;
 
 use crate::ktlint::clikt::{Arity, Invocation, OptionSpec, expand_argument_files, parse_tokens};
+pub use crate::ktlint::subcommand_args::Subcommand;
+use crate::ktlint::subcommand_args::{
+    CODE_STYLE_OPTION, NoSubcommand, SUBCOMMANDS, code_style_value, has_token, invalid_code_style, parse_subcommand,
+    with_subcommand_hint,
+};
 use crate::ktlint::version::{KTLINT_VERSION_OPTION, release, resolve_ktlint_version};
 use crate::ktlint::{gradle, kotlinter, logger::Level};
 
 pub const HELP_MAIN: &str = include_str!("help/help-main.txt");
-const HELP_GENERATE_EDITOR_CONFIG: &str = include_str!("help/help-gen.txt");
-const HELP_PRE_COMMIT: &str = include_str!("help/help-pre.txt");
-const HELP_PRE_PUSH: &str = include_str!("help/help-push.txt");
 
 pub const USAGE_MAIN: &str = "Usage: ktlint [<options>] [<arguments>]... <command> [<args>]...";
-pub const GENERATE_EDITOR_CONFIG: &str = "generateEditorConfig";
-pub const INSTALL_GIT_PRE_COMMIT_HOOK: &str = "installGitPreCommitHook";
-pub const INSTALL_GIT_PRE_PUSH_HOOK: &str = "installGitPrePushHook";
+
+const NO_RERUN_FORMAT_AFTER_AUTOCORRECT_OPTION: &str = "--no-rerun-format-after-autocorrect";
 
 const fn spec(names: &'static [&'static str], arity: Arity) -> OptionSpec {
     OptionSpec { names, arity, hidden: false }
 }
 
-static MAIN_OPTIONS: [OptionSpec; 22] = [
+const fn hidden(names: &'static [&'static str], arity: Arity) -> OptionSpec {
+    OptionSpec { names, arity, hidden: true }
+}
+
+static MAIN_OPTIONS: [OptionSpec; 23] = [
     spec(&["--version", "-v"], Arity::Flag),
     spec(&["--color"], Arity::Flag),
     spec(&["--color-name"], Arity::Value),
@@ -37,26 +41,26 @@ static MAIN_OPTIONS: [OptionSpec; 22] = [
     spec(&["--stdin-path"], Arity::Value),
     spec(&["--patterns-from-stdin"], Arity::OptionalAttached),
     spec(&["--editorconfig"], Arity::Value),
-    OptionSpec { names: &["--force-lint-after-format"], arity: Arity::Flag, hidden: true },
+    hidden(&["--force-lint-after-format"], Arity::Flag),
+    hidden(&[NO_RERUN_FORMAT_AFTER_AUTOCORRECT_OPTION], Arity::Flag),
     spec(&["--baseline"], Arity::Value),
     spec(&["--log-level", "-l"], Arity::Value),
     spec(&["--help", "-h"], Arity::Flag),
-    OptionSpec { names: &[KTLINT_VERSION_OPTION], arity: Arity::Value, hidden: true },
-    OptionSpec { names: &[gradle::EVENTS_OPTION], arity: Arity::Value, hidden: true },
-    OptionSpec { names: &[gradle::RELATIVE_TO_OPTION], arity: Arity::Value, hidden: true },
-    OptionSpec { names: &[gradle::EDITOR_CONFIG_OVERRIDE_OPTION], arity: Arity::Value, hidden: true },
-    OptionSpec { names: &[kotlinter::EVENTS_OPTION], arity: Arity::Value, hidden: true },
+    hidden(&[KTLINT_VERSION_OPTION], Arity::Value),
+    hidden(&[gradle::EVENTS_OPTION], Arity::Value),
+    hidden(&[gradle::RELATIVE_TO_OPTION], Arity::Value),
+    hidden(&[gradle::EDITOR_CONFIG_OVERRIDE_OPTION], Arity::Value),
+    hidden(&[kotlinter::EVENTS_OPTION], Arity::Value),
 ];
 
-/// 1.8 still declares `--code-style` (deprecated, an error when used) right after `--version`.
+/// 1.8 still declares `--code-style` (deprecated, an error when used) right after `--version`, and has no
+/// `--no-rerun-format-after-autocorrect` yet.
 static MAIN_OPTIONS_1_8: LazyLock<Vec<OptionSpec>> = LazyLock::new(|| {
     let mut options = MAIN_OPTIONS.to_vec();
+    options.retain(|o| o.names != [NO_RERUN_FORMAT_AFTER_AUTOCORRECT_OPTION]);
     options.insert(1, spec(&[CODE_STYLE_OPTION], Arity::Value));
     options
 });
-
-const CODE_STYLE_OPTION: &str = "--code-style";
-const CODE_STYLE_CHOICES: &str = "(choose from android_studio, intellij_idea, ktlint_official)";
 
 fn main_options(ktlint_version: KtlintVersion) -> &'static [OptionSpec] {
     if ktlint_version.is_1_8() { &MAIN_OPTIONS_1_8 } else { &MAIN_OPTIONS }
@@ -74,10 +78,6 @@ pub fn help_main(ktlint_version: KtlintVersion) -> String {
     )
 }
 
-static GENERATE_EDITOR_CONFIG_OPTIONS: [OptionSpec; 2] =
-    [spec(&["--code-style"], Arity::Value), spec(&["--help", "-h"], Arity::Flag)];
-static HELP_ONLY_OPTIONS: [OptionSpec; 1] = [spec(&["--help", "-h"], Arity::Flag)];
-
 /// `KtlintCommandLine`'s options.
 #[derive(Clone, Debug)]
 pub struct KtlintArgs {
@@ -94,6 +94,7 @@ pub struct KtlintArgs {
     pub patterns_from_stdin: Option<String>,
     pub editor_config_path: Option<String>,
     pub force_lint_after_format: bool,
+    pub no_rerun_format_after_autocorrect: bool,
     pub baseline_path: String,
     pub arguments: Vec<String>,
     pub min_log_level: Level,
@@ -122,6 +123,7 @@ impl Default for KtlintArgs {
             patterns_from_stdin: None,
             editor_config_path: None,
             force_lint_after_format: false,
+            no_rerun_format_after_autocorrect: false,
             baseline_path: String::new(),
             arguments: Vec::new(),
             min_log_level: Level::Info,
@@ -133,13 +135,6 @@ impl Default for KtlintArgs {
             ktrs_lint: Default::default(),
         }
     }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Subcommand {
-    GenerateEditorConfig(CodeStyleValue),
-    InstallGitPreCommitHook,
-    InstallGitPrePushHook,
 }
 
 pub enum Parsed {
@@ -161,8 +156,7 @@ pub fn parse_args(tokens: &[String], working_dir: &Path) -> Parsed {
         Ok(ktlint_version) => ktlint_version,
         Err(message) => return usage_error(USAGE_MAIN, message),
     };
-    let subcommands = [GENERATE_EDITOR_CONFIG, INSTALL_GIT_PRE_COMMIT_HOOK, INSTALL_GIT_PRE_PUSH_HOOK];
-    let parsed = match parse_tokens(&tokens, main_options(ktlint_version), &subcommands) {
+    let parsed = match parse_tokens(&tokens, main_options(ktlint_version), &SUBCOMMANDS) {
         Ok(parsed) => parsed,
         // Clikt runs eager options (help, version) before it reports a usage error.
         Err(_) if has_token(&tokens, &["--help", "-h"]) => return Parsed::Message(help_main(ktlint_version)),
@@ -184,7 +178,7 @@ pub fn parse_args(tokens: &[String], working_dir: &Path) -> Parsed {
                     .to_owned(),
             )
         } else {
-            usage_error(USAGE_MAIN, format!("invalid value for {CODE_STYLE_OPTION}: invalid choice: {code_style}. {CODE_STYLE_CHOICES}"))
+            usage_error(USAGE_MAIN, invalid_code_style(code_style, ktlint_version))
         };
     }
     let args = match to_ktlint_args(&parsed.invocations, parsed.arguments, ktlint_version) {
@@ -193,9 +187,10 @@ pub fn parse_args(tokens: &[String], working_dir: &Path) -> Parsed {
     };
     let subcommand = match parsed.subcommand {
         None => None,
-        Some((name, tokens)) => match parse_subcommand(name, &tokens) {
+        Some((name, tokens)) => match parse_subcommand(name, &tokens, ktlint_version) {
             Ok(subcommand) => Some(subcommand),
-            Err(parsed) => return parsed,
+            Err(NoSubcommand::Help(help)) => return Parsed::Message(help),
+            Err(NoSubcommand::UsageError { usage, message }) => return Parsed::UsageError { usage, message },
         },
     };
     Parsed::Run(args, subcommand)
@@ -230,6 +225,7 @@ fn to_ktlint_args(invocations: &[Invocation], arguments: Vec<String>, ktlint_ver
     args.patterns_from_stdin = last("--patterns-from-stdin");
     args.editor_config_path = last("--editorconfig");
     args.force_lint_after_format = has("--force-lint-after-format");
+    args.no_rerun_format_after_autocorrect = has(NO_RERUN_FORMAT_AFTER_AUTOCORRECT_OPTION);
     if let Some(baseline) = last("--baseline") {
         args.baseline_path = baseline;
     }
@@ -243,56 +239,8 @@ fn to_ktlint_args(invocations: &[Invocation], arguments: Vec<String>, ktlint_ver
     Ok(args)
 }
 
-fn parse_subcommand(name: &'static str, tokens: &[String]) -> Result<Subcommand, Parsed> {
-    let usage = format!("Usage: ktlint {name} [<options>]");
-    let (options, help): (&'static [OptionSpec], &str) = match name {
-        GENERATE_EDITOR_CONFIG => (&GENERATE_EDITOR_CONFIG_OPTIONS, HELP_GENERATE_EDITOR_CONFIG),
-        INSTALL_GIT_PRE_COMMIT_HOOK => (&HELP_ONLY_OPTIONS, HELP_PRE_COMMIT),
-        _ => (&HELP_ONLY_OPTIONS, HELP_PRE_PUSH),
-    };
-    let parsed = parse_tokens(tokens, options, &[]).map_err(|message| {
-        if has_token(tokens, &["--help", "-h"]) { Parsed::Message(help.to_owned()) } else { usage_error(&usage, message) }
-    })?;
-    if parsed.invocations.iter().any(|i| i.name == "--help") {
-        return Err(Parsed::Message(help.to_owned()));
-    }
-    if let Some(argument) = parsed.arguments.first() {
-        return Err(usage_error(&usage, format!("got unexpected extra argument ({argument})")));
-    }
-    match name {
-        GENERATE_EDITOR_CONFIG => {
-            let code_style = parsed.invocations.iter().rev().find_map(|i| i.value.clone());
-            let code_style = code_style.ok_or_else(|| usage_error(&usage, "missing option --code-style".to_owned()))?;
-            code_style_value(&code_style).map(Subcommand::GenerateEditorConfig).ok_or_else(|| {
-                usage_error(&usage, format!("invalid value for {CODE_STYLE_OPTION}: invalid choice: {code_style}. {CODE_STYLE_CHOICES}"))
-            })
-        }
-        INSTALL_GIT_PRE_COMMIT_HOOK => Ok(Subcommand::InstallGitPreCommitHook),
-        _ => Ok(Subcommand::InstallGitPrePushHook),
-    }
-}
-
-/// Clikt's hint when an unknown option without suggestions is one of a subcommand's.
-fn with_subcommand_hint(message: String) -> String {
-    match message.strip_prefix("no such option ") {
-        Some(name) if GENERATE_EDITOR_CONFIG_OPTIONS.iter().any(|o| o.names.contains(&name) && !o.names.contains(&"--help")) => {
-            format!("{message}. hint: {GENERATE_EDITOR_CONFIG} has an option {name}")
-        }
-        _ => message,
-    }
-}
-
-/// Clikt's `enum<CodeStyleValue>()`: the names, ignoring case.
-fn code_style_value(value: &str) -> Option<CodeStyleValue> {
-    CodeStyleValue::ENTRIES.iter().copied().find(|c| c.name().eq_ignore_ascii_case(value))
-}
-
 fn version(ktlint_version: KtlintVersion) -> Parsed {
     Parsed::Message(format!("ktlint version {}\n", release(ktlint_version)))
-}
-
-fn has_token(tokens: &[String], names: &[&str]) -> bool {
-    tokens.iter().take_while(|t| *t != "--").any(|t| names.contains(&t.as_str()))
 }
 
 fn usage_error(usage: &str, message: String) -> Parsed {

@@ -1,4 +1,4 @@
 rules=standard:wrapping,standard:max-line-length,standard:indent,standard:string-template-indent
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=WrappingRuleTest.Given a multiline raw string literal as function call parameter but not starting and ending on a separate line

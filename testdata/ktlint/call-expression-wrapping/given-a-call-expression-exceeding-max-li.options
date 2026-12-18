@@ -1,0 +1,5 @@
+rules=standard:call-expression-wrapping
+ec.max_line_length=33
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=CallExpressionWrappingRuleTest.Given a call expression exceeding max-line-length, but the max-line-length rule is not enabled, then do not wrap

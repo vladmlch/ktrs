@@ -23,8 +23,10 @@ impl ComposeKtVisitor for ContentEmitterReturningValues {
             .collect();
         let composable_to_emission_count = create_direct_composable_to_emission_count_mapping(ast, &composables, config);
         let mapping = refine_composable_to_emission_count_mapping(ast, composable_to_emission_count, config);
-        for (composable, _) in mapping.into_iter().filter(|(_, count)| *count > 0).filter(|(it, _)| returns_value(ast, *it)) {
-            emitter.report(ast, composable.node(), CONTENT_EMITTER_RETURNING_VALUES_TOO, false);
+        for (composable, _) in mapping.into_iter().filter(|(_, count)| *count > 0) {
+            if returns_value(ast, composable) {
+                emitter.report(ast, composable.node(), CONTENT_EMITTER_RETURNING_VALUES_TOO, None);
+            }
         }
     }
 }

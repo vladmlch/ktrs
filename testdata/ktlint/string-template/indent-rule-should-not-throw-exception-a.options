@@ -1,0 +1,4 @@
+rules=standard:string-template,standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=StringTemplateRuleTest.Indent rule should not throw exception after redundant curly braces are removed

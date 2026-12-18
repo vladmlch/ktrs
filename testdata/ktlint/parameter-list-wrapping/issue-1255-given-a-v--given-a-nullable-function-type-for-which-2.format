@@ -3,8 +3,8 @@
 2:18	standard:parameter-list-wrapping	auto	Parameter should start on a newline
 2:38	standard:parameter-list-wrapping	auto	Parameter should start on a newline
 2:57	standard:parameter-list-wrapping	auto	Parameter should start on a newline
-3:12	standard:parameter-list-wrapping	auto	Missing newline before ")"
+3:12	standard:parameter-list-wrapping	auto	Missing newline before ')'
 4:42	standard:parameter-list-wrapping	auto	Parameter should start on a newline
 1:1	standard:parameter-list-wrapping	auto	Parameter should start on a newline
 1:1	standard:parameter-list-wrapping	auto	Parameter should start on a newline
-1:1	standard:parameter-list-wrapping	auto	Missing newline before ")"
+1:1	standard:parameter-list-wrapping	auto	Missing newline before ')'

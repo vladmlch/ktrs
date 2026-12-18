@@ -1,0 +1,4 @@
+rules=standard:no-consecutive-blank-lines,standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=NoConsecutiveBlankLinesRuleTest.Issue 3396 - Given consecutive blank lines at end of file, should not result in exception thrown in 'indent' rule

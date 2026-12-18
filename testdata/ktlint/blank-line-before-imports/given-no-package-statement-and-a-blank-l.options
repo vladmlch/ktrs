@@ -1,0 +1,4 @@
+rules=standard:blank-line-before-imports,standard:no-consecutive-blank-lines,standard:no-blank-line-at-start-of-file
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=BlankLineBeforeImportsTest.Given no package statement and a blank line before the imports

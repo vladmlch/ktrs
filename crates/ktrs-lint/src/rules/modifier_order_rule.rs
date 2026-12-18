@@ -10,6 +10,7 @@ use ktrs_syntax::SyntaxKind::{
     VARARG_KEYWORD,
 };
 
+use crate::editorconfig::{EditorConfig, KtlintVersion};
 use crate::rule::{About, Emit, RuleId, RuleV2};
 use crate::rules::STANDARD_RULE_ABOUT;
 
@@ -47,7 +48,10 @@ const ORDERED_MODIFIERS: [SyntaxKind; 27] = [
 const TOKEN_SET: TokenSet = TokenSet::create(&ORDERED_MODIFIERS);
 const VISITED_TYPES: TokenSet = TokenSet::create(&[MODIFIER_LIST]);
 
-pub struct ModifierOrderRule;
+#[derive(Default)]
+pub struct ModifierOrderRule {
+    ktlint_version: KtlintVersion,
+}
 
 impl RuleV2 for ModifierOrderRule {
     fn rule_id(&self) -> RuleId {
@@ -60,6 +64,10 @@ impl RuleV2 for ModifierOrderRule {
 
     fn about(&self) -> About {
         STANDARD_RULE_ABOUT
+    }
+
+    fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
@@ -75,7 +83,8 @@ impl RuleV2 for ModifierOrderRule {
             // Since annotations can be fairly lengthy and/or span multiple lines we are
             // squashing them into a single placeholder text to guarantee a single line output
             let squashed_annotations = squash_annotations(ast, &sorted).join(" ");
-            let message = format!("Incorrect modifier order (should be \"{squashed_annotations}\")");
+            let q = self.ktlint_version.quote();
+            let message = format!("Incorrect modifier order (should be {q}{squashed_annotations}{q})");
             let autocorrect = emit(ast, ast.start_offset(node), &message, true).if_autocorrect_allowed(|| ()).is_some();
             if autocorrect {
                 for (i, &n) in modifier_arr.iter().enumerate() {

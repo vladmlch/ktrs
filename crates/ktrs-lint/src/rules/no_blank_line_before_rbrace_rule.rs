@@ -5,12 +5,16 @@ use ktrs_syntax::SyntaxKind::{RBRACE, WHITE_SPACE};
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::AstNodeExtension;
+use crate::editorconfig::{EditorConfig, KtlintVersion};
 use crate::rule::{About, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
 
 const VISITED_TYPES: TokenSet = TokenSet::create(&[WHITE_SPACE]);
 
-pub struct NoBlankLineBeforeRbraceRule;
+#[derive(Default)]
+pub struct NoBlankLineBeforeRbraceRule {
+    ktlint_version: KtlintVersion,
+}
 
 impl RuleV2 for NoBlankLineBeforeRbraceRule {
     fn rule_id(&self) -> RuleId {
@@ -25,25 +29,21 @@ impl RuleV2 for NoBlankLineBeforeRbraceRule {
         STANDARD_RULE_ABOUT
     }
 
+    fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
+    }
+
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        if ast.newline_count(node) > 1 && ast.next_leaf(node).map(|it| ast.element_type(it)) == Some(RBRACE) {
-            let (first_line_len, second_line_len) = {
-                let text = ast.leaf_text(node);
-                let first_nl = text.find('\n').unwrap_or(0);
-                let rest = &text[(first_nl + 1).min(text.len())..];
-                let second_nl = rest.find('\n').unwrap_or(0);
-                (first_nl, second_nl)
-            };
-            let offset = ast.start_offset(node) + first_line_len + second_line_len + 1;
-            emit(ast, offset, "Unexpected blank line(s) before \"}\"", true).if_autocorrect_allowed(|| {
-                let new_text = {
-                    let text = ast.leaf_text(node);
-                    let first_nl = text.find('\n').unwrap_or(0);
-                    let last_nl = text.rfind('\n').unwrap_or(0);
-                    format!("{}\n{}", &text[..first_nl], &text[(last_nl + 1).min(text.len())..])
-                };
-                ast.replace_text_with(node, &new_text);
-            });
+        if ast.is_white_space(node) && ast.newline_count(node) > 1 && ast.next_leaf(node).map(|it| ast.element_type(it)) == Some(RBRACE) {
+            let mut lines = ast.leaf_text(node).split('\n');
+            let first = lines.next().unwrap();
+            let offset = ast.start_offset(node) + first.len() + lines.next().unwrap().len() + 1;
+            let q = self.ktlint_version.quote();
+            let message = format!("Unexpected blank line(s) before {q}}}{q}");
+            if emit(ast, offset, &message, true) == crate::rule::AutocorrectDecision::AllowAutocorrect {
+                let updated = format!("{first}\n{}", lines.next_back().unwrap());
+                ast.replace_text_with(node, &updated);
+            }
         }
     }
 }

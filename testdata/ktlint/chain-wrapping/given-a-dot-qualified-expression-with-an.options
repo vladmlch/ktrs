@@ -1,0 +1,4 @@
+rules=standard:chain-wrapping,standard:chain-method-continuation
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=ChainWrappingRuleTest.Given a DOT QUALIFIED EXPRESSION with an EOL comment between the DOT and the CALL EXPRESSION then reformat

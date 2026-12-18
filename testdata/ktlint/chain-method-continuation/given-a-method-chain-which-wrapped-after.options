@@ -1,4 +1,4 @@
 rules=standard:chain-method-continuation,standard:max-line-length
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ChainMethodContinuationRuleTest.Given a method chain which wrapped after the dot operator instead of before the dot operator

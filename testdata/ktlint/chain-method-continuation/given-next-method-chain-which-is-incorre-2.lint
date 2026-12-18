@@ -1,5 +1,5 @@
 1:26	standard:chain-method-continuation	auto	Expected newline before '?.'
-1:27	standard:chain-method-continuation	auto	Unexpected newline after '?.'
 2:22	standard:chain-method-continuation	auto	Expected newline before '?.'
+1:27	standard:chain-method-continuation	auto	Unexpected newline after '?.'
 2:23	standard:chain-method-continuation	auto	Unexpected newline after '?.'
 5:7	standard:chain-method-continuation	auto	Unexpected newline after '?.'

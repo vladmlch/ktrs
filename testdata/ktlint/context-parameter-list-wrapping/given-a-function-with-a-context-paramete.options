@@ -1,5 +1,5 @@
 rules=standard:context-parameter-list-wrapping,standard:max-line-length
 ec.max_line_length=32
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ContextParameterListWrappingRuleTest.Given a function with a context parameter with multiple arguments and the context parameter line exceeds the maximum line length, then wrap each context parameter entry to a separate line

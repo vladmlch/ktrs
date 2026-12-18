@@ -21,6 +21,11 @@ use ktrs_parser::kt_tokens::COMMENTS;
 use ktrs_parser::token_set::TokenSet;
 use ktrs_syntax::SyntaxKind::{self, FILE, MODIFIER_LIST, STRING_TEMPLATE, WHITE_SPACE};
 
+/// Borrow token text without assuming that a synthetic or rewritten node is still a leaf.
+pub(crate) fn text_or_leaf(ast: &Ast, n: NodeId) -> std::borrow::Cow<'_, str> {
+    if ast.is_leaf_element(n) { std::borrow::Cow::Borrowed(ast.leaf_text(n)) } else { std::borrow::Cow::Owned(ast.text(n)) }
+}
+
 pub trait AstNodeExtension {
     fn next_leaf(&self, n: NodeId) -> Option<NodeId>;
     fn next_leaf_matching(&self, n: NodeId, predicate: impl Fn(NodeId) -> bool) -> Option<NodeId>;

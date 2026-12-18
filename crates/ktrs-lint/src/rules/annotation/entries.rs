@@ -26,25 +26,39 @@ const USE_SITE_TARGETS: [AnnotationUseSiteTarget; 10] = [
     AnnotationUseSiteTarget::PropertyDelegateField,
 ];
 
-pub(super) fn visit_annotation_entry(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-    assert!(ast.element_type(node) == ANNOTATION_ENTRY, "{FAILED_REQUIREMENT}");
-    if is_preceded_by_other_annotation_entry_on_the_same_line(ast, node) && is_preceded_by_annotation_on_another_line(ast, node) {
-        // Code below is disallowed
-        //   @Foo1
-        //   @Foo2 @Foo3
-        //   fun foo() {}
-        emit(ast, ast.start_offset(node), "All annotations should either be on a single line or all annotations should be on a separate line", true)
-            .if_autocorrect_allowed(|| {
+impl AnnotationRule {
+    /// 1.8 ignores annotations on a following line, and indents the entry like the node before the annotations.
+    pub(super) fn visit_annotation_entry(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        assert!(ast.element_type(node) == ANNOTATION_ENTRY, "{FAILED_REQUIREMENT}");
+        let is_1_8 = self.ktlint_version.is_1_8();
+        if is_preceded_by_other_annotation_entry_on_the_same_line(ast, node)
+            && (is_preceded_by_annotation_on_another_line(ast, node) || (!is_1_8 && is_followed_by_annotation_on_another_line(ast, node)))
+        {
+            // Code below is disallowed
+            //   @Foo1
+            //   @Foo2 @Foo3
+            //   fun foo() {}
+            let message = "All annotations should either be on a single line or all annotations should be on a separate line";
+            emit(ast, ast.start_offset(node), message, true).if_autocorrect_allowed(|| {
                 let first_child_leaf = ast.first_child_leaf_or_self(node);
-                let text = get_newline_with_indent(ast, ast.parent(node).expect("NullPointerException: parent!!"));
+                let text = if is_1_8 {
+                    get_newline_with_indent(ast, ast.parent(node).expect("NullPointerException: parent!!"))
+                } else {
+                    self.indent_config.parent_indent_of(ast, node)
+                };
                 ast.upsert_whitespace_before_me(first_child_leaf, &text);
             });
+        }
     }
 }
 
 fn is_preceded_by_annotation_on_another_line(ast: &Ast, n: NodeId) -> bool {
     let first_annotation = ast.parent(n).and_then(|it| ast.find_child_by_type(it, ANNOTATION_ENTRY));
     ast.siblings(n, false).take_while(|&it| Some(it) != first_annotation).any(|it| ast.is_white_space_with_newline(it))
+}
+
+fn is_followed_by_annotation_on_another_line(ast: &Ast, n: NodeId) -> bool {
+    ast.siblings(n, true).skip_while(|&it| !ast.is_white_space_with_newline(it)).any(|it| ast.element_type(it) == ANNOTATION_ENTRY)
 }
 
 pub(super) fn is_not_receiver_target_annotation(ast: &Ast, n: NodeId) -> bool {

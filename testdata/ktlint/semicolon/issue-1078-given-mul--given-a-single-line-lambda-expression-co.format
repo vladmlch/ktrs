@@ -1,0 +1,3 @@
+3:28	standard:statement-wrapping	auto	Missing newline after '->'
+1:1	standard:statement-wrapping	auto	Missing newline before '}'
+3:50	standard:semicolon	auto	Replace ';' with newline

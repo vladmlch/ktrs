@@ -1,4 +1,4 @@
 rules=standard:class-signature,standard:max-line-length
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ClassSignatureRuleTest.Issue 3293 - Given an EOL comment between class name and super class then do not join comment and super class as this leads to a compilation error

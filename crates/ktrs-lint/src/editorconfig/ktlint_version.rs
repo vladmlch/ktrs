@@ -14,7 +14,7 @@ use crate::editorconfig::value_parsers::safe_enum_value_parser;
 pub enum KtlintVersion {
     /// ktlint 1.8.0: lint rows and CLI behaviour (not yet its rule-major `--format` order).
     V1_8,
-    /// ktlint 2.0.0-ALPHA-4, the port's base.
+    /// ktlint 2.0.0, the port's base.
     #[default]
     V2_0,
 }
@@ -44,6 +44,14 @@ impl KtlintVersion {
 
     pub fn is_1_8(self) -> bool {
         self == KtlintVersion::V1_8
+    }
+
+    /// The quote around a token in violation messages: `"` up to 2.0.0-ALPHA-4, `'` since 2.0.0.
+    pub fn quote(self) -> &'static str {
+        match self {
+            KtlintVersion::V1_8 => "\"",
+            KtlintVersion::V2_0 => "'",
+        }
     }
 }
 

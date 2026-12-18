@@ -1,0 +1,4 @@
+rules=standard:semicolon
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SemicolonRuleTest.Given a semi colon at the start of a line and not followed by code or comment on the same line then do remove the semicolons and redundant whitespace

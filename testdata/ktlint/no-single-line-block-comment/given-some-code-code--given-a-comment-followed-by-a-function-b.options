@@ -1,4 +1,4 @@
 rules=standard:no-single-line-block-comment
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoSingleLineBlockCommentRuleTest.Given some code code followed by a block comment on the same line.Given a comment followed by a function but not separated with space

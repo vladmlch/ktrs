@@ -4,7 +4,7 @@ Usage: ktlint generateEditorConfig [<options>]
   copied manually to the '.editorconfig' file.
 
 Options:
-  --code-style=(android_studio|intellij_idea|ktlint_official)
+  --code-style=(ANDROID_STUDIO|INTELLIJ_IDEA|KTLINT_OFFICIAL)
               The code style affects the generated settings and their default
               values.
   -h, --help  Show this message and exit

@@ -1,6 +1,6 @@
 //! Typed PSI over the mutable AST: the `Kt*` classes and accessors ktlint's standard rules, its engine and
 //! compose-rules (`ktrs-compose`) reach through `node.psi`, with the compiler's semantics on the AST (non-stub) path:
-//! Kotlin 2.2.21 (ktlint 1.8.0) and 2.4.10 (2.0.0-ALPHA-4), the same there except where noted; `tests/psi*.rs`
+//! Kotlin 2.2.21 (ktlint 1.8.0) and 2.5.0 (ktlint 2.0.0), the same there except where noted; `tests/psi*.rs`
 //! check them. Membership tables and value types (`FqName`, `ImportPath`) come from `ktrs_psi`, which has the same
 //! classes over the immutable tree.
 //!
@@ -26,8 +26,8 @@
 //! - `KtPsiFactory.contextual(e).createX(text)` -> [`kt_psi_factory`]`::create_x(ast, text)`; `LeafPsiElement
 //!   .rawReplaceWithText(t)` -> `ast.raw_replace_with_text(leaf, t)`; `node.replaceChild(old, new)` ->
 //!   `ast.replace_child(node, old, new)`.
-//! - Where the Kotlin embedded by ktlint 1.8.0 (2.2.21) and 2.0.0-ALPHA-4 (2.4.10) differ, the accessor takes an
-//!   [`EmbeddedKotlin`].
+//! - Where the Kotlin embedded by ktlint 1.8.0 (2.2.21) and 2.0.0 (2.5.0) differ, the accessor takes an
+//!   [`EmbeddedKotlin`], or reads the arena's ([`Ast::embedded_kotlin`]).
 
 mod annotated;
 mod callables;
@@ -48,7 +48,9 @@ pub use calls::unpack_function_literal;
 pub use class_or_object::containing_kt_file;
 pub use classes::*;
 pub use delete::{delete, raw_delete};
-pub use kt_psi_util::{is_dot_selector, is_identifier, quote_if_needed, reference_expression};
+pub use kt_psi_util::{
+    deparenthesize, deparenthesize_once, is_dot_selector, is_identifier, quote_if_needed, reference_expression,
+};
 pub use local::{get_enclosing_element_for_local_declaration, is_local};
 pub use named::{
     ANONYMOUS_STRING, NO_NAME_PROVIDED, is_name_identifier_owner, name, name_as_safe_name, name_identifier, set_name,
@@ -60,7 +62,6 @@ pub use ktrs_psi::{
     unquote_identifier,
 };
 
-use ktrs_psi::classes::is_modifier_list_owner;
 use ktrs_syntax::SyntaxKind::{self, *};
 
 use crate::arena::{Ast, NodeId};
@@ -68,30 +69,23 @@ use crate::arena::{Ast, NodeId};
 /// ktlint `ASTNode.isKtAnnotated`: `dummyPsiElement() is KtAnnotated`, decided by the element type alone.
 pub fn is_kt_annotated(ast: &Ast, node: NodeId) -> bool {
     let kind = dummy_psi_element_type(ast, node);
-    is_modifier_list_owner(kind) || matches!(kind, ANNOTATED_EXPRESSION | TYPE_CONSTRAINT | FILE)
+    is_modifier_list_owner(kind, ast.embedded_kotlin()) || matches!(kind, ANNOTATED_EXPRESSION | TYPE_CONSTRAINT | FILE)
 }
 
-/// The element type `dummyPsiElement()` builds its cached PSI from. Panics `NotImplementedError` for types
-/// that are neither `KtToken`s nor `KtNodeType`/`KtStubElementType`/`KtFileElementType`, as upstream.
-// Gotcha: in the jar's Kotlin 2.4.10, BLOCK and LAMBDA_EXPRESSION are lazy-parseable types, so they throw
-// (checked on the JVM over corpus/ktor); 2.4.20 made them stub types.
+/// The element type `dummyPsiElement()` builds its cached PSI from. Panics `NotImplementedError` for types with no
+/// branch in its `when`, as upstream (`tests/data/extension.jvm.txt` of ktrs-lint has the 2.0.0 jar's answers).
+// Gotcha: ktlint 2.0.0 (#3510) added `is ILazyParseableElementTypeBase -> this as PsiElement`: BLOCK, LAMBDA_EXPRESSION
+// and KDoc answer (never annotated), but a KDOC_MARKDOWN_LINK node is no PsiElement and the cast throws. Before it
+// every lazy-parseable type threw NotImplementedError.
 fn dummy_psi_element_type(ast: &Ast, node: NodeId) -> SyntaxKind {
     let kind = ast.element_type(node);
+    let lazy_parseable = matches!(kind, BLOCK | LAMBDA_EXPRESSION | DOC_COMMENT | KDOC_MARKDOWN_LINK);
+    if ast.embedded_kotlin() == EmbeddedKotlin::V2_5_0 {
+        assert!(kind != KDOC_MARKDOWN_LINK, "ClassCastException: {kind:?} cannot be cast to PsiElement");
+    }
     assert!(
-        !matches!(
-            kind,
-            WHITE_SPACE
-                | ERROR_ELEMENT
-                | BAD_CHARACTER
-                | DUMMY_HOLDER
-                | BLOCK
-                | LAMBDA_EXPRESSION
-                | DOC_COMMENT
-                | KDOC_SECTION
-                | KDOC_TAG
-                | KDOC_NAME
-                | KDOC_MARKDOWN_LINK
-        ),
+        !matches!(kind, WHITE_SPACE | ERROR_ELEMENT | BAD_CHARACTER | DUMMY_HOLDER | KDOC_SECTION | KDOC_TAG | KDOC_NAME)
+            && (!lazy_parseable || ast.embedded_kotlin() == EmbeddedKotlin::V2_5_0),
         "NotImplementedError: Cannot create dummy psi for {kind:?}"
     );
     kind
@@ -116,14 +110,36 @@ pub fn element_to_string(kind: SyntaxKind, is_leaf: bool) -> String {
     }
 }
 
-/// The Kotlin compiler a ktlint release embeds, where its PSI behaves differently.
+/// The Kotlin compiler a ktlint release embeds, where its PSI behaves differently. An [`Ast`] carries one
+/// ([`Ast::embedded_kotlin`]) for the differences that sit below a rule's code (`delete`, `KtAnnotated`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum EmbeddedKotlin {
     /// ktlint 1.8.0.
     V2_2_21,
-    /// ktlint 2.0.0-ALPHA-4.
+    /// ktlint 2.0.0.
     #[default]
-    V2_4_10,
+    V2_5_0,
+}
+
+impl Ast {
+    /// The `psiFileName` of `createPsiFileFromText(psiFileName, text)`: the file's path, or `File.kt`/`File.kts`.
+    /// It is the root's `LightVirtualFile` name ([`KtFile::virtual_file_path`]).
+    pub fn psi_file_name(&self) -> &str {
+        &self.psi_file_name
+    }
+
+    pub fn set_psi_file_name(&mut self, psi_file_name: &str) {
+        psi_file_name.clone_into(&mut self.psi_file_name);
+    }
+
+    /// The Kotlin whose PSI semantics this tree follows (the newest unless set).
+    pub fn embedded_kotlin(&self) -> EmbeddedKotlin {
+        self.embedded_kotlin
+    }
+
+    pub fn set_embedded_kotlin(&mut self, embedded_kotlin: EmbeddedKotlin) {
+        self.embedded_kotlin = embedded_kotlin;
+    }
 }
 
 /// `PsiElement.getChildren()`: the composite children, except that a file and the lazy-parseable classes

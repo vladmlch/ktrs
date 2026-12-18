@@ -1,5 +1,5 @@
-//! `CodeEditUtil`'s removal path and `PsiElement.delete()`, against the bytecode of the ktlint 2.0.0-ALPHA-4
-//! fat jar (Kotlin 2.4.10 inside; `CodeEditUtil` is byte-identical to 2.4.20's). The method named in each
+//! `CodeEditUtil`'s removal path and `PsiElement.delete()`, against the bytecode of the ktlint 2.0.0
+//! fat jar (Kotlin 2.5.0 inside). The method named in each
 //! test is the cite.
 
 mod common;
@@ -113,14 +113,24 @@ fn deleting_the_last_modifier_deletes_the_modifier_list() {
 }
 
 #[test]
-fn delete_takes_a_following_semicolon_and_its_whitespace() {
+fn delete_takes_a_following_semicolon_and_its_whitespace_up_to_kotlin_2_2() {
     // ktElementUtils.deleteSemicolon: deleteChildRange(nextSibling, skipSiblingsForward(`;`, PsiWhiteSpace)
     // .prevSibling), then the element itself.
     let mut a = ast("fun f() { val a = 1; val b = 2 }");
+    a.set_embedded_kotlin(psi::EmbeddedKotlin::V2_2_21);
     let property = find(&a, PROPERTY, 0);
     psi::delete(&mut a, property);
     assert_eq!(root_text(&a), "fun f() { val b = 2 }");
     assert_eq!(kinds(&a, find(&a, BLOCK, 0)), [LBRACE, WHITE_SPACE, PROPERTY, WHITE_SPACE, RBRACE]);
+}
+
+#[test]
+fn delete_leaves_a_following_semicolon_since_kotlin_2_5() {
+    let mut a = ast("fun f() { val a = 1; val b = 2 }");
+    let property = find(&a, PROPERTY, 0);
+    psi::delete(&mut a, property);
+    assert_eq!(root_text(&a), "fun f() { ; val b = 2 }");
+    assert_eq!(kinds(&a, find(&a, BLOCK, 0)), [LBRACE, WHITE_SPACE, SEMICOLON, WHITE_SPACE, PROPERTY, WHITE_SPACE, RBRACE]);
 }
 
 #[test]

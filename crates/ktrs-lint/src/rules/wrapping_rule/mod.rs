@@ -1,17 +1,19 @@
 //! Port of ktlint-ruleset-standard `WrappingRule.kt` (id `wrapping`), split in upstream order: `block.rs`
-//! (`beforeVisitBlock` .. `rearrangeBlock`), `lists.rs` (`rearrangeSuperTypeList` .. `rearrangeTypeArgumentList`),
-//! `arrow.rs` (`rearrangeClosingQuote` .. `requireNewlineAfterLeaf`), `helpers.rs` (`isMultiLine` .. `getEndOfBlock`).
+//! (`beforeVisitBlock` .. `isFollowedByNewline`), `lists.rs` (`rearrangeSuperTypeList` .. `rearrangeTypeArgumentList`),
+//! `type_constraints.rs` (`rearrangeTypeConstraintList` ..), `arrow.rs` (`rearrangeClosingQuote` ..
+//! `requireNewlineAfterLeaf`), `helpers.rs` (`isMultiLine` .. `getEndOfBlock`).
 
 mod arrow;
 mod block;
 mod helpers;
 mod lists;
+mod type_constraints;
 
 use ktrs_ast::{Ast, NodeId};
 use ktrs_parser::token_set::TokenSet;
 use ktrs_syntax::SyntaxKind::{
     self, ARROW, BLOCK, CLOSING_QUOTE, GT, LBRACE, LBRACKET, LPAR, LT, RBRACE, RBRACKET, RPAR, SUPER_TYPE_LIST, TYPE_ARGUMENT_LIST,
-    TYPE_PARAMETER_LIST, VALUE_ARGUMENT_LIST, VALUE_PARAMETER_LIST,
+    TYPE_PARAMETER_LIST, VALUE_ARGUMENT_LIST, VALUE_PARAMETER_LIST, WHERE_KEYWORD,
 };
 
 use crate::editorconfig::{INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, KtlintVersion, MAX_LINE_LENGTH_PROPERTY, PropertyRef};
@@ -81,9 +83,12 @@ impl RuleV2 for WrappingRule {
         match ast.element_type(node) {
             BLOCK => self.before_visit_block(ast, node, emit),
             LPAR | LBRACKET => self.rearrange_block(ast, node, emit),
+            // 1.8 has no LBRACE (2.0.0) and no WHERE_KEYWORD (#3378, #3382) branch
+            LBRACE if !self.ktlint_version.is_1_8() => self.rearrange_block(ast, node, emit),
             SUPER_TYPE_LIST => self.rearrange_super_type_list(ast, node, emit),
             VALUE_PARAMETER_LIST | VALUE_ARGUMENT_LIST => self.rearrange_value_list(ast, node, emit),
             TYPE_ARGUMENT_LIST | TYPE_PARAMETER_LIST => self.rearrange_type_argument_list(ast, node, emit),
+            WHERE_KEYWORD if !self.ktlint_version.is_1_8() => self.rearrange_type_constraint_list(ast, node, emit),
             ARROW => self.rearrange_arrow(ast, node, emit),
             CLOSING_QUOTE => self.rearrange_closing_quote(ast, node, emit),
             _ => {}
@@ -106,12 +111,14 @@ impl RuleV2 for WrappingRule {
 const VISITED_TYPES: TokenSet = TokenSet::create(&[
     BLOCK,
     LPAR,
+    LBRACE,
     LBRACKET,
     SUPER_TYPE_LIST,
     VALUE_PARAMETER_LIST,
     VALUE_ARGUMENT_LIST,
     TYPE_ARGUMENT_LIST,
     TYPE_PARAMETER_LIST,
+    WHERE_KEYWORD,
     ARROW,
     CLOSING_QUOTE,
 ]);

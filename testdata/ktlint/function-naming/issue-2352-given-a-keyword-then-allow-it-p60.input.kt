@@ -1,1 +1,1 @@
-fun `companion`() = "foo"
+fun `reified`() = "foo"

@@ -1,0 +1,5 @@
+rules=standard:property-wrapping,standard:max-line-length,standard:argument-list-wrapping
+ec.max_line_length=29
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=PropertyWrappingRuleTest.Should not wrap the argument list when wrapping the DOT_QUALIFIED_EXPRESSION before the argument list prevents exceeding the max line length

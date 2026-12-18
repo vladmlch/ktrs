@@ -1,4 +1,4 @@
 rules=standard:blank-line-before-package,standard:no-consecutive-blank-lines,standard:indent
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=BlankLineBeforePackageTest.Given a file containing a file annotation and an import separated by a blank line, but without package statement then do not add an additional blank line before the empty package directive

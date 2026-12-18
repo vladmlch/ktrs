@@ -1,0 +1,7 @@
+rules=standard:function-signature,standard:max-line-length,standard:indent
+ec.ktlint_code_style=KTLINT_OFFICIAL
+ec.ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than=unset
+ec.ktlint_function_signature_body_expression_wrapping=ALWAYS
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=FunctionSignatureRuleTest.Given a single line function signature followed by a body expression starting on that same line.Issue 2827 - Given that no max_line_length set, and the function signature is a single line body expression body that does fit on the same line then wrap the body expression to a separate line[3]

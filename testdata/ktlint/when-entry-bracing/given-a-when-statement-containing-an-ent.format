@@ -1,6 +1,10 @@
 4:17	standard:when-entry-bracing	auto	Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body
+9:18	standard:when-entry-bracing	auto	Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body
+1:1	standard:when-entry-bracing	auto	Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body
 3:19	standard:statement-wrapping	auto	Missing newline after '{'
 4:11	standard:statement-wrapping	auto	Missing newline before '}'
 6:9	standard:indent	auto	Unexpected indentation (12) (should be 16)
 7:13	standard:indent	auto	Unexpected indentation (12) (should be 16)
-1:1	standard:when-entry-bracing	auto	Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body
+10:9	standard:indent	auto	Unexpected indentation (1) (should be 8)
+11:15	standard:indent	auto	Unexpected indentation (12) (should be 16)
+1:1	standard:indent	auto	Unexpected indentation (12) (should be 16)

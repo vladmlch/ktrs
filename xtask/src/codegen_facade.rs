@@ -13,6 +13,9 @@ pub(crate) fn render(kinds: &[Kind]) -> String {
     for k in kinds {
         let what = if k.is_token { "token" } else { "node" };
         writeln!(s, "    /// The `{}` {what}.", k.name).unwrap();
+        if let Some(reason) = &k.retired {
+            writeln!(s, "    #[deprecated(note = {:?})]", format!("never produced. {reason}")).unwrap();
+        }
         writeln!(s, "    pub const {0}: SyntaxKind = SyntaxKind(Raw::{0});", k.name).unwrap();
     }
     s.push_str("}\n\n");
@@ -26,7 +29,7 @@ pub(crate) fn render(kinds: &[Kind]) -> String {
 
     let mut sorted: Vec<&str> = kinds.iter().map(|k| k.name.as_str()).collect();
     sorted.sort_unstable();
-    s.push_str("/// Every kind, sorted by name.\n");
+    s.push_str("/// Every kind, sorted by name.\n#[allow(deprecated)]\n");
     writeln!(s, "pub(crate) const BY_NAME: [(&str, SyntaxKind); {}] = [", kinds.len()).unwrap();
     for name in sorted {
         writeln!(s, "    ({name:?}, SyntaxKind::{name}),").unwrap();

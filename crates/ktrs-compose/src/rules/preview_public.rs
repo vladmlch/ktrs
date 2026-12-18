@@ -20,7 +20,7 @@ impl ComposeKtVisitor for PreviewPublic {
         if !function.is_public(ast) {
             return;
         }
-        emitter.report(ast, function.node(), COMPOSABLES_PREVIEW_SHOULD_NOT_BE_PUBLIC, true).if_fix(|| {
+        let auto_correct = &mut |ast: &mut Ast| {
             // Gotcha: upstream leaves one FUN_KEYWORD leaf with the text "private fun".
             let Some(node) = ast.find_child_by_type(function.node(), FUN_KEYWORD).map(|it| first_child_leaf_or_self(ast, it)) else {
                 return;
@@ -29,7 +29,8 @@ impl ComposeKtVisitor for PreviewPublic {
                 return;
             }
             ast.raw_replace_with_text(node, "private fun");
-        });
+        };
+        emitter.report(ast, function.node(), COMPOSABLES_PREVIEW_SHOULD_NOT_BE_PUBLIC, Some(auto_correct));
     }
 }
 

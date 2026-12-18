@@ -8,6 +8,12 @@ val foo =
                 .plus("bar3")
                 .plus("bar4")
         }
+        BAR_TOO_LONGGGGGGGGGGGGGGGG,
+        -> {
+            "bar2"
+                .plus("bar3")
+                .plus("bar4")
+        }
         else -> {
             null
         }

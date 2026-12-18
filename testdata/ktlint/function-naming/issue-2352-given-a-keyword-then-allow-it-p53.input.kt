@@ -1,1 +1,1 @@
-fun `internal`() = "foo"
+fun `override`() = "foo"

@@ -1,0 +1,2 @@
+4:9	standard:wrapping	auto	Missing newline before """
+4:9	standard:string-template-indent	auto	Missing newline before the closing quotes of the raw string literal

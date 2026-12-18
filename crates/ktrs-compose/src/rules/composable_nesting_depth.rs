@@ -39,7 +39,7 @@ impl ComposeKtVisitor for ComposableNestingDepth {
             .max();
         let Some(deepest) = deepest else { return };
         if deepest > threshold {
-            emitter.report(ast, function.node(), COMPOSABLE_TOO_DEEPLY_NESTED, false);
+            emitter.report(ast, function.node(), COMPOSABLE_TOO_DEEPLY_NESTED, None);
         }
     }
 }

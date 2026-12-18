@@ -1,6 +1,6 @@
 rules=standard:argument-list-wrapping,standard:max-line-length,standard:function-signature,standard:indent
 ec.max_line_length=36
-ec.ktlint_function_signature_body_expression_wrapping=always
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_function_signature_body_expression_wrapping=ALWAYS
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ArgumentListWrappingRuleTest.Issue 2450 - Run 'argument-list-wrapping' after 'function-signature'.Given non-default body expression wrapping.Given a single line function signature[2]

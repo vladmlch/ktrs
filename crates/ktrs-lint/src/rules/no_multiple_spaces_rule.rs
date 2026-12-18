@@ -5,12 +5,16 @@ use ktrs_syntax::SyntaxKind::{KDOC_MARKDOWN_LINK, KDOC_TAG, WHITE_SPACE};
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::AstNodeExtension;
+use crate::editorconfig::{EditorConfig, KtlintVersion};
 use crate::rule::{About, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
 
 const VISITED_TYPES: TokenSet = TokenSet::create(&[WHITE_SPACE]);
 
-pub struct NoMultipleSpacesRule;
+#[derive(Default)]
+pub struct NoMultipleSpacesRule {
+    ktlint_version: KtlintVersion,
+}
 
 impl RuleV2 for NoMultipleSpacesRule {
     fn rule_id(&self) -> RuleId {
@@ -25,11 +29,14 @@ impl RuleV2 for NoMultipleSpacesRule {
         STANDARD_RULE_ABOUT
     }
 
+    fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
+    }
+
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-        if !ast.is_white_space(node) || ast.text_length(node) <= 1 {
-            return;
-        }
-        if is_possible_alignment_of_kdoc_tag(ast, node) {
+        // 1.8 also checks the part before the first newline of a whitespace with a newline.
+        let is_candidate = if self.ktlint_version.is_1_8() { ast.is_white_space(node) } else { ast.is_white_space_without_newline(node) };
+        if !is_candidate || ast.text_length(node) <= 1 || is_possible_alignment_of_kdoc_tag(ast, node) {
             return;
         }
         let text = ast.leaf_text(node);

@@ -79,7 +79,7 @@ struct Scan<'a> {
 impl Scan<'_> {
     fn scan_call_expressions(
         &mut self,
-        ast: &Ast,
+        ast: &mut Ast,
         call_expressions: &[KtCallExpression],
         scoped_parameter: Option<String>,
         uses_it_object_ref: bool,
@@ -137,7 +137,7 @@ impl Scan<'_> {
                 })
                 .count();
             for _ in 0..matches {
-                self.emitter.report(ast, call_expression.node(), AVOID_VIEW_MODEL_FORWARDING, false);
+                self.emitter.report(ast, call_expression.node(), AVOID_VIEW_MODEL_FORWARDING, None);
             }
         }
     }

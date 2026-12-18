@@ -1,4 +1,4 @@
 rules=standard:op-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=SpacingAroundOperatorsRuleTest.Given a unary prefix operator[3]

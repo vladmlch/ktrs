@@ -1,5 +1,5 @@
 rules=standard:multiline-if-else,standard:trailing-comma-on-declaration-site,standard:wrapping
 ec.ij_kotlin_allow_trailing_comma=true
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=TrailingCommaOnDeclarationSiteRuleTest.Given that a trailing comma is required then add trailing comma after last enum member

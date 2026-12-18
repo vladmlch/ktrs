@@ -1,0 +1,1 @@
+class Foo(@Alpha @Beta val x: Int)

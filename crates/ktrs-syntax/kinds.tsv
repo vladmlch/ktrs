@@ -78,7 +78,9 @@ KtTokens	EXCLEXCL	EXCLEXCL	KtSingleValueToken	token
 KtTokens	ANDAND	ANDAND	KtSingleValueToken	token		
 KtTokens	AND	AND	KtSingleValueToken	token		
 KtTokens	OROR	OROR	KtSingleValueToken	token		
+KtTokens	OR	OR	KtSingleValueToken	token		
 KtTokens	SAFE_ACCESS	SAFE_ACCESS	KtSingleValueToken	token		
+KtTokens	ERROR_SAFE_ACCESS	ERROR_SAFE_ACCESS	KtSingleValueToken	token		
 KtTokens	ELVIS	ELVIS	KtSingleValueToken	token		
 KtTokens	QUEST	QUEST	KtSingleValueToken	token		
 KtTokens	COLONCOLON	COLONCOLON	KtSingleValueToken	token		
@@ -115,6 +117,9 @@ KtTokens	SET_KEYWORD	set	KtKeywordToken	token	set	true
 KtTokens	CONSTRUCTOR_KEYWORD	constructor	KtKeywordToken	token	constructor	true
 KtTokens	INIT_KEYWORD	init	KtKeywordToken	token	init	true
 KtTokens	CONTEXT_KEYWORD	context	KtKeywordToken	token	context	true
+KtTokens	CATCH_KEYWORD	catch	KtKeywordToken	token	catch	true
+KtTokens	DYNAMIC_KEYWORD	dynamic	KtKeywordToken	token	dynamic	true
+KtTokens	FINALLY_KEYWORD	finally	KtKeywordToken	token	finally	true
 KtTokens	ABSTRACT_KEYWORD	abstract	KtModifierKeywordToken	token	abstract	true
 KtTokens	ENUM_KEYWORD	enum	KtModifierKeywordToken	token	enum	true
 KtTokens	CONTRACT_KEYWORD	contract	KtModifierKeywordToken	token	contract	true
@@ -125,14 +130,12 @@ KtTokens	PRIVATE_KEYWORD	private	KtModifierKeywordToken	token	private	true
 KtTokens	PUBLIC_KEYWORD	public	KtModifierKeywordToken	token	public	true
 KtTokens	INTERNAL_KEYWORD	internal	KtModifierKeywordToken	token	internal	true
 KtTokens	PROTECTED_KEYWORD	protected	KtModifierKeywordToken	token	protected	true
-KtTokens	CATCH_KEYWORD	catch	KtKeywordToken	token	catch	true
 KtTokens	OUT_KEYWORD	out	KtModifierKeywordToken	token	out	true
 KtTokens	VARARG_KEYWORD	vararg	KtModifierKeywordToken	token	vararg	true
 KtTokens	REIFIED_KEYWORD	reified	KtModifierKeywordToken	token	reified	true
-KtTokens	DYNAMIC_KEYWORD	dynamic	KtKeywordToken	token	dynamic	true
 KtTokens	COMPANION_KEYWORD	companion	KtModifierKeywordToken	token	companion	true
 KtTokens	SEALED_KEYWORD	sealed	KtModifierKeywordToken	token	sealed	true
-KtTokens	FINALLY_KEYWORD	finally	KtKeywordToken	token	finally	true
+KtTokens	ERROR_KEYWORD	error	KtModifierKeywordToken	token	error	true
 KtTokens	FINAL_KEYWORD	final	KtModifierKeywordToken	token	final	true
 KtTokens	LATEINIT_KEYWORD	lateinit	KtModifierKeywordToken	token	lateinit	true
 KtTokens	DATA_KEYWORD	data	KtModifierKeywordToken	token	data	true
@@ -150,74 +153,74 @@ KtTokens	SUSPEND_KEYWORD	suspend	KtModifierKeywordToken	token	suspend	true
 KtTokens	EXPECT_KEYWORD	expect	KtModifierKeywordToken	token	expect	true
 KtTokens	ACTUAL_KEYWORD	actual	KtModifierKeywordToken	token	actual	true
 KtNodeTypes	FILE	kotlin.FILE	KtFileElementType	lazy		
-KtNodeTypes	KT_FILE	FILE	IFileElementType	lazy		
-KtNodeTypes	CLASS	CLASS	KtClassElementType	node		
-KtNodeTypes	FUN	FUN	KtFunctionElementType	node		
-KtNodeTypes	PROPERTY	PROPERTY	KtPropertyElementType	node		
-KtNodeTypes	DESTRUCTURING_DECLARATION	DESTRUCTURING_DECLARATION	KtDestructuringDeclarationElementType	node		
+KtNodeTypes	CLASS	CLASS	KtNodeType	node		
+KtNodeTypes	FUN	FUNCTION	KtNodeType	node		
+KtNodeTypes	PROPERTY	PROPERTY	KtNodeType	node		
+KtNodeTypes	DESTRUCTURING_DECLARATION	DESTRUCTURING_DECLARATION	KtNodeType	node		
 KtNodeTypes	DESTRUCTURING_DECLARATION_ENTRY	DESTRUCTURING_DECLARATION_ENTRY	KtNodeType	node		
-KtNodeTypes	OBJECT_DECLARATION	OBJECT_DECLARATION	KtObjectElementType	node		
-KtNodeTypes	TYPEALIAS	TYPEALIAS	KtTypeAliasElementType	node		
-KtNodeTypes	COMPANION_BLOCK	COMPANION_BLOCK	KtPlaceHolderStubElementType	node		
-KtNodeTypes	ENUM_ENTRY	ENUM_ENTRY	KtEnumEntryElementType	node		
-KtNodeTypes	CLASS_INITIALIZER	CLASS_INITIALIZER	KtPlaceHolderStubElementType	node		
-KtNodeTypes	SCRIPT_INITIALIZER	SCRIPT_INITIALIZER	KtScriptInitializerElementType	node		
-KtNodeTypes	SECONDARY_CONSTRUCTOR	SECONDARY_CONSTRUCTOR	KtSecondaryConstructorElementType	node		
-KtNodeTypes	PRIMARY_CONSTRUCTOR	PRIMARY_CONSTRUCTOR	KtPrimaryConstructorElementType	node		
-KtNodeTypes	CONTEXT_RECEIVER	CONTEXT_RECEIVER	KtContextReceiverElementType	node		
-KtNodeTypes	CONTEXT_PARAMETER_LIST	CONTEXT_PARAMETER_LIST	KtPlaceHolderStubElementType	node		
-KtNodeTypes	TYPE_PARAMETER_LIST	TYPE_PARAMETER_LIST	KtPlaceHolderStubElementType	node		
-KtNodeTypes	TYPE_PARAMETER	TYPE_PARAMETER	KtTypeParameterElementType	node		
-KtNodeTypes	SUPER_TYPE_LIST	SUPER_TYPE_LIST	KtPlaceHolderStubElementType	node		
-KtNodeTypes	DELEGATED_SUPER_TYPE_ENTRY	DELEGATED_SUPER_TYPE_ENTRY	KtPlaceHolderStubElementType	node		
-KtNodeTypes	SUPER_TYPE_CALL_ENTRY	SUPER_TYPE_CALL_ENTRY	KtPlaceHolderStubElementType	node		
-KtNodeTypes	SUPER_TYPE_ENTRY	SUPER_TYPE_ENTRY	KtPlaceHolderStubElementType	node		
+KtNodeTypes	OBJECT_DECLARATION	OBJECT_DECLARATION	KtNodeType	node		
+KtNodeTypes	TYPEALIAS	TYPEALIAS	KtNodeType	node		
+KtNodeTypes	COMPANION_BLOCK	COMPANION_BLOCK	KtNodeType	node		
+KtNodeTypes	ENUM_ENTRY	ENUM_ENTRY	KtNodeType	node		
+KtNodeTypes	CLASS_INITIALIZER	CLASS_INITIALIZER	KtNodeType	node		
+KtNodeTypes	SCRIPT_INITIALIZER	SCRIPT_INITIALIZER	KtNodeType	node		
+KtNodeTypes	SECONDARY_CONSTRUCTOR	SECONDARY_CONSTRUCTOR	KtNodeType	node		
+KtNodeTypes	PRIMARY_CONSTRUCTOR	PRIMARY_CONSTRUCTOR	KtNodeType	node		
+KtNodeTypes	CONTEXT_RECEIVER	CONTEXT_RECEIVER	KtNodeType	node		
+KtNodeTypes	CONTEXT_PARAMETER_LIST	CONTEXT_PARAMETER_LIST	KtNodeType	node		
+KtNodeTypes	TYPE_PARAMETER_LIST	TYPE_PARAMETER_LIST	KtNodeType	node		
+KtNodeTypes	TYPE_PARAMETER	TYPE_PARAMETER	KtNodeType	node		
+KtNodeTypes	SUPER_TYPE_LIST	SUPER_TYPE_LIST	KtNodeType	node		
+KtNodeTypes	DELEGATED_SUPER_TYPE_ENTRY	DELEGATED_SUPER_TYPE_ENTRY	KtNodeType	node		
+KtNodeTypes	SUPER_TYPE_CALL_ENTRY	SUPER_TYPE_CALL_ENTRY	KtNodeType	node		
+KtNodeTypes	SUPER_TYPE_ENTRY	SUPER_TYPE_ENTRY	KtNodeType	node		
 KtNodeTypes	PROPERTY_DELEGATE	PROPERTY_DELEGATE	KtNodeType	node		
-KtNodeTypes	CONSTRUCTOR_CALLEE	CONSTRUCTOR_CALLEE	KtPlaceHolderStubElementType	node		
-KtNodeTypes	VALUE_PARAMETER_LIST	VALUE_PARAMETER_LIST	KtPlaceHolderStubElementType	node		
-KtNodeTypes	VALUE_PARAMETER	VALUE_PARAMETER	KtParameterElementType	node		
-KtNodeTypes	CLASS_BODY	CLASS_BODY	KtPlaceHolderStubElementType	node		
-KtNodeTypes	IMPORT_LIST	IMPORT_LIST	KtPlaceHolderStubElementType	node		
-KtNodeTypes	FILE_ANNOTATION_LIST	FILE_ANNOTATION_LIST	KtPlaceHolderStubElementType	node		
-KtNodeTypes	IMPORT_DIRECTIVE	IMPORT_DIRECTIVE	KtImportDirectiveElementType	node		
-KtNodeTypes	IMPORT_ALIAS	IMPORT_ALIAS	KtImportAliasElementType	node		
-KtNodeTypes	MODIFIER_LIST	MODIFIER_LIST	KtModifierListElementType	node		
-KtNodeTypes	ANNOTATION	ANNOTATION	KtPlaceHolderStubElementType	node		
-KtNodeTypes	ANNOTATION_ENTRY	ANNOTATION_ENTRY	KtAnnotationEntryElementType	node		
-KtNodeTypes	ANNOTATION_TARGET	ANNOTATION_TARGET	KtAnnotationUseSiteTargetElementType	node		
-KtNodeTypes	TYPE_ARGUMENT_LIST	TYPE_ARGUMENT_LIST	KtPlaceHolderStubElementType	node		
-KtNodeTypes	VALUE_ARGUMENT_LIST	VALUE_ARGUMENT_LIST	KtPlaceHolderStubElementType	node		
-KtNodeTypes	VALUE_ARGUMENT	VALUE_ARGUMENT	KtValueArgumentElementType	node		
-KtNodeTypes	CONTRACT_EFFECT_LIST	CONTRACT_EFFECT_LIST	KtContractEffectListElementType	node		
-KtNodeTypes	CONTRACT_EFFECT	CONTRACT_EFFECT	KtContractEffectElementType	node		
-KtNodeTypes	LAMBDA_ARGUMENT	LAMBDA_ARGUMENT	KtValueArgumentElementType	node		
-KtNodeTypes	VALUE_ARGUMENT_NAME	VALUE_ARGUMENT_NAME	KtPlaceHolderStubElementType	node		
-KtNodeTypes	TYPE_REFERENCE	TYPE_REFERENCE	KtPlaceHolderStubElementType	node		
-KtNodeTypes	USER_TYPE	USER_TYPE	KtUserTypeElementType	node		
-KtNodeTypes	DYNAMIC_TYPE	DYNAMIC_TYPE	KtPlaceHolderStubElementType	node		
-KtNodeTypes	FUNCTION_TYPE	FUNCTION_TYPE	KtFunctionTypeElementType	node		
-KtNodeTypes	FUNCTION_TYPE_RECEIVER	FUNCTION_TYPE_RECEIVER	KtPlaceHolderStubElementType	node		
-KtNodeTypes	NULLABLE_TYPE	NULLABLE_TYPE	KtPlaceHolderStubElementType	node		
-KtNodeTypes	INTERSECTION_TYPE	INTERSECTION_TYPE	KtPlaceHolderStubElementType	node		
-KtNodeTypes	TYPE_PROJECTION	TYPE_PROJECTION	KtTypeProjectionElementType	node		
-KtNodeTypes	PROPERTY_ACCESSOR	PROPERTY_ACCESSOR	KtPropertyAccessorElementType	node		
-KtNodeTypes	BACKING_FIELD	BACKING_FIELD	KtBackingFieldElementType	node		
-KtNodeTypes	INITIALIZER_LIST	INITIALIZER_LIST	KtPlaceHolderStubElementType	node		
-KtNodeTypes	TYPE_CONSTRAINT_LIST	TYPE_CONSTRAINT_LIST	KtPlaceHolderStubElementType	node		
-KtNodeTypes	TYPE_CONSTRAINT	TYPE_CONSTRAINT	KtPlaceHolderStubElementType	node		
+KtNodeTypes	CONSTRUCTOR_CALLEE	CONSTRUCTOR_CALLEE	KtNodeType	node		
+KtNodeTypes	VALUE_PARAMETER_LIST	VALUE_PARAMETER_LIST	KtNodeType	node		
+KtNodeTypes	VALUE_PARAMETER	VALUE_PARAMETER	KtNodeType	node		
+KtNodeTypes	CLASS_BODY	CLASS_BODY	KtNodeType	node		
+KtNodeTypes	IMPORT_LIST	IMPORT_LIST	KtNodeType	node		
+KtNodeTypes	FILE_ANNOTATION_LIST	FILE_ANNOTATION_LIST	KtNodeType	node		
+KtNodeTypes	IMPORT_DIRECTIVE	IMPORT_DIRECTIVE	KtNodeType	node		
+KtNodeTypes	IMPORT_ALIAS	IMPORT_ALIAS	KtNodeType	node		
+KtNodeTypes	MODIFIER_LIST	MODIFIER_LIST	KtNodeType	node		
+KtNodeTypes	ANNOTATION	ANNOTATION	KtNodeType	node		
+KtNodeTypes	ANNOTATION_ENTRY	ANNOTATION_ENTRY	KtNodeType	node		
+KtNodeTypes	ANNOTATION_TARGET	ANNOTATION_TARGET	KtNodeType	node		
+KtNodeTypes	TYPE_ARGUMENT_LIST	TYPE_ARGUMENT_LIST	KtNodeType	node		
+KtNodeTypes	VALUE_ARGUMENT_LIST	VALUE_ARGUMENT_LIST	KtNodeType	node		
+KtNodeTypes	VALUE_ARGUMENT	VALUE_ARGUMENT	KtNodeType	node		
+KtNodeTypes	CONTRACT_EFFECT_LIST	CONTRACT_EFFECT_LIST	KtNodeType	node		
+KtNodeTypes	CONTRACT_EFFECT	CONTRACT_EFFECT	KtNodeType	node		
+KtNodeTypes	LAMBDA_ARGUMENT	LAMBDA_ARGUMENT	KtNodeType	node		
+KtNodeTypes	VALUE_ARGUMENT_NAME	VALUE_ARGUMENT_NAME	KtNodeType	node		
+KtNodeTypes	TYPE_REFERENCE	TYPE_REFERENCE	KtNodeType	node		
+KtNodeTypes	USER_TYPE	USER_TYPE	KtNodeType	node		
+KtNodeTypes	DYNAMIC_TYPE	DYNAMIC_TYPE	KtNodeType	node		
+KtNodeTypes	FUNCTION_TYPE	FUNCTION_TYPE	KtNodeType	node		
+KtNodeTypes	FUNCTION_TYPE_RECEIVER	FUNCTION_TYPE_RECEIVER	KtNodeType	node		
+KtNodeTypes	NULLABLE_TYPE	NULLABLE_TYPE	KtNodeType	node		
+KtNodeTypes	INTERSECTION_TYPE	INTERSECTION_TYPE	KtNodeType	node		
+KtNodeTypes	UNION_TYPE	UNION_TYPE	KtNodeType	node		
+KtNodeTypes	TYPE_PROJECTION	TYPE_PROJECTION	KtNodeType	node		
+KtNodeTypes	PROPERTY_ACCESSOR	PROPERTY_ACCESSOR	KtNodeType	node		
+KtNodeTypes	BACKING_FIELD	BACKING_FIELD	KtNodeType	node		
+KtNodeTypes	INITIALIZER_LIST	INITIALIZER_LIST	KtNodeType	node		
+KtNodeTypes	TYPE_CONSTRAINT_LIST	TYPE_CONSTRAINT_LIST	KtNodeType	node		
+KtNodeTypes	TYPE_CONSTRAINT	TYPE_CONSTRAINT	KtNodeType	node		
 KtNodeTypes	CONSTRUCTOR_DELEGATION_CALL	CONSTRUCTOR_DELEGATION_CALL	KtLeftBoundNodeType	node		
 KtNodeTypes	CONSTRUCTOR_DELEGATION_REFERENCE	CONSTRUCTOR_DELEGATION_REFERENCE	KtLeftBoundNodeType	node		
-KtNodeTypes	NULL	NULL	KtConstantExpressionElementType	node		
-KtNodeTypes	BOOLEAN_CONSTANT	BOOLEAN_CONSTANT	KtConstantExpressionElementType	node		
-KtNodeTypes	FLOAT_CONSTANT	FLOAT_CONSTANT	KtConstantExpressionElementType	node		
-KtNodeTypes	CHARACTER_CONSTANT	CHARACTER_CONSTANT	KtConstantExpressionElementType	node		
-KtNodeTypes	INTEGER_CONSTANT	INTEGER_CONSTANT	KtConstantExpressionElementType	node		
-KtNodeTypes	STRING_TEMPLATE	STRING_TEMPLATE	KtStringTemplateExpressionElementType	node		
-KtNodeTypes	LONG_STRING_TEMPLATE_ENTRY	LONG_STRING_TEMPLATE_ENTRY	KtBlockStringTemplateEntryElementType	node		
-KtNodeTypes	SHORT_STRING_TEMPLATE_ENTRY	SHORT_STRING_TEMPLATE_ENTRY	KtPlaceHolderWithTextStubElementType	node		
-KtNodeTypes	LITERAL_STRING_TEMPLATE_ENTRY	LITERAL_STRING_TEMPLATE_ENTRY	KtPlaceHolderWithTextStubElementType	node		
-KtNodeTypes	ESCAPE_STRING_TEMPLATE_ENTRY	ESCAPE_STRING_TEMPLATE_ENTRY	KtPlaceHolderWithTextStubElementType	node		
-KtNodeTypes	STRING_INTERPOLATION_PREFIX	STRING_INTERPOLATION_PREFIX	KtStringInterpolationPrefixElementType	node		
+KtNodeTypes	NULL	NULL	KtNodeType	node		
+KtNodeTypes	BOOLEAN_CONSTANT	BOOLEAN_CONSTANT	KtNodeType	node		
+KtNodeTypes	FLOAT_CONSTANT	FLOAT_CONSTANT	KtNodeType	node		
+KtNodeTypes	CHARACTER_CONSTANT	CHARACTER_CONSTANT	KtNodeType	node		
+KtNodeTypes	INTEGER_CONSTANT	INTEGER_CONSTANT	KtNodeType	node		
+KtNodeTypes	STRING_TEMPLATE	STRING_TEMPLATE	KtNodeType	node		
+KtNodeTypes	LONG_STRING_TEMPLATE_ENTRY	LONG_STRING_TEMPLATE_ENTRY	KtNodeType	node		
+KtNodeTypes	SHORT_STRING_TEMPLATE_ENTRY	SHORT_STRING_TEMPLATE_ENTRY	KtNodeType	node		
+KtNodeTypes	LITERAL_STRING_TEMPLATE_ENTRY	LITERAL_STRING_TEMPLATE_ENTRY	KtNodeType	node		
+KtNodeTypes	ESCAPE_STRING_TEMPLATE_ENTRY	ESCAPE_STRING_TEMPLATE_ENTRY	KtNodeType	node		
+KtNodeTypes	STRING_INTERPOLATION_PREFIX	STRING_INTERPOLATION_PREFIX	KtNodeType	node		
 KtNodeTypes	PARENTHESIZED	PARENTHESIZED	KtNodeType	node		
 KtNodeTypes	RETURN	RETURN	KtNodeType	node		
 KtNodeTypes	THROW	THROW	KtNodeType	node		
@@ -239,8 +242,8 @@ KtNodeTypes	BLOCK	BLOCK	BlockExpressionElementType	lazy
 KtNodeTypes	LAMBDA_EXPRESSION	LAMBDA_EXPRESSION	LambdaExpressionElementType	lazy		
 KtNodeTypes	FUNCTION_LITERAL	FUNCTION_LITERAL	KtNodeType	node		
 KtNodeTypes	ANNOTATED_EXPRESSION	ANNOTATED_EXPRESSION	KtNodeType	node		
-KtNodeTypes	REFERENCE_EXPRESSION	REFERENCE_EXPRESSION	KtNameReferenceExpressionElementType	node		
-KtNodeTypes	ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION	ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION	KtEnumEntrySuperClassReferenceExpressionElementType	node		
+KtNodeTypes	REFERENCE_EXPRESSION	REFERENCE_EXPRESSION	KtNodeType	node		
+KtNodeTypes	ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION	ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION	KtNodeType	node		
 KtNodeTypes	OPERATION_REFERENCE	OPERATION_REFERENCE	KtNodeType	node		
 KtNodeTypes	LABEL	LABEL	KtNodeType	node		
 KtNodeTypes	LABEL_QUALIFIER	LABEL_QUALIFIER	KtNodeType	node		
@@ -252,13 +255,14 @@ KtNodeTypes	IS_EXPRESSION	IS_EXPRESSION	KtNodeType	node
 KtNodeTypes	PREFIX_EXPRESSION	PREFIX_EXPRESSION	KtNodeType	node		
 KtNodeTypes	POSTFIX_EXPRESSION	POSTFIX_EXPRESSION	KtNodeType	node		
 KtNodeTypes	LABELED_EXPRESSION	LABELED_EXPRESSION	KtNodeType	node		
-KtNodeTypes	CALL_EXPRESSION	CALL_EXPRESSION	KtCallExpressionElementType	node		
+KtNodeTypes	CALL_EXPRESSION	CALL_EXPRESSION	KtNodeType	node		
 KtNodeTypes	ARRAY_ACCESS_EXPRESSION	ARRAY_ACCESS_EXPRESSION	KtNodeType	node		
 KtNodeTypes	INDICES	INDICES	KtNodeType	node		
-KtNodeTypes	DOT_QUALIFIED_EXPRESSION	DOT_QUALIFIED_EXPRESSION	KtDotQualifiedExpressionElementType	node		
+KtNodeTypes	DOT_QUALIFIED_EXPRESSION	DOT_QUALIFIED_EXPRESSION	KtNodeType	node		
 KtNodeTypes	CALLABLE_REFERENCE_EXPRESSION	CALLABLE_REFERENCE_EXPRESSION	KtNodeType	node		
-KtNodeTypes	CLASS_LITERAL_EXPRESSION	CLASS_LITERAL_EXPRESSION	KtClassLiteralExpressionElementType	node		
+KtNodeTypes	CLASS_LITERAL_EXPRESSION	CLASS_LITERAL_EXPRESSION	KtNodeType	node		
 KtNodeTypes	SAFE_ACCESS_EXPRESSION	SAFE_ACCESS_EXPRESSION	KtNodeType	node		
+KtNodeTypes	ERROR_SAFE_ACCESS_EXPRESSION	ERROR_SAFE_ACCESS_EXPRESSION	KtNodeType	node		
 KtNodeTypes	OBJECT_LITERAL	OBJECT_LITERAL	KtNodeType	node		
 KtNodeTypes	WHEN	WHEN	KtNodeType	node		
 KtNodeTypes	WHEN_ENTRY	WHEN_ENTRY	KtNodeType	node		
@@ -266,9 +270,9 @@ KtNodeTypes	WHEN_ENTRY_GUARD	WHEN_ENTRY_GUARD	KtNodeType	node
 KtNodeTypes	WHEN_CONDITION_IN_RANGE	WHEN_CONDITION_IN_RANGE	KtNodeType	node		
 KtNodeTypes	WHEN_CONDITION_IS_PATTERN	WHEN_CONDITION_IS_PATTERN	KtNodeType	node		
 KtNodeTypes	WHEN_CONDITION_EXPRESSION	WHEN_CONDITION_WITH_EXPRESSION	KtNodeType	node		
-KtNodeTypes	COLLECTION_LITERAL_EXPRESSION	COLLECTION_LITERAL_EXPRESSION	KtCollectionLiteralExpressionElementType	node		
-KtNodeTypes	PACKAGE_DIRECTIVE	PACKAGE_DIRECTIVE	KtPlaceHolderStubElementType	node		
-KtNodeTypes	SCRIPT	SCRIPT	KtScriptElementType	node		
+KtNodeTypes	COLLECTION_LITERAL_EXPRESSION	COLLECTION_LITERAL_EXPRESSION	KtNodeType	node		
+KtNodeTypes	PACKAGE_DIRECTIVE	PACKAGE_DIRECTIVE	KtNodeType	node		
+KtNodeTypes	SCRIPT	SCRIPT	KtNodeType	node		
 KtNodeTypes	TYPE_CODE_FRAGMENT	kotlin.TYPE_CODE_FRAGMENT	KtTypeCodeFragmentType	lazy		
 KtNodeTypes	EXPRESSION_CODE_FRAGMENT	kotlin.EXPRESSION_CODE_FRAGMENT	KtExpressionCodeFragmentType	lazy		
 KtNodeTypes	BLOCK_CODE_FRAGMENT	kotlin.BLOCK_CODE_FRAGMENT	KtBlockCodeFragmentType	lazy		

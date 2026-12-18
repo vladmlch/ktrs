@@ -21,6 +21,10 @@ fn plain_reports_normal_rule_violations() {
     reporter.on_lint_error("file-2.kt", &e(1, 10, "rule-1", "description-error-at-position-1:10", CAN));
     reporter.on_lint_error("file-2.kt", &e(2, 20, "rule-2", "description-error-at-position-2:20", CAN));
     reporter.on_lint_error("file-3.kt", &e(1, 1, "rule-1", "description-error-at-position-1:1", FIXED));
+    // 10,000 times: the "Total" column has to grow to fit the formatted number.
+    for line in 0..10_000 {
+        reporter.on_lint_error("file-4.kt", &e(line, 1, "some-long-rule", &format!("description-error-at-position-{line}:1"), FIXED));
+    }
     reporter.after_all();
     assert_eq!(
         captured.text(),
@@ -29,9 +33,30 @@ fn plain_reports_normal_rule_violations() {
              file-2.kt:1:10: description-error-at-position-1:10 (rule-1)\n\
              file-2.kt:2:20: description-error-at-position-2:20 (rule-2)\n\
              \n\
-             Summary error count (descending) by rule:\n  rule-1: 2\n  rule-2: 1\n"
+             Summary of violations (descending on total) by by rule:\n\
+             \x20 |----------------|---------------|----------------------|-------------------------|--------|\n\
+             \x20 | Category       | Autocorrected | Can be autocorrected | Cannot be autocorrected |  Total |\n\
+             \x20 |----------------|---------------|----------------------|-------------------------|--------|\n\
+             \x20 | some-long-rule |     10,000    |           0          |            0            | 10,000 |\n\
+             \x20 | rule-1         |          1    |           2          |            0            |      3 |\n\
+             \x20 | rule-2         |          1    |           1          |            0            |      2 |\n\
+             \x20 |----------------|---------------|----------------------|-------------------------|--------|\n\
+             \x20 | Total          |     10,002    |           3          |            0            | 10,005 |\n\
+             \x20 |----------------|---------------|----------------------|-------------------------|--------|\n"
         )
     );
+}
+
+#[test]
+fn plain_ktlint_1_8_counts_what_is_not_autocorrected_per_rule() {
+    let (out, captured) = Printer::buffer();
+    let mut reporter = PlainReporter::with_defaults(out).ktlint_1_8();
+    for (file, line, rule, status) in [("file-1.kt", 1, "rule-1", CAN), ("file-1.kt", 2, "rule-2", FIXED), ("file-2.kt", 1, "rule-1", CAN)] {
+        reporter.on_lint_error(file, &e(line, 1, rule, "d", status));
+    }
+    reporter.after_all();
+    let rows = "file-1.kt:1:1: d (rule-1)\nfile-2.kt:1:1: d (rule-1)\n";
+    assert_eq!(captured.text(), lines(&format!("{rows}\nSummary error count (descending) by rule:\n  rule-1: 2\n")));
 }
 
 const PARSE_DETAIL: &str = "Not a valid Kotlin file (18:51 unexpected tokens (use ';' to separate expressions on the same line)) (cannot be auto-corrected) ()";
@@ -51,7 +76,15 @@ fn plain_reports_other_violations() {
         captured.text(),
         lines(&format!(
             "file-1.kt:18:51: {PARSE_DETAIL} ()\nfile-2.kt:18:51: {PARSE_DETAIL} ()\nfile-3.kt:18:51: Something else ()\n\n\
-             Summary error count (descending) by rule:\n  Not a valid Kotlin file: 2\n  Unknown: 1\n"
+             Summary of violations (descending on total) by by rule:\n\
+             \x20 |-------------------------|---------------|----------------------|-------------------------|-------|\n\
+             \x20 | Category                | Autocorrected | Can be autocorrected | Cannot be autocorrected | Total |\n\
+             \x20 |-------------------------|---------------|----------------------|-------------------------|-------|\n\
+             \x20 | Not a valid Kotlin file |       0       |           0          |            2            |   2   |\n\
+             \x20 | Unknown                 |       0       |           1          |            0            |   1   |\n\
+             \x20 |-------------------------|---------------|----------------------|-------------------------|-------|\n\
+             \x20 | Total                   |       0       |           1          |            2            |   3   |\n\
+             \x20 |-------------------------|---------------|----------------------|-------------------------|-------|\n"
         ))
     );
 }

@@ -130,7 +130,7 @@ impl Parser {
             return false;
         }
 
-        self.create_truncated_builder(last_dot, |p| p.parse_type_ref_without_intersections());
+        self.create_truncated_builder(last_dot, |p| p.parse_type_ref_without_intersections_or_unions());
 
         if self.at_set(RECEIVER_TYPE_TERMINATORS) {
             self.advance(); // expectation
@@ -167,7 +167,9 @@ impl Parser {
                         return lookahead != Some(LT)
                             && lookahead != Some(DOT)
                             && lookahead != Some(SAFE_ACCESS)
-                            && lookahead != Some(QUEST);
+                            && lookahead != Some(QUEST)
+                            && lookahead != Some(ERROR_SAFE_ACCESS)
+                            && lookahead != Some(OR);
                     }
                     false
                 },

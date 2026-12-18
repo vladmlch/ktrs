@@ -32,22 +32,12 @@ struct Fs(TempDir);
 impl Fs {
     fn new() -> Fs {
         let fs = Fs(TempDir::new("ktlint-file-utils"));
-        for file in [
-            JAVA_FILE_ROOT_DIRECTORY,
-            KT_FILE_ROOT_DIRECTORY,
-            KTS_FILE_ROOT_DIRECTORY,
-            JAVA_FILE_IN_HIDDEN_DIRECTORY,
-            KT_FILE_IN_HIDDEN_DIRECTORY,
-            KTS_FILE_IN_HIDDEN_DIRECTORY,
-            JAVA_FILE_IN_PROJECT_ROOT_DIRECTORY,
-            KT_FILE_IN_PROJECT_ROOT_DIRECTORY,
-            KTS_FILE_IN_PROJECT_ROOT_DIRECTORY,
-            KTS_FILE_IN_PROJECT_SUB_DIRECTORY,
-            KT_FILE1_IN_PROJECT_SUB_DIRECTORY,
-            KT_FILE2_IN_PROJECT_SUB_DIRECTORY,
-            JAVA_FILE_IN_PROJECT_SUB_DIRECTORY,
-            SOME_FILE_IN_OTHER_PROJECT_ROOT_DIRECTORY,
-        ] {
+        let root = [JAVA_FILE_ROOT_DIRECTORY, KT_FILE_ROOT_DIRECTORY, KTS_FILE_ROOT_DIRECTORY];
+        let hidden = [JAVA_FILE_IN_HIDDEN_DIRECTORY, KT_FILE_IN_HIDDEN_DIRECTORY, KTS_FILE_IN_HIDDEN_DIRECTORY];
+        let project_root = [JAVA_FILE_IN_PROJECT_ROOT_DIRECTORY, KT_FILE_IN_PROJECT_ROOT_DIRECTORY, KTS_FILE_IN_PROJECT_ROOT_DIRECTORY];
+        let project_sub = [KTS_FILE_IN_PROJECT_SUB_DIRECTORY, KT_FILE1_IN_PROJECT_SUB_DIRECTORY, KT_FILE2_IN_PROJECT_SUB_DIRECTORY];
+        let other = [JAVA_FILE_IN_PROJECT_SUB_DIRECTORY, SOME_FILE_IN_OTHER_PROJECT_ROOT_DIRECTORY];
+        for file in root.into_iter().chain(hidden).chain(project_root).chain(project_sub).chain(other) {
             fs.create_file(file);
         }
         // On Windows `Files.isHidden` is the DOS attribute, not the leading dot.
@@ -117,6 +107,13 @@ fn given_no_patterns_and_no_workdir_then_find_all_kt_and_kts_files_except_in_hid
 fn given_some_patterns_and_no_workdir_then_ignore_all_files_in_hidden_directories() {
     let found = Fs::new().get_files(&["project1/**/*.kt", "project1/*.kt"], None);
     assert_eq!(found, sorted(&[KT_FILE_IN_PROJECT_ROOT_DIRECTORY, KT_FILE1_IN_PROJECT_SUB_DIRECTORY, KT_FILE2_IN_PROJECT_SUB_DIRECTORY]));
+}
+
+#[test]
+fn given_a_glob_and_a_file_path_not_matched_by_the_glob_then_the_globbed_files_and_the_file_are_found() {
+    let found = Fs::new().get_files(&["project1/**/*.kt", "project1/*.kt", SOME_FILE_IN_OTHER_PROJECT_ROOT_DIRECTORY], None);
+    let kt_files = [KT_FILE_IN_PROJECT_ROOT_DIRECTORY, KT_FILE1_IN_PROJECT_SUB_DIRECTORY, KT_FILE2_IN_PROJECT_SUB_DIRECTORY];
+    assert_eq!(found, sorted(&[kt_files.as_slice(), &[SOME_FILE_IN_OTHER_PROJECT_ROOT_DIRECTORY]].concat()));
 }
 
 #[test]

@@ -1,0 +1,4 @@
+rules=standard:annotation
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationRuleTest.Given a line containing an annotation followed by another line containing multiple annotations without parameters

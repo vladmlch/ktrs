@@ -20,7 +20,7 @@ import java.util.Arrays;
  */
 public class KtrsKtfmt extends Ktfmt {
     /** The only ktfmt release ktrs formats like; without {@code <version>} stock Spotless may run an older default. */
-    static final String KTFMT_VERSION = "0.65";
+    static final String KTFMT_VERSION = "0.65.1";
 
     private String version;
     private String style;

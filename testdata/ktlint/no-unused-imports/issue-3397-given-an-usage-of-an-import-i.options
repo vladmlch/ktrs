@@ -1,0 +1,5 @@
+rules=standard:no-unused-imports,standard:function-expression-body
+ec.ktlint_standard_no-unused-imports=ENABLED
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=NoUnusedImportsRuleTest.Issue 3397 - Given an usage of an import in a function body that is replaced with a function expression

@@ -43,7 +43,12 @@ macro_rules! qualified_expression {
     })*};
 }
 
-qualified_expression!(KtQualifiedExpression, KtDotQualifiedExpression, KtSafeQualifiedExpression);
+qualified_expression!(
+    KtQualifiedExpression,
+    KtDotQualifiedExpression,
+    KtSafeQualifiedExpression,
+    KtErrorSafeQualifiedExpression
+);
 
 impl KtCallExpression {
     pub fn callee_expression(&self) -> Option<KtExpression> {

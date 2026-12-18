@@ -1,0 +1,4 @@
+rules=standard:type-parameter-list-spacing
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=TypeParameterListSpacingRuleTest.Given a generic extension property with a type parameter list not preceded or followed by a space then add the missing space

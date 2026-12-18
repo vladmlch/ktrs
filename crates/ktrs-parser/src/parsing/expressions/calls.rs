@@ -39,8 +39,14 @@ impl Parser {
                 expression.done(self, ARRAY_ACCESS_EXPRESSION);
             } else if self.parse_call_suffix() {
                 expression.done(self, CALL_EXPRESSION);
-            } else if self.at(DOT) || self.at(SAFE_ACCESS) {
-                let expression_type = if self.at(DOT) { DOT_QUALIFIED_EXPRESSION } else { SAFE_ACCESS_EXPRESSION };
+            } else if self.at(DOT) || self.at(SAFE_ACCESS) || self.at(ERROR_SAFE_ACCESS) {
+                let expression_type = if self.at(DOT) {
+                    DOT_QUALIFIED_EXPRESSION
+                } else if self.at(SAFE_ACCESS) {
+                    SAFE_ACCESS_EXPRESSION
+                } else {
+                    ERROR_SAFE_ACCESS_EXPRESSION
+                };
                 self.advance(); // DOT or SAFE_ACCESS
 
                 if !first_expression_parsed {

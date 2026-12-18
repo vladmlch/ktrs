@@ -1,0 +1,4 @@
+rules=standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=IndentationRuleTest.Issue 3380 - Given a class declaration using the WHERE keyword on the same line.Issue 3380 - Given a class declaration with WHERE on same line

@@ -1,4 +1,4 @@
 rules=standard:blank-line-before-declaration,standard:no-consecutive-blank-lines
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=BlankLineBeforeDeclarationRuleTest.Given some nested declaration.Given a class as first code sibling inside a function body then do not insert a blank line between the class signature and this function

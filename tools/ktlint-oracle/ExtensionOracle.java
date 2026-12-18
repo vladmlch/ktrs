@@ -9,8 +9,8 @@ import io.github.ktlint.core.rule.engine.core.api.ASTNodeExtensionKt;
 import io.github.ktlint.core.rule.engine.core.api.IndentConfig;
 import io.github.ktlint.core.rule.engine.core.api.KtlintKotlinCompiler;
 import kotlin.sequences.Sequence;
-import org.jetbrains.kotlin.com.intellij.lang.ASTNode;
-import org.jetbrains.kotlin.com.intellij.psi.tree.IElementType;
+import com.intellij.lang.ASTNode;
+import com.intellij.psi.tree.IElementType;
 import org.jetbrains.kotlin.lexer.KtTokens;
 
 import java.nio.file.Files;

@@ -1,4 +1,4 @@
 rules=standard:type-parameter-list-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=TypeParameterListSpacingRuleTest.Given a type parameter list followed by a comment then it can be ignored as it will be handled by the discouraged-comment-location rule

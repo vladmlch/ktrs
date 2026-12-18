@@ -1,4 +1,4 @@
 rules=standard:blank-line-before-declaration,standard:no-consecutive-blank-lines
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=BlankLineBeforeDeclarationRuleTest.Given some consecutive functions separated with EOL comments before the second function then insert a blank line before the annotation

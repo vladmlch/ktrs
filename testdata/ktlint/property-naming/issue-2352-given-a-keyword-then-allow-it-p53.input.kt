@@ -1,5 +1,5 @@
-var `internal` = "some-value"
+var `override` = "some-value"
 fun foo() {
-    var `internal` = "some-value"
-    val `internal` = "some-value"
+    var `override` = "some-value"
+    val `override` = "some-value"
 }

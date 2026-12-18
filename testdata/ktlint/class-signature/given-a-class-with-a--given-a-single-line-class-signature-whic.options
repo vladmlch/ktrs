@@ -1,5 +1,5 @@
 rules=standard:class-signature,standard:max-line-length
 ec.max_line_length=34
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ClassSignatureRuleTest.Given a class with a body.Given a single line class signature which is greater then the max line length then reformat to a multiline signature

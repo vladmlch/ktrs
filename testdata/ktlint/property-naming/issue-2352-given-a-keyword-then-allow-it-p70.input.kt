@@ -1,5 +1,5 @@
-var `external` = "some-value"
+var `tailrec` = "some-value"
 fun foo() {
-    var `external` = "some-value"
-    val `external` = "some-value"
+    var `tailrec` = "some-value"
+    val `tailrec` = "some-value"
 }

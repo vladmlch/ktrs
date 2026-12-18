@@ -1,6 +1,5 @@
-ktlint=1.8
 rules=compose:modifier-missing-check
 ec.compose_content_emitters_denylist=PotatoDialog
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=ModifierMissingCheckTest.non content emitting root composables are ignored

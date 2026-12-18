@@ -116,7 +116,7 @@ impl KotlinLexer<'_> {
             b'%' => self.operator(start, &[(b'=', PERCEQ)], PERC),
             b'&' => self.operator(start, &[(b'&', ANDAND)], AND),
             // A lone `|` matches no rule: the catch-all makes it a BAD_CHARACTER.
-            b'|' => self.operator(start, &[(b'|', OROR)], BAD_CHARACTER),
+            b'|' => self.operator(start, &[(b'|', OROR)], OR),
             b':' => self.operator(start, &[(b':', COLONCOLON)], COLON),
             b';' => self.operator(start, &[(b';', DOUBLE_SEMICOLON)], SEMICOLON),
             b'[' => (LBRACKET, start + 1),

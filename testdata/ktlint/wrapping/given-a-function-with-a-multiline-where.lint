@@ -1,0 +1,14 @@
+1:43	standard:wrapping	auto	A newline was expected before 'where'
+6:43	standard:wrapping	auto	A newline was expected before 'where'
+7:5	standard:wrapping	auto	No whitespace was expected before ','
+7:7	standard:wrapping	auto	A newline was expected before 'T : Comparable<T>'
+11:43	standard:wrapping	auto	A newline was expected before 'where'
+12:5	standard:wrapping	auto	No whitespace was expected before ','
+12:7	standard:wrapping	auto	A newline was expected before 'T : Comparable<T>'
+16:43	standard:wrapping	auto	A newline was expected before 'where'
+17:5	standard:wrapping	auto	No whitespace was expected before ','
+17:7	standard:wrapping	auto	A newline was expected before 'T : Comparable<T>'
+2:1	standard:indent	auto	Unexpected indentation (4) (should be 48)
+7:1	standard:indent	auto	Unexpected indentation (4) (should be 48)
+12:1	standard:indent	auto	Unexpected indentation (4) (should be 48)
+17:1	standard:indent	auto	Unexpected indentation (4) (should be 48)

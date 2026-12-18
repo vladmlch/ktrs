@@ -1,5 +1,5 @@
 rules=standard:function-signature,standard:max-line-length,standard:no-multi-spaces,standard:spacing-around-angle-brackets,standard:paren-spacing,standard:dot-spacing,standard:comma-spacing,standard:colon-spacing
 ec.ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than=unset
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionSignatureRuleTest.CleanUpByRelatedRules.Given a function signature contains redundant spaces then ensure that those are removed before running the function signature rule

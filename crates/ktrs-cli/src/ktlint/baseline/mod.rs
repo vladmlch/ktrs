@@ -51,7 +51,7 @@ struct LoadError {
 /// rule id without rule set as `standard:` and warns once (2.0 matches ids exactly).
 pub fn load_baseline(path: &str, working_dir: &Path, logger: &Logger, console: &Console, ktlint_version: KtlintVersion) -> Baseline {
     let baseline_path = Some(working_dir.join(path)).filter(|p| p.exists());
-    match load(path, baseline_path.as_deref()) {
+    match load(path, baseline_path.as_deref(), ktlint_version) {
         Ok(mut baseline) if ktlint_version.is_1_8() => {
             let rule_reference_without_rule_set_id_prefix = prefix_rule_ids_without_rule_set(&mut baseline);
             if rule_reference_without_rule_set_id_prefix > 0 {
@@ -70,16 +70,26 @@ pub fn load_baseline(path: &str, working_dir: &Path, logger: &Logger, console: &
             if let Some(fatal) = &e.fatal_error {
                 console.println_err(&format!("[Fatal Error] :{}:{}: {}", fatal.line, fatal.col, fatal.message));
             }
-            if let Some(file) = &baseline_path {
-                let _ = std::fs::remove_file(file);
+            let delete = || {
+                if let Some(file) = &baseline_path {
+                    let _ = std::fs::remove_file(file);
+                }
+            };
+            if ktlint_version.is_1_8() {
+                delete();
+                logger.error(BASELINE, || e.message);
+            } else {
+                logger.error(BASELINE, || e.message);
+                delete();
+                logger.info(BASELINE, || format!("Baseline file '{path}' has been deleted"));
             }
-            logger.error(BASELINE, || e.message);
             Baseline::with_status(path, BaselineStatus::Invalid)
         }
     }
 }
 
-fn load(path: &str, baseline_path: Option<&Path>) -> Result<Baseline, LoadError> {
+/// 1.8 lets any exception of the loader through with its own message; 2.0 wraps them all.
+fn load(path: &str, baseline_path: Option<&Path>, ktlint_version: KtlintVersion) -> Result<Baseline, LoadError> {
     if path.trim().is_empty() {
         return Err(LoadError {
             message: "Path for loading baseline may not be blank or empty".to_owned(),
@@ -91,9 +101,10 @@ fn load(path: &str, baseline_path: Option<&Path>) -> Result<Baseline, LoadError>
     };
     let unable_to_parse = |fatal_error| LoadError { message: format!("Unable to parse baseline file: {path}"), fatal_error };
     let bytes = std::fs::read(baseline_file).map_err(|_| unable_to_parse(None))?;
-    let document = xml::parse_document(&String::from_utf8_lossy(&bytes)).map_err(|e| unable_to_parse(Some(e)))?;
+    let disallow_doctype_decl = !ktlint_version.is_1_8();
+    let document = xml::parse_document(&String::from_utf8_lossy(&bytes), disallow_doctype_decl).map_err(|e| unable_to_parse(Some(e)))?;
     let lint_errors_per_file = parse_baseline(&document)
-        .map_err(|message| LoadError { message, fatal_error: None })?;
+        .map_err(|message| if ktlint_version.is_1_8() { LoadError { message, fatal_error: None } } else { unable_to_parse(None) })?;
     Ok(Baseline { path: Some(path.to_owned()), status: BaselineStatus::Valid, lint_errors_per_file })
 }
 

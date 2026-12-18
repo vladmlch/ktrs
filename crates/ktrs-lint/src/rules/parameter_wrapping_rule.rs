@@ -102,7 +102,7 @@ impl ParameterWrappingRule {
             && ast.has_no_max_line_length_suppression_in(type_reference, self.ktlint_version)
             && base_indent_length + sum_of_text_length_until(ast, from_node, or_trailing_comma(ast, type_reference)) > max_line_length
         {
-            require_newline_before_leaf(ast, type_reference, emit);
+            require_newline_before_leaf(ast, type_reference, self.ktlint_version.quote(), emit);
             return;
         }
 
@@ -118,13 +118,14 @@ impl ParameterWrappingRule {
             && ast.has_no_max_line_length_suppression_in(call_expression, self.ktlint_version)
             && base_indent_length + sum_of_text_length_until(ast, from_node, or_trailing_comma(ast, call_expression)) > max_line_length
         {
-            require_newline_before_leaf(ast, call_expression, emit);
+            require_newline_before_leaf(ast, call_expression, self.ktlint_version.quote(), emit);
         }
     }
 
     fn require_newline_after_leaf(&self, ast: &mut Ast, node_after_which_newline_is_required: NodeId, emit: &mut Emit<'_>) {
         let node_to_fix = node_after_which_newline_is_required;
-        let message = format!("Missing newline after \"{}\"", ast.text(node_after_which_newline_is_required));
+        let q = self.ktlint_version.quote();
+        let message = format!("Missing newline after {q}{}{q}", ast.text(node_after_which_newline_is_required));
         emit(ast, ast.start_offset(node_after_which_newline_is_required) + 1, &message, true).if_autocorrect_allowed(|| {
             let indent = self.indent_config.child_indent_of(ast, node_to_fix);
             ast.upsert_whitespace_after_me(node_to_fix, &indent);
@@ -136,8 +137,8 @@ fn or_trailing_comma(ast: &Ast, node: NodeId) -> NodeId {
     ast.next_code_leaf(ast.last_child_leaf_or_self(node)).filter(|&it| ast.element_type(it) == COMMA).unwrap_or(node)
 }
 
-fn require_newline_before_leaf(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-    let message = format!("Missing newline before \"{}\"", ast.text(node));
+fn require_newline_before_leaf(ast: &mut Ast, node: NodeId, q: &str, emit: &mut Emit<'_>) {
+    let message = format!("Missing newline before {q}{}{q}", ast.text(node));
     emit(ast, ast.start_offset(node) - 1, &message, true).if_autocorrect_allowed(|| {
         let indent = ast.indent(node);
         ast.upsert_whitespace_before_me(node, &indent);

@@ -18,13 +18,13 @@ impl ComposeKtVisitor for ModifierNaming {
         }
         if modifiers.len() == 1 {
             if modifiers[0].name(ast).as_deref() != Some("modifier") {
-                emitter.report(ast, modifiers[0].node(), MODIFIERS_ARE_SUPPOSED_TO_BE_CALLED_MODIFIER_WHEN_ALONE, false);
+                emitter.report(ast, modifiers[0].node(), MODIFIERS_ARE_SUPPOSED_TO_BE_CALLED_MODIFIER_WHEN_ALONE, None);
             }
         } else {
             for modifier in modifiers {
                 let valid = modifier.name(ast).is_some_and(|name| name.to_lowercase().ends_with("modifier"));
                 if !valid {
-                    emitter.report(ast, modifier.node(), MODIFIERS_ARE_SUPPOSED_TO_END_IN_MODIFIER_WHEN_MULTIPLE, false);
+                    emitter.report(ast, modifier.node(), MODIFIERS_ARE_SUPPOSED_TO_END_IN_MODIFIER_WHEN_MULTIPLE, None);
                 }
             }
         }

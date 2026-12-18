@@ -1,4 +1,4 @@
 rules=standard:function-type-modifier-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionTypeModifierSpacingRuleTest.Missing space before the function type.Given no space between the modifier list and the function parameter type

@@ -36,7 +36,7 @@ impl ComposeKtVisitor for ModifierMissing {
             return;
         }
         if function_emits_content(ast, function, config) {
-            emitter.report(ast, function.node(), MISSING_MODIFIER_CONTENT_COMPOSABLE, false);
+            emitter.report(ast, function.node(), MISSING_MODIFIER_CONTENT_COMPOSABLE, None);
         }
     }
 }

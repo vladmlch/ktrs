@@ -1,5 +1,5 @@
 2:11	standard:class-signature	auto	Newline expected after opening parenthesis
 2:24	standard:class-signature	auto	Parameter should start on a newline
 2:32	standard:class-signature	auto	Parameter should start on a newline
-2:36	standard:max-line-length	manual	Exceeded max line length (35)
 2:38	standard:class-signature	auto	Newline expected before closing parenthesis
+2:36	standard:max-line-length	manual	Exceeded max line length (35)

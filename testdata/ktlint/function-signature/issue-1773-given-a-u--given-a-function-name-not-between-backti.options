@@ -1,5 +1,5 @@
 rules=standard:function-signature,standard:max-line-length
 ec.max_line_length=51
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionSignatureRuleTest.Issue 1773 - Given a unction signature without parameters exceeding the max line length.Given a function name not between backticks and a return type and body block

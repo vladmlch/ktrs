@@ -1,0 +1,1 @@
+5:21	standard:backing-property-naming	manual	Backing property is only allowed when the matching property or function is not private

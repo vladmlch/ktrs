@@ -10,7 +10,7 @@ use ktrs_parser::token_set::TokenSet;
 use ktrs_syntax::SyntaxKind::*;
 
 use crate::core::compose_kt_visitor::ComposeKtVisitor;
-use crate::core::emitter::{Decision, Emitter};
+use crate::core::emitter::Emitter;
 use crate::core::util::kt_annotateds::is_composable;
 use crate::core::util::psi_elements::start_offset_from_name;
 use crate::ktlint::editor_config_properties::ComposeProperty;
@@ -34,7 +34,7 @@ pub const ABOUT: About = About {
     issue_tracker_url: "https://github.com/mrmans0n/compose-rules/issues",
 };
 
-/// `abstract class KtlintRule(id, editorConfigProperties) : Rule, ComposeKtVisitor`: the `*Check` classes pass
+/// `abstract class KtlintRule(id, editorConfigProperties) : RuleV2, ComposeKtVisitor`: the `*Check` classes pass
 /// their visitor (upstream: `ComposeKtVisitor by Rule()` or their own overrides).
 pub struct KtlintRule {
     id: &'static str,
@@ -48,7 +48,7 @@ impl KtlintRule {
         KtlintRule { id, editor_config_properties, visitor, config: None }
     }
 
-    /// `RuleProvider { XCheck() }`.
+    /// `RuleV2Provider { XCheck() }`.
     pub fn provider(create: fn() -> KtlintRule) -> RuleV2Provider {
         RuleV2Provider::new(move || Box::new(create()))
     }
@@ -74,7 +74,7 @@ impl RuleV2 for KtlintRule {
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
         let embedded_kotlin = match KtlintVersion::of(editor_config) {
             KtlintVersion::V1_8 => EmbeddedKotlin::V2_2_21,
-            KtlintVersion::V2_0 => EmbeddedKotlin::V2_4_10,
+            KtlintVersion::V2_0 => EmbeddedKotlin::V2_5_0,
         };
         self.config =
             Some(KtlintComposeKtConfig::new(editor_config.clone(), self.editor_config_properties.clone(), embedded_kotlin));
@@ -99,21 +99,27 @@ impl RuleV2 for KtlintRule {
     }
 }
 
-/// `emit.toEmitter()`.
+/// `private val emitter`: `RuleV2.emit(offset, errorMessage)` or `emit(offset, errorMessage, autoCorrect)`.
 struct KtlintEmitter<'a, 'b> {
     emit: &'a mut Emit<'b>,
 }
 
 impl Emitter for KtlintEmitter<'_, '_> {
-    fn report(&mut self, ast: &Ast, element: NodeId, error_message: &str, can_be_auto_corrected: bool) -> Decision {
+    fn report(&mut self, ast: &mut Ast, element: NodeId, error_message: &str, auto_correct: Option<&mut dyn FnMut(&mut Ast)>) {
         let offset = if psi::is_name_identifier_owner(ast, element) {
             start_offset_from_name(ast, element)
         } else {
             ast.start_offset(element)
         };
-        match (self.emit)(ast, offset, error_message, can_be_auto_corrected) {
-            AutocorrectDecision::AllowAutocorrect => Decision::Fix,
-            AutocorrectDecision::NoAutocorrect => Decision::Ignore,
+        match auto_correct {
+            None => {
+                (self.emit)(ast, offset, error_message, false);
+            }
+            Some(auto_correct) => {
+                if (self.emit)(ast, offset, error_message, true) == AutocorrectDecision::AllowAutocorrect {
+                    auto_correct(ast);
+                }
+            }
         }
     }
 }

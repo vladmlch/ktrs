@@ -1,5 +1,5 @@
-var `private` = "some-value"
+var `open` = "some-value"
 fun foo() {
-    var `private` = "some-value"
-    val `private` = "some-value"
+    var `open` = "some-value"
+    val `open` = "some-value"
 }

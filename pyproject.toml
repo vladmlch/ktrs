@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ktrs-launcher"
-version = "0.5.1"
+version = "0.5.3"
 description = "Runs the ktrs release binaries (downloaded on first use); used by ktrs's pre-commit hooks"
 requires-python = ">=3.8"
 license = { text = "MIT OR Apache-2.0" }

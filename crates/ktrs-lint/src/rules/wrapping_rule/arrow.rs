@@ -6,7 +6,7 @@ use ktrs_syntax::SyntaxKind::{FUNCTION_LITERAL, LITERAL_STRING_TEMPLATE_ENTRY, R
 use super::helpers::{is_followed_by_trim_indent, is_followed_by_trim_margin, is_multi_line};
 use super::{LTOKEN_SET, WrappingRule, matching_rtoken};
 use crate::ast_node_edit::AstNodeEdit;
-use crate::ast_node_extension::AstNodeExtension;
+use crate::ast_node_extension::{AstNodeExtension, text_or_leaf};
 use crate::rule::Emit;
 
 impl WrappingRule {
@@ -16,7 +16,7 @@ impl WrappingRule {
             .filter(|&it| ast.element_type(it) == STRING_TEMPLATE)
             .filter(|&it| is_multi_line(ast, it))
             .filter(|&it| is_followed_by_trim_indent(ast, it) || is_followed_by_trim_margin(ast, it))
-            .filter(|_| !ast.prev_sibling(node).is_none_or(|it| if ast.is_leaf_element(it) { ast.leaf_text(it).chars().all(char::is_whitespace) } else { ast.text_chunks(it).all(|c| c.chars().all(char::is_whitespace)) }))
+            .filter(|_| !self.is_preceded_by_blank(ast, node))
             .is_some();
         if applies {
             // rewriting `"""\n    text\n_""".trimIndent()` to `"""\n    text\n_\n""".trimIndent()`
@@ -25,6 +25,28 @@ impl WrappingRule {
                 ast.raw_insert_before_me(node, entry);
             });
         }
+    }
+
+    fn is_preceded_by_blank(&self, ast: &Ast, node: NodeId) -> bool {
+        let Some(prev) = ast.prev_sibling(node) else { return true };
+        if self.ktlint_version.is_1_8() {
+            return ast.text_chunks(prev).all(|it| it.chars().all(char::is_whitespace));
+        }
+        // In 2.0 only the last line matters, even when it spans several child leaves.
+        let mut blank = true;
+        for chunk in ast.text_chunks(prev) {
+            if let Some((_, tail)) = chunk.rsplit_once('\n') {
+                blank = tail.chars().all(char::is_whitespace);
+            } else {
+                blank &= chunk.chars().all(char::is_whitespace);
+            }
+        }
+        blank
+    }
+
+    /// 2.0.0 quotes the leaf with `'` (#3512); 1.8 with `"`.
+    fn quoted(&self, text: impl std::fmt::Display) -> String {
+        if self.ktlint_version.is_1_8() { format!("\"{text}\"") } else { format!("'{text}'") }
     }
 
     pub(super) fn rearrange_arrow(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
@@ -53,8 +75,7 @@ impl WrappingRule {
     }
 
     pub(super) fn require_newline_before_leaf(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>, indent: &str) {
-        let text = if ast.is_leaf_element(node) { std::borrow::Cow::Borrowed(ast.leaf_text(node)) } else { std::borrow::Cow::Owned(ast.text(node)) };
-        let message = format!("Missing newline before \"{text}\"");
+        let message = format!("Missing newline before {}", self.quoted(text_or_leaf(ast, node)));
         emit(ast, ast.start_offset(node) - 1, &message, true).if_autocorrect_allowed(|| ast.upsert_whitespace_before_me(node, indent));
     }
 
@@ -67,8 +88,7 @@ impl WrappingRule {
         indent: Option<String>,
     ) {
         let node_to_fix = node_after_which_newline_is_required;
-        let text = if ast.is_leaf_element(node_to_fix) { std::borrow::Cow::Borrowed(ast.leaf_text(node_to_fix)) } else { std::borrow::Cow::Owned(ast.text(node_to_fix)) };
-        let message = format!("Missing newline after \"{text}\"");
+        let message = format!("Missing newline after {}", self.quoted(text_or_leaf(ast, node_after_which_newline_is_required)));
         emit(ast, ast.start_offset(node_after_which_newline_is_required) + 1, &message, true).if_autocorrect_allowed(|| {
             let temp_indent = indent.unwrap_or_else(|| self.indent_config.child_indent_of(ast, node_to_fix));
             ast.upsert_whitespace_after_me(node_to_fix, &temp_indent);

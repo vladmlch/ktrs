@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
 use std::time::Instant;
 
+use crate::changed_since::canonical_entry;
 use crate::ktlint::java_glob::PathMatcher;
 use crate::ktlint::jpath::{JPath, ON_WINDOWS};
 use crate::ktlint::logger::{FILE_UTILS, Logger};
@@ -52,6 +53,12 @@ pub fn file_sequence_streaming(
                 .is_some_and(|path| path.to_path_buf().is_file())
         });
     existing.extend(existing_files.iter().filter_map(|p| root_dir.resolve(p)));
+    // An entry reached through two parent paths must not be sent to concurrent formatters.
+    // The final component is significant: two distinct symlinks are two directory entries.
+    let mut explicit_entries = HashSet::new();
+    if existing.len() > 1 || (!patterns_exclusive_existing_files.is_empty() && logger.ktlint_version().is_1_8()) {
+        existing.retain(|file| explicit_entries.insert(entry_key(file)));
+    }
     if !existing.is_empty() && patterns_exclusive_existing_files.is_empty() {
         return Ok(FileSequence {
             existing,
@@ -59,12 +66,15 @@ pub fn file_sequence_streaming(
         });
     }
 
-    let globs = expand(
-        &patterns_exclusive_existing_files,
-        root_dir,
-        user_home,
-        logger,
-    );
+    // 2.0.0 matches the existing files as globs too and keeps what the walk finds; 1.8 lists them first.
+    let patterns_to_expand = if logger.ktlint_version().is_1_8() {
+        patterns_exclusive_existing_files
+    } else {
+        existing.clear();
+        explicit_entries.clear();
+        patterns.iter().collect()
+    };
+    let globs = expand(&patterns_to_expand, root_dir, user_home, logger);
     let negated_path_matchers = globs
         .iter()
         .filter_map(|g| g.strip_prefix(NEGATION_PREFIX))
@@ -108,6 +118,7 @@ pub fn file_sequence_streaming(
         existing,
         walk: Some(Walk {
             common_root_dir,
+            explicit_entries,
             negated_path_matchers,
             path_matchers,
             logger: logger.clone(),
@@ -123,9 +134,16 @@ pub struct FileSequence {
     walk: Option<Walk>,
 }
 
+fn entry_key(file: &JPath) -> PathBuf {
+    let path = file.to_path_buf();
+    canonical_entry(&path).unwrap_or(path)
+}
+
 /// The matchers the `walkFileTree` applies to every visited path.
 struct Walk {
     common_root_dir: JPath,
+    /// Existing files already yielded before a 1.8 walk. No set of walked paths is needed.
+    explicit_entries: HashSet<PathBuf>,
     negated_path_matchers: Vec<PathMatcher>,
     path_matchers: Vec<PathMatcher>,
     logger: Logger,
@@ -200,6 +218,7 @@ impl FileSequence {
             &mut |jpath, path_str| {
                 if !walk.negated_path_matchers.iter().any(|m| m.matches(path_str))
                     && walk.path_matchers.iter().any(|m| m.matches(path_str))
+                    && (walk.explicit_entries.is_empty() || !walk.explicit_entries.contains(&entry_key(jpath)))
                 {
                     walk.logger.trace(FILE_UTILS, || {
                         format!("- File: {path_str}: Include as it matches patterns")
@@ -479,4 +498,25 @@ pub fn location(path: &JPath, relative: bool, root_dir_path: &JPath) -> String {
 pub fn java_list<S: AsRef<str>>(items: &[S]) -> String {
     let items: Vec<&str> = items.iter().map(AsRef::as_ref).collect();
     format!("[{}]", items.join(", "))
+}
+
+#[cfg(test)]
+mod cancellation_tests {
+    use super::*;
+
+    #[test]
+    fn discovery_stops_before_yielding_a_second_item() {
+        let existing = (0..100).map(|i| JPath::from_path(&std::path::PathBuf::from(format!("F{i}.kt")))).collect();
+        let seq = FileSequence { existing, walk: None };
+        let n = std::cell::Cell::new(0);
+        let completed = seq.feed(&|| n.get() >= 1, &mut |_| { n.set(n.get() + 1); true }, None);
+        assert!(!completed);
+        assert_eq!(n.get(), 1);
+        n.set(0);
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ktlint");
+        let dir = JPath::from_path(&path);
+        let walked = walk_file_tree(&dir, &dir, None, &mut |_, _| n.set(n.get() + 1), &|| n.get() >= 1, None);
+        assert!(!walked);
+        assert_eq!(n.get(), 1);
+    }
 }

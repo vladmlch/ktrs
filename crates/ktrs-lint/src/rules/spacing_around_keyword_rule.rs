@@ -9,6 +9,7 @@ use ktrs_syntax::SyntaxKind::{
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::AstNodeExtension;
+use crate::editorconfig::{EditorConfig, KtlintVersion};
 use crate::rule::{About, Emit, RuleId, RuleV2};
 use crate::rules::STANDARD_RULE_ABOUT;
 
@@ -19,7 +20,10 @@ const TOKEN_SET: TokenSet = TokenSet::create(&[
 const KEYWORDS_WITHOUT_SPACES: TokenSet = TokenSet::create(&[GET_KEYWORD, SET_KEYWORD]);
 const VISITED_TYPES: TokenSet = TokenSet::or_set(&[TOKEN_SET, KEYWORDS_WITHOUT_SPACES, NO_LF_BEFORE_SET]);
 
-pub struct SpacingAroundKeywordRule;
+#[derive(Default)]
+pub struct SpacingAroundKeywordRule {
+    ktlint_version: KtlintVersion,
+}
 
 impl RuleV2 for SpacingAroundKeywordRule {
     fn rule_id(&self) -> RuleId {
@@ -34,11 +38,16 @@ impl RuleV2 for SpacingAroundKeywordRule {
         STANDARD_RULE_ABOUT
     }
 
+    fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
+    }
+
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+        let q = self.ktlint_version.quote();
         let element_type = ast.element_type(node);
         let parent_type = |ast: &Ast| ast.parent(node).map(|p| ast.element_type(p));
         if TOKEN_SET.contains(element_type) && parent_type(ast) != Some(KDOC_NAME) && !ast.is_white_space(ast.next_leaf(node)) {
-            let message = format!("Missing spacing after \"{}\"", ast.text(node));
+            let message = format!("Missing spacing after {q}{}{q}", ast.text(node));
             emit(ast, ast.start_offset(node) + ast.text_length(node), &message, true)
                 .if_autocorrect_allowed(|| ast.upsert_whitespace_after_me(node, " "));
         }
@@ -46,7 +55,7 @@ impl RuleV2 for SpacingAroundKeywordRule {
             && is_property_accessor_with_value_parameter_list(ast, node)
             && let Some(next_leaf) = ast.next_leaf(node).filter(|&it| ast.is_white_space(it))
         {
-            let message = format!("Unexpected spacing after \"{}\"", ast.text(node));
+            let message = format!("Unexpected spacing after {q}{}{q}", ast.text(node));
             emit(ast, ast.start_offset(node), &message, true).if_autocorrect_allowed(|| ast.remove(next_leaf));
         }
         if NO_LF_BEFORE_SET.contains(ast.element_type(node)) {
@@ -60,7 +69,7 @@ impl RuleV2 for SpacingAroundKeywordRule {
                     .filter(|&it| !is_else_keyword || ast.parent(it).and_then(|p| ast.parent(p)) == ast.parent(node));
                 if block.is_some() {
                     let prev_leaf = prev_leaf.expect("prevLeaf is a whitespace");
-                    let message = format!("Unexpected newline before \"{}\"", ast.text(node));
+                    let message = format!("Unexpected newline before {q}{}{q}", ast.text(node));
                     emit(ast, ast.start_offset(node), &message, true).if_autocorrect_allowed(|| ast.replace_text_with(prev_leaf, " "));
                 }
             }

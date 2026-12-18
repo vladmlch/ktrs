@@ -1,5 +1,5 @@
 rules=standard:try-catch-finally-spacing
-ec.ktlint_code_style=ktlint_official
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_code_style=KTLINT_OFFICIAL
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=TryCatchFinallySpacingRuleTest.Given a catch not preceded by a single space.Given try - catch without whitespace before catch then reformat

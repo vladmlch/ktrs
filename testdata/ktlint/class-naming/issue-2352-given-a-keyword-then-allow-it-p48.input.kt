@@ -1,1 +1,1 @@
-class `open`
+class `abstract`

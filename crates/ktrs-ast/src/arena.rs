@@ -49,7 +49,8 @@ pub struct Ast {
     errors: Vec<String>,
     root: NodeId,
     ascii: bool,
-    psi_file_name: String,
+    pub(crate) psi_file_name: String,
+    pub(crate) embedded_kotlin: crate::psi::EmbeddedKotlin,
     /// Bumped by every edit: `node_mut` and `push` are the only writers of links, lengths and leaves.
     modification_count: u64,
     /// Per needle of `allocated_leaf_text_contains`: bytes of `text` scanned, and whether it was found.
@@ -74,6 +75,7 @@ impl Ast {
             root: NodeId(0),
             ascii: true,
             psi_file_name: "File.kt".to_owned(),
+            embedded_kotlin: crate::psi::EmbeddedKotlin::default(),
             modification_count: 0,
             needle_scans: RefCell::default(),
         };
@@ -169,16 +171,6 @@ impl Ast {
 
     pub fn root(&self) -> NodeId {
         self.root
-    }
-
-    /// The `psiFileName` of `createPsiFileFromText(psiFileName, text)`: the file's path, or `File.kt`/`File.kts`.
-    /// It is the root's `LightVirtualFile` name ([`crate::psi::KtFile::virtual_file_path`]).
-    pub fn psi_file_name(&self) -> &str {
-        &self.psi_file_name
-    }
-
-    pub fn set_psi_file_name(&mut self, psi_file_name: &str) {
-        psi_file_name.clone_into(&mut self.psi_file_name);
     }
 
     /// Number of nodes ever allocated (attached or not).

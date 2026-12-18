@@ -9,9 +9,9 @@ class Bar2 {
         get() = _elementList2
 }
 class Bar3 {
-    // Invalid backing property as 'elementList' is not a public property
+    // Invalid backing property as 'elementList' is a private property
     // Note: code below is allowed in `android_studio` code style!
     private val _elementList = mutableListOf<Element>()
-    internal val elementList: List<Element>
+    private val elementList: List<Element>
         get() = _elementList2
 }

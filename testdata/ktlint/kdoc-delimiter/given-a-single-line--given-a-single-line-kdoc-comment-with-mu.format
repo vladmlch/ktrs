@@ -1,0 +1,2 @@
+1:4	standard:kdoc-delimiter	auto	Expected a single space after '/**' in a single-line KDoc comment
+1:28	standard:kdoc-delimiter	auto	Expected a single space before '*/' in a single-line KDoc comment

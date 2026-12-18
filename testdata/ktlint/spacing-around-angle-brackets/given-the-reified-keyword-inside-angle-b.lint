@@ -1,2 +1,2 @@
-1:20	standard:spacing-around-angle-brackets	auto	Unexpected spacing after "<"
-1:30	standard:spacing-around-angle-brackets	auto	Unexpected spacing before ">"
+1:20	standard:spacing-around-angle-brackets	auto	Unexpected spacing after '<'
+1:30	standard:spacing-around-angle-brackets	auto	Unexpected spacing before '>'

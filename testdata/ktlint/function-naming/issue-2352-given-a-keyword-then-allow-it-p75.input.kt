@@ -1,1 +1,1 @@
-fun `const`() = "foo"
+fun `infix`() = "foo"

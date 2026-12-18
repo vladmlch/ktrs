@@ -1,0 +1,2 @@
+1:1	standard:annotation-ordering	auto	Annotation '@Beta' should be sorted after '@Alpha'
+1:7	standard:annotation	auto	All annotations should either be on a single line or all annotations should be on a separate line

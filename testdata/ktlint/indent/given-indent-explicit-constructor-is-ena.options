@@ -1,0 +1,5 @@
+rules=standard:indent
+ec.ktlint_indent_explicit_constructor=true
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=IndentationRuleTest.Given indent explicit constructor is enabled, a class with an explicit constructor and a super type entry

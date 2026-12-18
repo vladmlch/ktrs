@@ -1,5 +1,5 @@
 //! `KtPsiUtil.isLocal(declaration)` / `getEnclosingElementForLocalDeclaration`, and the `isLocal()` of
-//! `KtFunction` and `KtProperty` it relies on (same in Kotlin 2.2.21 and 2.4.10).
+//! `KtFunction` and `KtProperty` it relies on (same in Kotlin 2.2.21 and 2.5.0).
 
 use ktrs_psi::classes::{is_function, is_named_declaration};
 use ktrs_syntax::SyntaxKind::*;

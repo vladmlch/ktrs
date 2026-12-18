@@ -9,3 +9,6 @@ custom-rules	console.txt	upstream-only	: Format fixed( > \[|$)
 kotlinter-test-project	console.txt	upstream-only	: Format fixed( > \[|$)
 kotlinter-test-project	service/build/reports/ktlint/test-format.txt	upstream-only	: Format fixed > \[
 kotlinter-test-project	service/build/reports/ktlint/test-format.txt	ktrs-only	^ok$
+# compose-maven: compose-rules 0.7.0 brings kotlin-logging onto upstream's worker classpath, which announces itself
+# once per task; ktrs runs no JVM rule set.
+compose-maven	console.txt	upstream-only	^kotlin-logging: initializing\.\.\. active logger factory: 

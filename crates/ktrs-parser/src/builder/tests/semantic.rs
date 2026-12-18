@@ -36,7 +36,7 @@ fn complex_tokens_are_joined_and_collapsed() {
     let root = b.mark();
     assert_eq!(b.look_ahead(1), Some(SAFE_ACCESS));
     let seen = walk(&mut b);
-    root.done(&mut b, KT_FILE);
+    root.done(&mut b, FILE);
     expect![[r#"
         [
             (

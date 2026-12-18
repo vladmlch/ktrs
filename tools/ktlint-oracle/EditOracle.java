@@ -6,9 +6,9 @@
 //   javac -cp <jar> -d target/edit-oracle tools/ktlint-oracle/EditOracle.java
 //   java -cp "target/edit-oracle;<jar>" EditOracle crates/ktrs-ast/tests/data/edit_cases.tsv > crates/ktrs-ast/tests/data/edit_cases.jvm.txt
 import io.github.ktlint.core.rule.engine.core.api.KtlintKotlinCompiler;
-import org.jetbrains.kotlin.com.intellij.lang.ASTNode;
-import org.jetbrains.kotlin.com.intellij.psi.impl.DebugUtil;
-import org.jetbrains.kotlin.com.intellij.psi.impl.source.codeStyle.CodeEditUtil;
+import com.intellij.lang.ASTNode;
+import com.intellij.psi.impl.DebugUtil;
+import com.intellij.psi.impl.source.codeStyle.CodeEditUtil;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

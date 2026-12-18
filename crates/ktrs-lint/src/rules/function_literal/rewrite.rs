@@ -2,7 +2,8 @@
 
 use ktrs_ast::{Ast, NodeId};
 use ktrs_syntax::SyntaxKind::{
-    ARROW, BLOCK, ELSE, FUNCTION_LITERAL, LAMBDA_EXPRESSION, LBRACE, RBRACE, THEN, VALUE_PARAMETER, VALUE_PARAMETER_LIST, WHEN_ENTRY,
+    ARROW, BLOCK, ELSE, FUNCTION_LITERAL, LAMBDA_ARGUMENT, LAMBDA_EXPRESSION, LBRACE, RBRACE, THEN, VALUE_PARAMETER,
+    VALUE_PARAMETER_LIST, WHEN_ENTRY,
 };
 
 use super::FunctionLiteralRule;
@@ -80,7 +81,7 @@ impl FunctionLiteralRule {
     }
 }
 
-pub(super) fn rewrite_to_single_line_function_literal(ast: &mut Ast, parameter_list: NodeId, emit: &mut Emit<'_>) {
+pub(super) fn rewrite_to_single_line_parameter_list(ast: &mut Ast, parameter_list: NodeId, emit: &mut Emit<'_>) {
     assert!(ast.element_type(parameter_list) == VALUE_PARAMETER_LIST, "IllegalArgumentException: Failed requirement.");
     if !is_preceded_by_comment(ast, parameter_list)
         && let Some(whitespace_before_parameter_list) =
@@ -103,7 +104,41 @@ fn is_preceded_by_comment(ast: &Ast, node: NodeId) -> bool {
     ast.siblings(node, false).any(|it| ast.is_part_of_comment(it))
 }
 
-pub(super) fn visit_arrow(ast: &mut Ast, arrow: NodeId, emit: &mut Emit<'_>) {
+pub(super) fn has_redundant_arrow(ast: &Ast, node: NodeId) -> bool {
+    assert!(ast.element_type(node) == FUNCTION_LITERAL, "IllegalArgumentException: Failed requirement.");
+    is_not_lambda_argument(ast, node) && is_lambda_expression_wrapped_in_block(ast, node)
+}
+
+pub(super) fn remove_all_between_lbrace_and_arrow(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+    if let Some(arrow) = ast.find_child_by_type(node, ARROW) {
+        emit(ast, ast.start_offset(arrow), "Arrow is redundant when parameter list is empty", true).if_autocorrect_allowed(|| {
+            let lbrace = ast.find_child_by_type(node, LBRACE).expect("NullPointerException: findChildByType(LBRACE)!!");
+            let first = ast.next_sibling(lbrace).expect("NullPointerException: nextSibling!!");
+            ast.remove_range(node, first, ast.next_sibling(arrow));
+        });
+    }
+}
+
+/// Upstream's `let` tests the literal's own parent (the lambda expression), never the lambda argument (#3415),
+/// so this always holds.
+fn is_not_lambda_argument(ast: &Ast, node: NodeId) -> bool {
+    let parent_type = |ast: &Ast| ast.parent(node).map(|it| ast.element_type(it));
+    ast.parent(node).filter(|&it| ast.element_type(it) == LAMBDA_EXPRESSION).is_none_or(|_| parent_type(ast) != Some(LAMBDA_ARGUMENT))
+}
+
+/// Allows `1 == 2 -> { -> "hi" }` in a when and `if (cond) { -> "hi" } else { -> "ho" }`.
+fn is_lambda_expression_wrapped_in_block(ast: &Ast, node: NodeId) -> bool {
+    assert!(ast.element_type(node) == FUNCTION_LITERAL, "IllegalArgumentException: Failed requirement.");
+    ast.find_child_by_type(node, ARROW)
+        .and_then(|it| ast.find_parent_by_type(it, LAMBDA_EXPRESSION))
+        .and_then(|it| ast.parent(it))
+        .filter(|&it| ast.element_type(it) == BLOCK)
+        .and_then(|it| ast.parent(it))
+        .is_some_and(|it| matches!(ast.element_type(it), WHEN_ENTRY | THEN | ELSE))
+}
+
+/// 1.8.0's `visitArrow`.
+pub(super) fn visit_arrow_1_8(ast: &mut Ast, arrow: NodeId, emit: &mut Emit<'_>) {
     assert!(ast.element_type(arrow) == ARROW, "IllegalArgumentException: Failed requirement.");
     let redundant = ast
         .prev_sibling_matching(arrow, |it| ast.element_type(it) == VALUE_PARAMETER_LIST)
@@ -120,12 +155,12 @@ pub(super) fn visit_arrow(ast: &mut Ast, arrow: NodeId, emit: &mut Emit<'_>) {
     }
 }
 
-fn has_empty_parameter_list(ast: &Ast, node: NodeId) -> bool {
+pub(super) fn has_empty_parameter_list(ast: &Ast, node: NodeId) -> bool {
     assert!(ast.element_type(node) == VALUE_PARAMETER_LIST, "IllegalArgumentException: Failed requirement.");
     ast.find_child_by_type(node, VALUE_PARAMETER).is_none()
 }
 
-/// Allows `1 == 2 -> { -> "hi" }` in a when and `if (cond) { -> "hi" } else { -> "ho" }`.
+/// 1.8.0 only.
 fn is_lambda_expression_not_wrapped_in_block(ast: &Ast, node: NodeId) -> bool {
     assert!(ast.element_type(node) == ARROW, "IllegalArgumentException: Failed requirement.");
     ast.find_parent_by_type(node, LAMBDA_EXPRESSION)

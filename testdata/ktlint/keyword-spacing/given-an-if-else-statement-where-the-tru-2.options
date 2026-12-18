@@ -1,4 +1,4 @@
 rules=standard:keyword-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=SpacingAroundKeywordRuleTest.Given an if-else-statement where the true branch contains a try-catch-statement which is not wrapped in a block then the else should not be forced after the closing brace of the try-catch

@@ -1,4 +1,4 @@
 rules=standard:multiline-loop
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=MultilineLoopRuleTest.Given a do-while-statement with do keyword on same line as body statement and while keyword on separate line

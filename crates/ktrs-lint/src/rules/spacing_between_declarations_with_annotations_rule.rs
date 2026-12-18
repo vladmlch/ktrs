@@ -6,13 +6,17 @@ use ktrs_syntax::SyntaxKind::{ANNOTATION_ENTRY, MODIFIER_LIST, PROPERTY_ACCESSOR
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::{AstNodeExtension, AstNodeQueries};
+use crate::editorconfig::{EditorConfig, KtlintVersion};
 use crate::rule::{About, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
 
 const VISITED_TYPES: TokenSet = TokenSet::or_set(&[DECLARATION_TYPES, TokenSet::create(&[PROPERTY_ACCESSOR])]);
 
 /// See <https://youtrack.jetbrains.com/issue/KT-35106>.
-pub struct SpacingBetweenDeclarationsWithAnnotationsRule;
+#[derive(Default)]
+pub struct SpacingBetweenDeclarationsWithAnnotationsRule {
+    ktlint_version: KtlintVersion,
+}
 
 impl RuleV2 for SpacingBetweenDeclarationsWithAnnotationsRule {
     fn rule_id(&self) -> RuleId {
@@ -27,9 +31,13 @@ impl RuleV2 for SpacingBetweenDeclarationsWithAnnotationsRule {
         STANDARD_RULE_ABOUT
     }
 
+    fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
+    }
+
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         if is_declaration_or_property_accessor(ast, node) && is_annotated(ast, node) {
-            visit_declaration(ast, node, emit);
+            visit_declaration(ast, node, self.ktlint_version, emit);
         }
     }
 }
@@ -38,7 +46,7 @@ fn is_declaration_or_property_accessor(ast: &Ast, node: NodeId) -> bool {
     ast.is_declaration(node) || ast.element_type(node) == PROPERTY_ACCESSOR
 }
 
-fn visit_declaration(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
+fn visit_declaration(ast: &mut Ast, node: NodeId, ktlint_version: KtlintVersion, emit: &mut Emit<'_>) {
     if ast
         .prev_code_sibling(node)
         .filter(|&it| is_declaration_or_property_accessor(ast, it))
@@ -46,7 +54,10 @@ fn visit_declaration(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
     {
         let prev_leaf = ast
             .prev_code_leaf(node)
-            .and_then(|it| ast.next_leaf_matching(it, |it| ast.is_white_space(it)))
+            // 1.8 takes the first whitespace, with or without a newline.
+            .and_then(|it| {
+                ast.next_leaf_matching(it, |it| if ktlint_version.is_1_8() { ast.is_white_space(it) } else { ast.is_white_space_with_newline(it) })
+            })
             .expect("NullPointerException: prevLeaf");
         emit(ast, ast.start_offset(prev_leaf) + 1, "Declarations and declarations with annotations should have an empty space between.", true)
             .if_autocorrect_allowed(|| {

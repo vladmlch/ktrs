@@ -1,8 +1,8 @@
 2:9	standard:context-receiver-wrapping	auto	Newline expected before context receiver as max line length is violated
-2:30	standard:max-line-length	manual	Exceeded max line length (29)
 2:32	standard:context-receiver-wrapping	auto	Newline expected before context receiver as max line length is violated
 2:64	standard:context-receiver-wrapping	auto	Newline expected before closing parenthesis as max line length is violated
+2:30	standard:max-line-length	manual	Exceeded max line length (29)
 6:13	standard:context-receiver-wrapping	auto	Newline expected before context receiver as max line length is violated
-6:30	standard:max-line-length	manual	Exceeded max line length (29)
 6:32	standard:context-receiver-wrapping	auto	Newline expected before context receiver as max line length is violated
 6:60	standard:context-receiver-wrapping	auto	Newline expected before closing parenthesis as max line length is violated
+6:30	standard:max-line-length	manual	Exceeded max line length (29)

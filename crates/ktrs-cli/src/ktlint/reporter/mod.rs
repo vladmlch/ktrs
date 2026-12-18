@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 use crate::ktlint::console::Printer;
 
 /// `ktlintVersion(...)` of the 2.0 jar; the run's release: `version::release`.
-pub const KTLINT_VERSION: &str = "2.0.0-ALPHA-4";
+pub const KTLINT_VERSION: &str = "2.0.0";
 
 /// `KtlintCliError.Status`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -102,7 +102,10 @@ pub fn get_reporter(
     opt: &ReporterOptions,
     env: &ReporterEnvironment,
 ) -> Option<Result<Box<dyn ReporterV2>, String>> {
+    let ktlint_1_8 = env.ktlint_release != KTLINT_VERSION;
     let reporter: Result<Box<dyn ReporterV2>, String> = match id {
+        "html" if ktlint_1_8 => Ok(Box::new(html::HtmlReporter::new(out).ktlint_1_8())),
+        "plain" if ktlint_1_8 => plain::PlainReporterProvider::get(out, opt).map(|r| Box::new(r.ktlint_1_8()) as Box<dyn ReporterV2>),
         "baseline" => Ok(Box::new(baseline::BaselineReporter::new(out, env.working_dir.clone()))),
         "checkstyle" => Ok(Box::new(checkstyle::CheckStyleReporter::new(out))),
         "format" => format::FormatReporterProvider::get(out, opt).map(|r| Box::new(r) as Box<dyn ReporterV2>),

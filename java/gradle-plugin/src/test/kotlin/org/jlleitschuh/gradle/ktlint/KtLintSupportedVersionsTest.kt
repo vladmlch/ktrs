@@ -19,7 +19,7 @@ class KtLintSupportedVersionsTest : AbstractPluginTest() {
 
     @DisplayName("Should lint correct sources without errors")
     @ParameterizedTest(name = "KtLint {0}: {displayName}")
-    @ValueSource(strings = ["1.8.0", "2.0.0-ALPHA-4"])
+    @ValueSource(strings = ["1.8.0", "2.0.0"])
     fun lintCleanSources(ktLintVersion: String) {
         project {
             useVersion(ktLintVersion)
@@ -33,7 +33,7 @@ class KtLintSupportedVersionsTest : AbstractPluginTest() {
 
     @DisplayName("Lint should fail on sources with style violations")
     @ParameterizedTest(name = "KtLint {0}: {displayName}")
-    @ValueSource(strings = ["1.8.0", "2.0.0-ALPHA-4"])
+    @ValueSource(strings = ["1.8.0", "2.0.0"])
     fun lintFailingSources(ktLintVersion: String) {
         project {
             useVersion(ktLintVersion)
@@ -47,7 +47,7 @@ class KtLintSupportedVersionsTest : AbstractPluginTest() {
 
     @DisplayName("Lint should use editorconfig override (standard rule)")
     @ParameterizedTest(name = "KtLint {0}: {displayName}")
-    @ValueSource(strings = ["1.8.0", "2.0.0-ALPHA-4"])
+    @ValueSource(strings = ["1.8.0", "2.0.0"])
     fun editorconfigOverrideStandardRule(ktLintVersion: String) {
         project {
             useVersion(ktLintVersion)
@@ -62,7 +62,7 @@ class KtLintSupportedVersionsTest : AbstractPluginTest() {
 
     @DisplayName("Lint should use editorconfig override")
     @ParameterizedTest(name = "KtLint {0}: {displayName}")
-    @ValueSource(strings = ["1.8.0", "2.0.0-ALPHA-4"])
+    @ValueSource(strings = ["1.8.0", "2.0.0"])
     fun editorconfigOverride(ktLintVersion: String) {
         project {
             useVersion(ktLintVersion)
@@ -78,7 +78,7 @@ class KtLintSupportedVersionsTest : AbstractPluginTest() {
 
     @DisplayName("Format should successfully finish on sources with style violations")
     @ParameterizedTest(name = "KtLint {0}: {displayName}")
-    @ValueSource(strings = ["1.8.0", "2.0.0-ALPHA-4"])
+    @ValueSource(strings = ["1.8.0", "2.0.0"])
     fun formatFailingSources(ktLintVersion: String) {
         project {
             useVersion(ktLintVersion)
@@ -92,7 +92,7 @@ class KtLintSupportedVersionsTest : AbstractPluginTest() {
 
     @DisplayName("Should lint without errors when 'final-newline' rule is disabled via editorconfig")
     @ParameterizedTest(name = "KtLint {0}: {displayName}")
-    @ValueSource(strings = ["1.8.0", "2.0.0-ALPHA-4"])
+    @ValueSource(strings = ["1.8.0", "2.0.0"])
     fun lintDisabledRuleFinalNewlineEditorconfig(ktLintVersion: String) {
         project {
             editorConfig.appendText("\nroot = true\n\n[*.kt]\nktlint_standard_final-newline = disabled\n")

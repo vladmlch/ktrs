@@ -1,0 +1,4 @@
+rules=standard:semicolon
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SemicolonRuleTest.Given an enumeration.Issue 1733 - Given an enumeration with primary constructor and the list of values is followed by a code element then do not return a lint error

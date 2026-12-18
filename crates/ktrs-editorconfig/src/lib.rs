@@ -1,5 +1,5 @@
 //! Port of ec4j-core 1.2.0 (`org.ec4j.core`), the EditorConfig implementation ktlint (and ktfmt) run on,
-//! decompiled from the jar ktlint 2.0.0-ALPHA-4 pins. ktlint depends on its exact quirks: values keep their
+//! decompiled from the jar ktlint 2.0.0 pins. ktlint depends on its exact quirks: values keep their
 //! case (only names are lowercased), `indent_size`/`tab_width` defaults are derived per section at parse
 //! time, `unset` values can be kept, and globs are compiled to (Java) regular expressions.
 //!

@@ -1,4 +1,0 @@
-rules=standard:function-literal,standard:max-line-length
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
-test=FunctionLiteralRuleTest.Issue 2331 - Given a function literal with redundant arrow

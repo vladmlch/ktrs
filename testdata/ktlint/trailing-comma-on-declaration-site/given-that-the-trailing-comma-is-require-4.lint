@@ -1,2 +1,2 @@
-7:10	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma before ")"
-11:10	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma before ")"
+7:10	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma before ')'
+11:10	standard:trailing-comma-on-declaration-site	auto	Missing trailing comma before ')'

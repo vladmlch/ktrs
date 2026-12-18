@@ -1,0 +1,4 @@
+rules=standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=IndentationRuleTest.Given a multiline value declaration.Given a multiline value declaration with space indentation

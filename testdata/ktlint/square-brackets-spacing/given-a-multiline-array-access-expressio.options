@@ -1,4 +1,4 @@
 rules=standard:square-brackets-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=SpacingAroundSquareBracketsRuleTest.Given a multiline array access expression then do not emit

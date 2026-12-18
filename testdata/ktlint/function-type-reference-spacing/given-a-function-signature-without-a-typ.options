@@ -1,4 +1,4 @@
 rules=standard:function-type-reference-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionTypeReferenceSpacingRuleTest.Given a function signature without a type reference before the function name then do not change the signature

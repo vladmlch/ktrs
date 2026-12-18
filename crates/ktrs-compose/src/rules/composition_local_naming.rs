@@ -24,7 +24,7 @@ impl ComposeKtVisitor for CompositionLocalNaming {
             .into_iter()
             .filter(|it| !it.name_identifier(ast).is_some_and(|n| ast.text(n).starts_with("Local")));
         for composition_local in not_allowed.collect::<Vec<_>>() {
-            emitter.report(ast, composition_local.node(), COMPOSITION_LOCAL_NEEDS_LOCAL_PREFIX, false);
+            emitter.report(ast, composition_local.node(), COMPOSITION_LOCAL_NEEDS_LOCAL_PREFIX, None);
         }
     }
 }

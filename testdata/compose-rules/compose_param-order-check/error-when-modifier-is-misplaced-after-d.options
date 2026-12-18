@@ -1,0 +1,4 @@
+rules=compose:param-order-check
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
+test=ParameterOrderCheckTest.error when modifier is misplaced after defaulted lambdas - issue 724

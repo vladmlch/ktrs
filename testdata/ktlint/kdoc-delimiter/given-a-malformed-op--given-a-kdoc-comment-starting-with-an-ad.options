@@ -1,0 +1,4 @@
+rules=standard:kdoc-delimiter
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given a malformed opening or closing.Given a KDoc comment starting with an additional asterisk then do report but not autocorrect

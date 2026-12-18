@@ -1,4 +1,4 @@
 rules=standard:blank-line-before-package,standard:no-consecutive-blank-lines
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=BlankLineBeforePackageTest.Given a file annotation and package statement not separated by a blank line then do not insert a blank line in between

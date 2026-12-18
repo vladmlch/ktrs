@@ -35,7 +35,7 @@
 //! - `createForByClause(myBuilder, isLazy).myExpressionParsing.parseExpression()` →
 //!   `self.create_for_by_clause(self.is_lazy, |p| p.parse_expression())`.
 //! - `createTruncatedBuilder(eof).parseTypeRefWithoutIntersections()` →
-//!   `self.create_truncated_builder(eof, |p| p.parse_type_ref_without_intersections())`.
+//!   `self.create_truncated_builder(eof, |p| p.parse_type_ref_without_intersections_or_unions())`.
 //! - The by-clause parser's anonymous `parseCallWithClosure` override → start
 //!   `parse_call_with_closure` with
 //!   `if let Some(n) = self.by_clause_stack_size() { if n <= 0 { return false; } }`.

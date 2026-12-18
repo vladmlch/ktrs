@@ -1,5 +1,5 @@
 rules=standard:no-unused-imports
-ec.ktlint_standard_no-unused-imports=enabled
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_standard_no-unused-imports=ENABLED
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoUnusedImportsRuleTest.Issue 1393 - Wildcard import should not be removed because it can not be reliable be determined whether it is used

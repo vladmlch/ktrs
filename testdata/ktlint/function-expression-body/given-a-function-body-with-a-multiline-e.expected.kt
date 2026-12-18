@@ -1,4 +1,5 @@
-fun foo(bar: Boolean) = if (bar) {
+fun foo(bar: Boolean) =
+    if (bar) {
         "bar"
     } else {
         "foo"

@@ -28,7 +28,7 @@ impl ComposeKtVisitor for MultipleContentEmitters {
         let direct_emissions_reported: Vec<KtFunction> =
             composable_to_emission_count.iter().filter(|(_, count)| *count > 1).map(|&(function, _)| function).collect();
         for composable in &direct_emissions_reported {
-            emitter.report(ast, composable.node(), MULTIPLE_CONTENT_EMITTERS_DETECTED, false);
+            emitter.report(ast, composable.node(), MULTIPLE_CONTENT_EMITTERS_DETECTED, None);
         }
         let current_mapping = refine_composable_to_emission_count_mapping(ast, composable_to_emission_count, config);
         for (composable, _) in current_mapping
@@ -36,7 +36,7 @@ impl ComposeKtVisitor for MultipleContentEmitters {
             .filter(|(_, count)| *count > 1)
             .filter(|(function, _)| !direct_emissions_reported.contains(function))
         {
-            emitter.report(ast, composable.node(), MULTIPLE_CONTENT_EMITTERS_DETECTED, false);
+            emitter.report(ast, composable.node(), MULTIPLE_CONTENT_EMITTERS_DETECTED, None);
         }
     }
 }

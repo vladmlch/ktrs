@@ -1,1 +1,1 @@
-class `sealed`
+class `companion`

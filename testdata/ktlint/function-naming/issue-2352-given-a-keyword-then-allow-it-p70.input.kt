@@ -1,1 +1,1 @@
-fun `external`() = "foo"
+fun `tailrec`() = "foo"

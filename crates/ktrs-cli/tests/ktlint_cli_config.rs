@@ -5,25 +5,26 @@ mod ktlint_support;
 use ktlint_support::{Project, contains_line};
 
 // Upstream's baseline files violate no-empty-class-body and no-single-line-block-comment (not ported yet):
-// here no-semi (in the baseline) and no-wildcard-imports (not in it).
+// here semicolon (in the baseline) and no-wildcard-imports (not in it).
 const BASELINE_XML: &str = r#"<?xml version="1.0" encoding="utf-8"?>
 <baseline version="1.0">
     <file name="TestBaselineExtraErrorFile.kt.test">
-        <error line="3" column="12" source="standard:no-semi" />
+        <error line="4" column="10" source="standard:semicolon" />
     </file>
     <file name="TestBaselineFile.kt.test">
-        <error line="1" column="10" source="standard:no-semi" />
+        <error line="2" column="8" source="standard:semicolon" />
     </file>
     <file name="some/path/to/TestBaselineExtraErrorFile.kt.test">
-        <error line="3" column="12" source="standard:no-semi" />
+        <error line="4" column="10" source="standard:semicolon" />
     </file>
     <file name="some/path/to/TestBaselineFile.kt.test">
-        <error line="1" column="10" source="standard:no-semi" />
+        <error line="2" column="8" source="standard:semicolon" />
     </file>
 </baseline>
 "#;
-const BASELINE_FILE: &str = "val x = 1;\n";
-const BASELINE_EXTRA_ERROR_FILE: &str = "import foo.*\n\nval x = foo;\n";
+// Gotcha: ktlint 2.0.0 does not report the semicolon of `val x = 1;` before a line break.
+const BASELINE_FILE: &str = "fun f() {\n    g();\n}\n";
+const BASELINE_EXTRA_ERROR_FILE: &str = "import foo.*\n\nfun f() {\n    foo();\n}\n";
 
 fn baseline_project() -> Project {
     Project::new(
@@ -45,13 +46,13 @@ const FILES: [&str; 2] = ["TestBaselineFile.kt.test", "some/path/to/TestBaseline
 fn baseline_ignored_then_find_the_errors() {
     let run = baseline_project().run(&FILES);
     run.assert_error_exit_code();
-    assert_line!(run.out, ".*/baseline/TestBaselineFile.kt.test:1:10: Unnecessary semicolon.*");
-    assert_line!(run.out, ".*/baseline/some/path/to/TestBaselineFile.kt.test:1:10: Unnecessary semicolon.*");
+    assert_line!(run.out, ".*/baseline/TestBaselineFile.kt.test:2:8: Unnecessary semicolon.*");
+    assert_line!(run.out, ".*/baseline/some/path/to/TestBaselineFile.kt.test:2:8: Unnecessary semicolon.*");
 }
 
 fn assert_all_ignored(run: &ktlint_support::Run) {
     run.assert_normal_exit_code();
-    assert_no_line!(run.out, ".*TestBaselineFile.kt.test:1:10: Unnecessary semicolon.*");
+    assert_no_line!(run.out, ".*TestBaselineFile.kt.test:2:8: Unnecessary semicolon.*");
     assert_no_line!(run.out, ".*Format was not able to resolve all violations which \\(theoretically\\) can be autocorrected in file.*");
 }
 
@@ -85,6 +86,23 @@ fn errors_not_in_the_baseline_are_reported() {
     assert_line!(run.out, ".*/baseline/TestBaselineExtraErrorFile.kt.test:1:1: Wildcard import.*");
     assert_line!(run.out, ".*/baseline/some/path/to/TestBaselineExtraErrorFile.kt.test:1:1: Wildcard import.*");
     assert_no_line!(run.out, ".*Unnecessary semicolon.*");
+}
+
+const BASELINE_INVALID_XML: &str = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<baseline version=\"1.0\">\n    \
+    <file name=\"TestBaselineExtraErrorFile.kt.test\">\n        \
+    <error line=\"2\" column=\"34\" source=\"standard:no-empty-class-body\" />\nthis file is corrupt on purpose!";
+
+#[test]
+fn baseline_which_cannot_be_parsed_then_fail_fast() {
+    let project = baseline_project();
+    project.write("test-baseline-invalid.xml", BASELINE_INVALID_XML);
+    let run = project.run(&["--baseline=test-baseline-invalid.xml", "--log-level=debug"]);
+    assert_eq!(run.exit_code, 8, "{run:#?}");
+    assert!(contains_line(&run.err, "[Fatal Error] :5:33: XML document structures must start and end within the same entity."), "{run:?}");
+    assert!(contains_line(&run.out, "Baseline file 'test-baseline-invalid.xml' has been deleted"), "{run:?}");
+    assert!(contains_line(&run.out, "Unable to parse baseline file: test-baseline-invalid.xml"), "{run:?}");
+    assert!(contains_line(&run.out, "Exit ktlint with exit code: 8"), "{run:?}");
+    assert!(!project.dir().join("test-baseline-invalid.xml").exists());
 }
 
 fn editorconfig_path_project() -> Project {
@@ -200,7 +218,7 @@ fn custom_jar_with_the_deprecated_rule_set_provider_v3_is_handed_to_the_ktlint_j
     let run = project.run(&["-R", &jar, "**/*.test"]);
     assert_eq!(run.exit_code, 1, "{run:?}");
     assert_eq!(run.out, "", "{run:?}");
-    assert_line!(run.err, "ktrs: '.*ktlint-ruleset-with-deprecated-ruleset-provider.jar' is a ktlint plugin JAR .* ktlint 2.0.0-ALPHA-4 on the JVM, but no `java` was found.*");
+    assert_line!(run.err, "ktrs: '.*ktlint-ruleset-with-deprecated-ruleset-provider.jar' is a ktlint plugin JAR .* ktlint 2.0.0 on the JVM, but no `java` was found.*");
 }
 
 #[test]

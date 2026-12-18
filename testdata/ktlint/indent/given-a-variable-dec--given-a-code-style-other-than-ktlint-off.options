@@ -1,5 +1,5 @@
 rules=standard:indent
-ec.ktlint_code_style=intellij_idea
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_code_style=INTELLIJ_IDEA
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=IndentationRuleTest.Given a variable declaration with type incorrectly indented on a new line.Given a code style other than ktlint_official

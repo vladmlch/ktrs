@@ -1,0 +1,4 @@
+rules=standard:semicolon
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SemicolonRuleTest.Given an enumeration.Given an enumeration and the list of values is closed with an EOL comment followed by a semicolon on the next line then do not return a lint error

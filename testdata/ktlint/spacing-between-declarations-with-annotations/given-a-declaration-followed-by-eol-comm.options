@@ -1,0 +1,4 @@
+rules=standard:spacing-between-declarations-with-annotations
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SpacingBetweenDeclarationsWithAnnotationsRuleTest.Given a declaration followed by EOL comment on same line, followed by an annotated declaration without blank line in between

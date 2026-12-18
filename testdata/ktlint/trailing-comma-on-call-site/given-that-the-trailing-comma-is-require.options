@@ -1,5 +1,5 @@
 rules=standard:trailing-comma-on-call-site,standard:indent,standard:wrapping
 ec.ij_kotlin_allow_trailing_comma_on_call_site=true
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=TrailingCommaOnCallSiteRuleTest.Given that the trailing comma is required on call site then add it to the collection literal when missing

@@ -1,1 +1,1 @@
-fun `crossinline`() = "foo"
+fun `annotation`() = "foo"

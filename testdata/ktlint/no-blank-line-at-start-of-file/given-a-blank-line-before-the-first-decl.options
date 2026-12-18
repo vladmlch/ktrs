@@ -1,4 +1,4 @@
 rules=standard:no-blank-line-at-start-of-file
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoBlankLineAtStartOfFileRuleTest.Given a blank line before the first declaration

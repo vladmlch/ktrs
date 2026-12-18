@@ -1,0 +1,5 @@
+3:21	standard:semicolon	auto	Replace ';' with newline
+3:35	standard:semicolon	auto	Unnecessary semicolon
+4:6	standard:semicolon	auto	Replace ';' with newline
+5:21	standard:semicolon	auto	Replace ';' with newline
+5:35	standard:semicolon	auto	Unnecessary semicolon

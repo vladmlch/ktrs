@@ -1,5 +1,4 @@
-ktlint=1.8
 rules=compose:preview-annotation-naming
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=PreviewAnnotationNamingCheckTest.errors when a multipreview annotation is not correctly named for 1 preview

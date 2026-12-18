@@ -1,7 +1,6 @@
-ktlint=1.8
 rules=compose:parameter-naming
 ec.compose_treat_as_lambda=Potato
 ec.compose_allowed_lambda_parameter_names=onSizeChanged,onGloballyPositioned
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=ParameterNamingCheckTest.passes when a param lambda is in the past tense but it's in the allowlist

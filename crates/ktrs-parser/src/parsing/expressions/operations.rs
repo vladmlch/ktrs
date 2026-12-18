@@ -47,12 +47,12 @@ impl Parser {
 
             let result_type = match operation {
                 AS_KEYWORD | AS_SAFE => {
-                    self.parse_type_ref_without_intersections();
+                    self.parse_type_ref_without_intersections_or_unions();
                     min_precedence = BinaryOperationPrecedence::As;
                     BINARY_WITH_TYPE
                 }
                 IS_KEYWORD | NOT_IS => {
-                    self.parse_type_ref_without_intersections();
+                    self.parse_type_ref_without_intersections_or_unions();
                     // `is` doesn't parse its RHS recursively: `min_precedence` keeps more prioritized
                     // operations (INFIX, RANGE, ...) from attaching to it.
                     min_precedence = BinaryOperationPrecedence::InOrIs;

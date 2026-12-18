@@ -1,0 +1,2 @@
+4:9	standard:kdoc-delimiter	manual	Each line of a multi-line KDoc comment should start with a leading asterisk
+5:13	standard:kdoc-delimiter	manual	Each line of a multi-line KDoc comment should start with a leading asterisk

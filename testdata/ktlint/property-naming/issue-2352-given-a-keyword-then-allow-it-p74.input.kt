@@ -1,5 +1,5 @@
-var `infix` = "some-value"
+var `operator` = "some-value"
 fun foo() {
-    var `infix` = "some-value"
-    val `infix` = "some-value"
+    var `operator` = "some-value"
+    val `operator` = "some-value"
 }

@@ -1,5 +1,5 @@
 rules=standard:indent
-ec.ktlint_code_style=ktlint_official
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
-test=IndentationRuleTest.Issue 1916, issue 2115 - Given the ktlint_official code style and a class declaration with an annotated constructor.Issue 2115 - Given a class without an explicit constructor and with a multiline super type call entry then do not indent the class body
+ec.ktlint_code_style=KTLINT_OFFICIAL
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=IndentationRuleTest.Issue 1916, issue 2115 - Given a class declaration with an annotation before the constructor and having multiple super types.Issue 2115 - Given a class without an explicit constructor and with a multiline super type call entry then do not indent the class body

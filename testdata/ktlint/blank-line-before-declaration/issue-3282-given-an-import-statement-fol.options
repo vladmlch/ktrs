@@ -1,4 +1,4 @@
 rules=standard:blank-line-before-declaration,standard:no-consecutive-blank-lines
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=BlankLineBeforeDeclarationRuleTest.Issue 3282 - Given an import statement followed by a top level declaration not separated by a blank line

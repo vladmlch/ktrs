@@ -1,5 +1,5 @@
 rules=standard:backing-property-naming
-ec.ktlint_code_style=intellij_idea
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
-test=BackingPropertyNamingRuleTest.Given a backing property defined in a private companion object.Given a correlated property.Given intellij_idea code style, and the correlated property is non-public then emit[3]
+ec.ktlint_code_style=INTELLIJ_IDEA
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=BackingPropertyNamingRuleTest.Given a backing property defined in a private companion object.Given a correlated property.Given intellij_idea code style, and the correlated property is non-private then do not emit[3]

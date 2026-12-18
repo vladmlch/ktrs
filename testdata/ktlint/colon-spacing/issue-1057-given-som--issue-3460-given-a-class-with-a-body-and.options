@@ -1,0 +1,4 @@
+rules=standard:colon-spacing,standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SpacingAroundColonRuleTest.Issue 1057 - Given some declaration with an unexpected newline before the colon.Issue 3460 - Given a class with a body, and an EOL comment before the colon and super type list

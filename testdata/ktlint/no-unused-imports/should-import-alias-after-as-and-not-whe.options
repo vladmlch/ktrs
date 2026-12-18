@@ -1,5 +1,5 @@
 rules=standard:no-unused-imports
-ec.ktlint_standard_no-unused-imports=enabled
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_standard_no-unused-imports=ENABLED
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoUnusedImportsRuleTest.should import alias after as and not when as is present in package ending name

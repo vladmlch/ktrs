@@ -3,7 +3,7 @@
 use ktrs_syntax::SyntaxKind::{self, *};
 
 use super::{
-    CLASS_INTERFACE_SET, CLASS_NAME_RECOVERY_SET, COMMA_SEMICOLON_RBRACE_SET, LBRACE_RBRACE_SET,
+    CLASS_INTERFACE_SET, CLASS_NAME_RECOVERY_SET, NO_MODIFIERS_BEFORE_FOR_ENUM_ENTRY, LBRACE_RBRACE_SET,
     LPAR_LBRACE_COLON_CONSTRUCTOR_KEYWORD_SET, NameParsingMode, SOFT_KEYWORDS_AT_MEMBER_START,
     TYPE_PARAMETER_GT_RECOVERY_SET,
 };
@@ -196,7 +196,7 @@ impl Parser {
     fn parse_enum_entry(&mut self) -> ParseEnumEntryResult {
         let entry = self.mark();
 
-        self.parse_modifier_list(COMMA_SEMICOLON_RBRACE_SET);
+        self.parse_modifier_list(NO_MODIFIERS_BEFORE_FOR_ENUM_ENTRY);
 
         if !self.at_set(SOFT_KEYWORDS_AT_MEMBER_START) && self.at(IDENTIFIER) {
             self.advance(); // IDENTIFIER

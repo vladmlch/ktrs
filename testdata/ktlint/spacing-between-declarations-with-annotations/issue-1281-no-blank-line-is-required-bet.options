@@ -1,4 +1,4 @@
 rules=standard:spacing-between-declarations-with-annotations
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=SpacingBetweenDeclarationsWithAnnotationsRuleTest.Issue 1281 - No blank line is required between comment and an annotated declaration when previous declaration ends with a comment

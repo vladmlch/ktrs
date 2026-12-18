@@ -1,5 +1,5 @@
 //! A mutable Kotlin AST with the semantics of IntelliJ's `TreeElement`/`CompositeElement`/`LeafElement`
-//! (the platform classes inside kotlin-compiler-embeddable 2.4.20), for porting ktlint rules 1:1.
+//! (the platform classes inside kotlin-compiler-embeddable 2.5.0), for porting ktlint rules 1:1.
 //! Design and the divergences it has to reproduce: research/11-ktlint-engine.md §2-§4; which upstream
 //! symbol maps to which Rust name: research/16-ktlint-api-coverage.md.
 //!
@@ -7,8 +7,7 @@
 //! - [`Ast`] is an arena; a node is a [`NodeId`] that is never reused, so a rule can keep one across
 //!   edits exactly like an `ASTNode` reference, including after the node is detached.
 //! - [`Ast::from_parse`] seeds it from a `ktrs_syntax::Tree` in one preorder pass. The root gets the
-//!   file element type `FILE` (`KtFileElementType`, what ktlint's `ElementType.FILE` is), not the
-//!   parser's `KT_FILE`.
+//!   file element type `FILE` (`KtFileElementType`, what ktlint's `ElementType.FILE` is).
 //! - Removed nodes land in a fresh `DUMMY_HOLDER` (IntelliJ's `repairRemovedElement`), so their
 //!   `tree_parent` is not null; only `raw_*` removals, replaced leaves and deleted leaves end up with no parent.
 //!

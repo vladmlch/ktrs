@@ -20,7 +20,7 @@ impl ComposeKtVisitor for MutableStateParameter {
             .filter(|it| it.type_reference(ast).is_some_and(|t| MUTABLE_STATE_REGEX.matches(&t.text(ast))))
             .collect();
         for parameter in parameters {
-            emitter.report(ast, parameter.node(), MUTABLE_STATE_PARAMETER_IN_COMPOSE, false);
+            emitter.report(ast, parameter.node(), MUTABLE_STATE_PARAMETER_IN_COMPOSE, None);
         }
     }
 }

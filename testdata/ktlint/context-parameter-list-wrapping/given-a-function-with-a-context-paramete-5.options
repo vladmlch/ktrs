@@ -1,5 +1,5 @@
 rules=standard:context-parameter-list-wrapping,standard:max-line-length
 ec.max_line_length=29
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ContextParameterListWrappingRuleTest.Given a function with a context parameter having a generic type and the context receiver line (including it projection types) is exceeding the max line length then wrap the type projections to separate lines

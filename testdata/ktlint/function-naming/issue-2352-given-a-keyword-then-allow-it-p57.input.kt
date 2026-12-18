@@ -1,1 +1,1 @@
-fun `vararg`() = "foo"
+fun `protected`() = "foo"

@@ -45,7 +45,7 @@ fn source_file_is_send_and_sync() {
 
 #[test]
 fn kotlin_version_is_the_pin() {
-    assert_eq!(KOTLIN_VERSION, "2.4.20");
+    assert_eq!(KOTLIN_VERSION, "2.5.0");
 }
 
 #[test]
@@ -80,7 +80,7 @@ fn scripts_allow_top_level_statements() {
 fn empty_input_is_a_file_without_tokens() {
     let file = parse("").unwrap();
     let root = file.root();
-    assert_eq!((root.kind(), root.range(), root.text()), (SyntaxKind::KT_FILE, 0..0, ""));
+    assert_eq!((root.kind(), root.range(), root.text()), (SyntaxKind::FILE, 0..0, ""));
     assert_eq!(root.tokens().count(), 0);
     assert_eq!((root.first_token(), root.next_token(), root.prev_token()), (None, None, None));
     assert_eq!(file.token_at(0), None);
@@ -124,7 +124,7 @@ fn navigation() {
     let name = function.child(SyntaxKind::IDENTIFIER).unwrap();
     assert_eq!(name.text(), "greet");
     assert_eq!(name.parent(), Some(function));
-    assert_eq!(kinds(name.ancestors()), ["FUN", "CLASS_BODY", "CLASS", "KT_FILE"]);
+    assert_eq!(kinds(name.ancestors()), ["FUN", "CLASS_BODY", "CLASS", "FILE"]);
     assert_eq!(kinds(name.prev_siblings()), ["WHITE_SPACE", "FUN_KEYWORD"]);
     assert_eq!(kinds(name.next_siblings().take(2)), ["VALUE_PARAMETER_LIST", "WHITE_SPACE"]);
     assert_eq!(function.first_child().unwrap().text(), "fun");
@@ -178,7 +178,7 @@ fn preorder_enters_and_leaves_and_skips() {
                 walk.skip_subtree();
             }
             WalkEvent::Enter(node) if node.kind() == SyntaxKind::CALL_EXPRESSION => seen.push("call"),
-            WalkEvent::Leave(node) if node.kind() == SyntaxKind::KT_FILE => seen.push("leave file"),
+            WalkEvent::Leave(node) if node.kind() == SyntaxKind::FILE => seen.push("leave file"),
             _ => {}
         }
     }
@@ -193,7 +193,7 @@ fn find_all_with_few_and_many_kinds() {
     let file = leak(SOURCE);
     let root = file.root();
     assert_eq!(kinds(root.find_all(&[])), [] as [&str; 0]);
-    assert_eq!(kinds(root.find_all(&[SyntaxKind::KT_FILE])), ["KT_FILE"], "the node itself is included");
+    assert_eq!(kinds(root.find_all(&[SyntaxKind::FILE])), ["FILE"], "the node itself is included");
     assert_eq!(kinds(root.find_all(&[SyntaxKind::FUN, SyntaxKind::CLASS])), ["CLASS", "FUN"]);
     assert_eq!(root.find_all(&[SyntaxKind::IDENTIFIER]).map(|n| n.text()).collect::<Vec<_>>(), ["demo", "name", "Greeter", "name", "String", "greet", "println", "name"], "KDoc names included");
     let many = [

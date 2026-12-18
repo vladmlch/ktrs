@@ -1,1 +1,1 @@
-class `annotation`
+class `external`

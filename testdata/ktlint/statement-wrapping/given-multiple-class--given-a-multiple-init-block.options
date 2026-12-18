@@ -1,4 +1,0 @@
-rules=standard:statement-wrapping,standard:no-semi
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
-test=StatementWrappingRuleTest.Issue 1078 - Given multiple expression separated with semi in a single line.Given multiple classes, functions and init blocks.Given a multiple init block

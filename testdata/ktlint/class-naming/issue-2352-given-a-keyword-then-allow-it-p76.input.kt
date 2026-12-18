@@ -1,1 +1,1 @@
-class `suspend`
+class `const`

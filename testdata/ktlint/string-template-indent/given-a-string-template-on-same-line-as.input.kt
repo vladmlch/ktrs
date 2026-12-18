@@ -1,5 +1,5 @@
 fun foo(
     bar: String
 ) = """
-    Bar: $.bar
+    Bar: $bar
     """.trimIndent()

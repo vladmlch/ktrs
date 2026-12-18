@@ -2,8 +2,8 @@
 
 use ktrs_ast::{Ast, NodeId};
 use ktrs_syntax::SyntaxKind::{
-    self, CONTEXT_PARAMETER_LIST, CONTEXT_RECEIVER, FUNCTION_TYPE, GT, RPAR, TYPE_ARGUMENT_LIST, TYPE_PROJECTION, TYPE_REFERENCE,
-    VALUE_PARAMETER, VALUE_PARAMETER_LIST,
+    self, CONTEXT_PARAMETER_LIST, CONTEXT_RECEIVER, FUNCTION_TYPE, GT, PROPERTY, RPAR, TYPE_ARGUMENT_LIST, TYPE_PROJECTION,
+    TYPE_REFERENCE, VALUE_PARAMETER, VALUE_PARAMETER_LIST,
 };
 
 use crate::ast_node_edit::AstNodeEdit;
@@ -81,7 +81,7 @@ impl ContextReceiverWrappingRule {
     fn visit_context_receiver_list(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         // Context receiver must be followed by new line or comment unless it is a type reference of a parameter
         if let Some(node_after_context_receiver) = Some(node)
-            .filter(|&it| !is_function_type_reference_in_value_parameter_list(ast, it))
+            .filter(|&it| !is_function_type_reference_for_parameter_or_property(ast, it, self.ktlint_version))
             .map(|it| ast.last_child_leaf_or_self(it))
             .and_then(|it| ast.next_leaf_matching(it, |it| !ast.is_white_space_without_newline(it) && !ast.is_part_of_comment(it)))
             .filter(|&it| !ast.is_white_space_with_newline(it))
@@ -154,11 +154,19 @@ impl ContextReceiverWrappingRule {
     }
 }
 
-fn is_function_type_reference_in_value_parameter_list(ast: &Ast, node: NodeId) -> bool {
+/// 1.8 (`isFunctionTypeReferenceInValueParameterList`) only knew the value parameter.
+fn is_function_type_reference_for_parameter_or_property(ast: &Ast, node: NodeId, version: KtlintVersion) -> bool {
     let parent_of = |n: Option<NodeId>, element_type: SyntaxKind| n.filter(|&it| ast.element_type(it) == element_type).and_then(|it| ast.parent(it));
     let n = parent_of(Some(node), CONTEXT_PARAMETER_LIST);
     let n = parent_of(n, FUNCTION_TYPE);
     let n = parent_of(n, TYPE_REFERENCE);
-    let n = parent_of(n, VALUE_PARAMETER);
-    n.is_some_and(|it| ast.element_type(it) == VALUE_PARAMETER_LIST)
+    n.is_some_and(|it| is_value_parameter(ast, it) || (!version.is_1_8() && is_function_type_reference_for_property(ast, it)))
+}
+
+fn is_value_parameter(ast: &Ast, node: NodeId) -> bool {
+    ast.element_type(node) == VALUE_PARAMETER && ast.parent(node).is_some_and(|it| ast.element_type(it) == VALUE_PARAMETER_LIST)
+}
+
+fn is_function_type_reference_for_property(ast: &Ast, node: NodeId) -> bool {
+    ast.element_type(node) == PROPERTY
 }

@@ -2,3 +2,4 @@ rules=standard:no-semi
 ec.ktlint_experimental=enabled
 ec.ktlint_standard=enabled
 test=NoSemicolonsRuleTest.Given an enumeration.Given an enumeration and the list of values is followed by a declaration then do not return a lint error
+ktlint=1.8

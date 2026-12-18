@@ -1,0 +1,4 @@
+1:3	standard:annotation-ordering	auto	Annotation 'Gamma' in the annotation group '@[Gamma Alp...]' should be sorted alphabetically
+5:3	standard:annotation-ordering	auto	Annotation 'Gamma' in the annotation group '@[Gamma Alp...]' should be sorted alphabetically
+1:1	standard:annotation-ordering	auto	Grouped annotation '@[Delta Eps...]' should be sorted after @[Alpha Bet...]
+5:1	standard:annotation-ordering	auto	Grouped annotation '@[Delta Eps...]' should be sorted after @[Alpha Bet...]

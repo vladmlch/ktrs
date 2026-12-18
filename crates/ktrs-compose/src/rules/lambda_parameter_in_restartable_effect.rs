@@ -71,7 +71,7 @@ impl ComposeKtVisitor for LambdaParameterInRestartableEffect {
                     continue;
                 }
                 let parameter = lambda_parameters.iter().find(|(n, _)| n == parameter_name).unwrap().1;
-                emitter.report(ast, parameter.node(), LAMBDA_USED_IN_RESTARTABLE_EFFECT, false);
+                emitter.report(ast, parameter.node(), LAMBDA_USED_IN_RESTARTABLE_EFFECT, None);
             }
         }
     }

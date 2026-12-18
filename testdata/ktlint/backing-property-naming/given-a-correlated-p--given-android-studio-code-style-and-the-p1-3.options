@@ -1,5 +1,5 @@
 rules=standard:backing-property-naming
-ec.ktlint_code_style=android_studio
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_code_style=ANDROID_STUDIO
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=BackingPropertyNamingRuleTest.Given a private backing property defined in a non-private companion object.Given a correlated property.Given android_studio code style, and the correlated property is non-public then do not emit[1]

@@ -1,0 +1,4 @@
+rules=standard:when-entry-bracing,standard:indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=WhenEntryBracingTest.Given a when-statement containing a when entries with a multiline call expression not contained in a block then add braces to all entries

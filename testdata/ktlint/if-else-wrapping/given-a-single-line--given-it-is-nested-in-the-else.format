@@ -1,7 +1,9 @@
 2:15	standard:if-else-wrapping	auto	Expected a newline
 2:29	standard:if-else-wrapping	auto	Expected a newline
+2:53	standard:if-else-wrapping	auto	Expected a newline
+1:1	standard:if-else-wrapping	auto	Expected a newline
+1:1	standard:if-else-wrapping	auto	Expected a newline
 2:29	standard:indent	auto	Unexpected indentation (8) (should be 4)
-2:49	standard:if-else-wrapping	auto	Expected a newline
-1:1	standard:if-else-wrapping	auto	Expected a newline
-1:1	standard:if-else-wrapping	auto	Expected a newline
-1:1	standard:indent	auto	Unexpected indentation (8) (should be 4)
+2:49	standard:indent	auto	Unexpected indentation (12) (should be 8)
+1:1	standard:indent	auto	Unexpected indentation (12) (should be 4)
+1:1	standard:indent	auto	Unexpected indentation (12) (should be 8)

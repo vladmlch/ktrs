@@ -1,6 +1,8 @@
 1:12	standard:annotation	auto	Expected newline before annotation
+1:18	standard:annotation	auto	Expected newline before annotation
 1:24	standard:annotation	auto	Expected newline before annotation
 1:38	standard:annotation	auto	Expected newline before annotation
-1:44	standard:annotation	auto	Expected newline after last annotation
+1:44	standard:annotation	auto	Expected newline before annotation
+1:50	standard:annotation	auto	Expected newline after last annotation
 2:12	standard:annotation	auto	Expected newline before annotation
-2:44	standard:annotation	auto	Expected newline after last annotation
+2:50	standard:annotation	auto	Expected newline after last annotation

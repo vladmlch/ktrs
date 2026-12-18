@@ -1,0 +1,9 @@
+2:11	standard:multiline-expression-wrapping	auto	A multiline expression should start on a new line
+2:14	standard:chain-method-continuation	auto	Expected newline before '.'
+2:34	standard:chain-method-continuation	auto	Expected newline before '.'
+2:62	standard:chain-method-continuation	auto	Expected newline before '.'
+2:42	standard:function-literal	auto	Newline expected after opening brace
+2:61	standard:function-literal	auto	Newline expected before closing brace
+2:67	standard:function-literal	auto	Newline expected after opening brace
+2:77	standard:function-literal	auto	Newline expected before closing brace
+2:32	standard:max-line-length	manual	Exceeded max line length (31)

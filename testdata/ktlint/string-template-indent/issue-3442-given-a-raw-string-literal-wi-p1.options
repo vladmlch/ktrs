@@ -1,0 +1,4 @@
+rules=standard:string-template-indent
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=StringTemplateIndentRuleTest.Issue 3442 - Given a raw string literal with content without indent after the opening quotes then wrap and preserve the indentation of the other lines[1]

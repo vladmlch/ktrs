@@ -6,7 +6,7 @@ use super::{FunctionBodyExpressionWrapping, FunctionSignatureRule, function_sign
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::{AstNodeExtension, AstNodeQueries};
 use crate::editorconfig::MAX_LINE_LENGTH_PROPERTY_OFF;
-use crate::element_type::{ANNOTATED_EXPRESSION, BLOCK, EQ, LBRACE, OPEN_QUOTE, VALUE_PARAMETER, VALUE_PARAMETER_LIST};
+use crate::element_type::{ANNOTATED_EXPRESSION, BLOCK, EQ, FUN, LBRACE, OPEN_QUOTE, VALUE_PARAMETER, VALUE_PARAMETER_LIST};
 use crate::rule::Emit;
 
 impl FunctionSignatureRule {
@@ -74,7 +74,13 @@ impl FunctionSignatureRule {
             {
                 let first = first_expression_node();
                 emit(ast, ast.start_offset(first), "Newline expected before expression body", true).if_autocorrect_allowed(|| {
-                    let indent = self.indent_config.child_indent_of(ast, node);
+                    // 2.0.0 (`wrapFunctionBodyExpression`) starts from the body: its nearest function, not always `node`
+                    let fun = if self.ktlint_version.is_1_8() {
+                        node
+                    } else {
+                        ast.find_parent_by_type(first, FUN).expect("NullPointerException: parent { it.elementType == FUN }!!")
+                    };
+                    let indent = self.indent_config.child_indent_of(ast, fun);
                     ast.upsert_whitespace_before_me(first, &indent)
                 });
             }

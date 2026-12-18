@@ -1,6 +1,6 @@
 rules=standard:no-consecutive-comments
-ec.ktlint_code_style=intellij_idea
-ec.ktlint_standard_no-consecutive-comments=enabled
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_code_style=INTELLIJ_IDEA
+ec.ktlint_standard_no-consecutive-comments=ENABLED
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoConsecutiveCommentsRuleTest.Given a code style other than ktlint_official, and the rule has been enabled explicitly, and some consecutive block comments then do report a violation[2]

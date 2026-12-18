@@ -1,5 +1,5 @@
 rules=standard:final-newline
 ec.insert_final_newline=true
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FinalNewlineRuleTest.Given that the final new line is required (default).Given a file ending with multiple newlines then do not return lint errors

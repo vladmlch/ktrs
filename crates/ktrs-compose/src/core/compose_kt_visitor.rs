@@ -6,8 +6,8 @@ use ktrs_ast::psi::{KtClass, KtClassOrObject, KtFile, KtFunction};
 use crate::core::compose_kt_config::ComposeKtConfig;
 use crate::core::emitter::Emitter;
 
-/// `ComposeKtVisitor`: every hook defaults to doing nothing. The tree is `&mut` because a fix edits it inside
-/// `Decision::if_fix`; read-only code passes it on as `&Ast`.
+/// `ComposeKtVisitor`: every hook defaults to doing nothing. The tree is `&mut` because `Emitter::report` hands it
+/// to the fix; read-only code passes it on as `&Ast`.
 pub trait ComposeKtVisitor {
     fn is_opt_in(&self) -> bool {
         false

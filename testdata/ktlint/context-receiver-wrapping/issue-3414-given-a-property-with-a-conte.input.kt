@@ -1,0 +1,1 @@
+val bar: context(String) () -> Unit = { foo() }

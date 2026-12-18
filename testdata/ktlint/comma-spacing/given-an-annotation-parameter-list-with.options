@@ -1,4 +1,4 @@
 rules=standard:comma-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=SpacingAroundCommaRuleTest.Given an annotation parameter list with a trailing comma not followed by a space

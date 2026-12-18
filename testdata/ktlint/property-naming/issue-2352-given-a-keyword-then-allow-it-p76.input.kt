@@ -1,5 +1,5 @@
-var `suspend` = "some-value"
+var `const` = "some-value"
 fun foo() {
-    var `suspend` = "some-value"
-    val `suspend` = "some-value"
+    var `const` = "some-value"
+    val `const` = "some-value"
 }

@@ -1,4 +1,4 @@
-//! Port of ktfmt's `cli/Main.kt` (v0.65): formats files in place (in parallel) or stdin to stdout.
+//! Port of ktfmt's `cli/Main.kt` (v0.65.1): formats files in place (in parallel) or stdin to stdout.
 //! Messages, exit codes and write decisions match ktfmt's (`tools/ktfmt-oracle/cli-diff.sh`).
 //! Deviation: each file's messages are printed in file order, not in completion order.
 

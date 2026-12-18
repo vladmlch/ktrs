@@ -1,1 +1,1 @@
-fun `private`() = "foo"
+fun `open`() = "foo"

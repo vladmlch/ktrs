@@ -1,1 +1,1 @@
-class `dynamic`
+class `vararg`

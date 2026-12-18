@@ -1,1 +1,1 @@
-fun `enum`() = "foo"
+fun `dynamic`() = "foo"

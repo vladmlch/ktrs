@@ -94,7 +94,7 @@ public abstract class AbstractBaseMojo extends AbstractMojo {
     protected boolean experimental = false;
 
     /**
-     * The ktlint version ktrs behaves as: {@code 1.8.0} (gantsign 3.7.1's) or {@code 2.0.0-ALPHA-4}.
+     * The ktlint version ktrs behaves as: {@code 1.8.0} (gantsign 3.7.1's) or {@code 2.0.0}.
      */
     @Parameter(property = "ktrs.ktlintVersion", defaultValue = "1.8.0", required = true)
     protected String ktlintVersion;

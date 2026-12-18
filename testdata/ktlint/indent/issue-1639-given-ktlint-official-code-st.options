@@ -1,0 +1,5 @@
+rules=standard:indent
+ec.ktlint_code_style=KTLINT_OFFICIAL
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=IndentationRuleTest.Issue 1639 - Given 'ktlint_official' code style, and an annotation entry within an annotation

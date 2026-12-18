@@ -1,5 +1,5 @@
 rules=standard:function-signature,standard:max-line-length
 ec.max_line_length=38
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionSignatureRuleTest.Issue 2800 - Given a function signature with a context receiver.Issue 2800 - Given context receiver on a separate line, followed by an EOL comment then ignore the context receiver and comment before rewriting the signature

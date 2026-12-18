@@ -1,0 +1,4 @@
+rules=standard:chain-wrapping
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=ChainWrappingRuleTest.Given a newline after an arithmetic operator[4]

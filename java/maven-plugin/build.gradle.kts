@@ -95,7 +95,7 @@ mavenPublishing {
         name = "ktrs ktlint Maven plugin"
         packaging = "maven-plugin"
         description = "Drop-in replacement for com.github.gantsign.maven:ktlint-maven-plugin 3.7.1: same goals, " +
-            "parameters and reports, linting through ktrs, a native port of ktlint 1.8.0 and 2.0.0-ALPHA-4."
+            "parameters and reports, linting through ktrs, a native port of ktlint 1.8.0 and 2.0.0."
         url = "https://github.com/Hexay/ktrs"
         licenses {
             license {

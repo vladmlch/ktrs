@@ -6,6 +6,7 @@
 mod parameter_list;
 mod properties;
 mod super_types;
+mod super_types_1_8;
 
 pub use properties::FORCE_MULTILINE_WHEN_PARAMETER_COUNT_GREATER_OR_EQUAL_THAN_PROPERTY;
 
@@ -17,8 +18,7 @@ use crate::editorconfig::{
     PropertyRef,
 };
 use crate::element_type::{
-    ANNOTATION, ANNOTATION_ENTRY, CLASS, CLASS_BODY, COLON, COMMA, EOL_COMMENT, MODIFIER_LIST, SUPER_TYPE_LIST, VALUE_PARAMETER,
-    WHITE_SPACE,
+    ANNOTATION, ANNOTATION_ENTRY, CLASS, CLASS_BODY, COLON, EOL_COMMENT, MODIFIER_LIST, SUPER_TYPE_LIST, VALUE_PARAMETER, WHITE_SPACE,
 };
 use crate::indent_config::IndentConfig;
 use crate::rule::{About, Emit, RuleId, RuleV2, TokenSet, VisitorModifier};
@@ -128,20 +128,6 @@ fn class_signature_nodes(ast: &Ast, node: NodeId, exclude_super_types: bool) -> 
     )
 }
 
-/// The lazy `Sequence` upstream returns: seeded with the list's first child when created, then re-walked over the live
-/// `nextSibling` chain at every use, so after the reorder in `fixWhitespacesInSuperTypeList` it misses the moved call entry.
-struct SuperTypes(Option<NodeId>);
-
-impl SuperTypes {
-    fn list(&self, ast: &Ast) -> Vec<NodeId> {
-        std::iter::successors(self.0, |&it| ast.next_sibling(it)).filter(|&it| ast.is_code(it) && ast.element_type(it) != COMMA).collect()
-    }
-}
-
-fn super_types(ast: &Ast, node: NodeId) -> Option<SuperTypes> {
-    ast.find_child_by_type(node, SUPER_TYPE_LIST).map(|list| SuperTypes(ast.first_child_node(list)))
-}
-
 fn has_multiline_super_type_list(ast: &Ast, node: NodeId) -> bool {
     ast.find_child_by_type(node, SUPER_TYPE_LIST).is_some_and(|it| ast.text_contains(it, '\n'))
 }
@@ -171,8 +157,12 @@ impl ClassSignatureRule {
             || (!self.is_max_line_length_set() && class_signature_excluding_super_types_is_multiline(ast, node))
             || contains_eol_comment(ast, node);
         self.fix_white_spaces_in_value_parameter_list(ast, node, emit, wrap_primary_constructor_parameters, false);
-        self.fix_whitespaces_in_super_type_list(ast, node, emit, wrap_primary_constructor_parameters);
-        fix_class_body(ast, node, emit);
+        if self.ktlint_version.is_1_8() {
+            self.fix_whitespaces_in_super_type_list_1_8(ast, node, emit, wrap_primary_constructor_parameters);
+        } else {
+            self.fix_whitespaces_in_super_type_list(ast, node, emit, wrap_primary_constructor_parameters);
+        }
+        fix_class_body(ast, node, emit, false);
     }
 }
 
@@ -188,7 +178,9 @@ impl ClassSignatureRule {
         // actual fix.
         let length = actual_class_signature_length
             // Calculate the white space correction in case the signature would be rewritten to a single line
-            + self.fix_white_spaces_in_value_parameter_list(ast, node, emit, false, true);
+            + self.fix_white_spaces_in_value_parameter_list(ast, node, emit, false, true)
+            // 2.0.0 also counts the space it would put before the class body
+            + if self.ktlint_version.is_1_8() { 0 } else { fix_class_body(ast, node, emit, true) };
         ast.has_no_max_line_length_suppression_in(node, self.ktlint_version) && length > self.max_line_length
     }
 }

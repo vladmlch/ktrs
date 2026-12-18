@@ -74,7 +74,14 @@ fn build(config: &KtlintConfig, engine_warnings: EngineWarnings) -> (KtLintRuleE
     let mut compose = false;
     for jar in &config.rule_sets {
         if ktrs_compose::jar::native_compose_rules_release(Path::new(jar)).is_some() {
-            compose = true;
+            if config.version == KtlintVersion::V1_8 {
+                warnings.push(format!(
+                    "compose-rules {} only loads in ktlint 2.0 (`ktlint.version` is 1.8): linting without '{jar}'",
+                    ktrs_compose::COMPOSE_RULES_VERSION
+                ));
+            } else {
+                compose = true;
+            }
         } else {
             warnings.push(format!(
                 "ktrs runs no custom rule set but compose-rules {}: linting without '{jar}'",
@@ -122,7 +129,7 @@ pub(crate) fn code(path: Option<&Path>, text: &str) -> Code {
 /// The lint errors, sorted by position.
 pub(crate) fn lint(engine: &KtLintRuleEngine, code: &Code) -> Result<Vec<LintError>, Failure> {
     let mut errors = Vec::new();
-    guarded(code, || engine.lint(code, &mut |e| errors.push(e.clone())))?;
+    guarded(code, || engine.lint_by_position(code, &mut |e| errors.push(e.clone())))?;
     Ok(errors)
 }
 
@@ -136,7 +143,7 @@ pub(crate) fn fix_all(engine: &KtLintRuleEngine, code: &Code) -> Result<String, 
 /// Only `error` fixed, in a single pass (as the IntelliJ ktlint plugin's single-violation autocorrect).
 pub(crate) fn fix_one(engine: &KtLintRuleEngine, code: &Code, error: &LintError) -> Result<String, Failure> {
     guarded(code, || {
-        engine.format_with(code, false, &mut |e| {
+        engine.format_with(code, false, &mut |_| {}, &mut |e| {
             if e.line == error.line && e.col == error.col && e.rule_id == error.rule_id {
                 AutocorrectDecision::AllowAutocorrect
             } else {

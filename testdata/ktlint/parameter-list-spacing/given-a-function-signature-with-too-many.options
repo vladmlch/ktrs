@@ -1,4 +1,4 @@
 rules=standard:parameter-list-spacing,standard:max-line-length
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ParameterListSpacingRuleTest.Given a function signature with too many spaces between the modifiers in the modifier list then reformat

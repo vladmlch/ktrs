@@ -11,7 +11,7 @@ pub(crate) struct FileResult {
     pub rel: String,
     pub missing: Vec<Row>,
     pub extra: Vec<Row>,
-    /// Every mismatched row is on a KDoc line: likely the oracle jar's Kotlin 2.4.10 KDoc lexer, not a rule.
+    /// Every mismatched row is on a KDoc line: likely a KDoc lexer skew between the oracle jar's Kotlin and the pin, not a rule.
     pub kdoc_only: bool,
     pub format_diff: Option<String>,
     pub rejected_mismatch: Option<String>,
@@ -72,7 +72,7 @@ pub(crate) fn report(
         if lint_ok && r.format_diff.is_none() {
             continue;
         }
-        text.push_str(&format!("{}{}\n", r.rel, if r.kdoc_only { "  (kdoc lines only: 2.4.10 KDoc lexer?)" } else { "" }));
+        text.push_str(&format!("{}{}\n", r.rel, if r.kdoc_only { "  (kdoc lines only: KDoc lexer skew?)" } else { "" }));
         r.missing.iter().for_each(|row| text.push_str(&format!("  - {row}\n")));
         r.extra.iter().for_each(|row| text.push_str(&format!("  + {row}\n")));
         if let Some(diff) = &r.format_diff {

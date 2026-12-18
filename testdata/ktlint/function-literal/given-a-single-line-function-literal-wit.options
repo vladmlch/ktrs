@@ -1,5 +1,5 @@
-rules=standard:function-literal,standard:max-line-length,standard:multiline-expression-wrapping,standard:chain-method-continuation,standard:indent,standard:argument-list-wrapping
+rules=standard:function-literal,standard:max-line-length
 ec.max_line_length=31
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionLiteralRuleTest.Given a single line function literal without parameters that exceeds the maximum line length

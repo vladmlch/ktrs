@@ -1,7 +1,8 @@
 # 27 — Custom rule sets: jar hand-off and native compose-rules (2026-10-03)
 
 Implements research/25's decision (memory `custom-ruleset-decision`): compose-rules runs natively, every other
-custom JAR goes to the real ktlint jar. Works in both ktlint modes (2.0.0-ALPHA-4 default, 1.8.0; research/26).
+custom JAR goes to the real ktlint jar. The hand-off works in both ktlint modes (2.0.0 default, 1.8.0; research/26);
+the native port is a ktlint 2.0 rule set since compose-rules 0.7.0 (section B, "ktlint 1.8").
 
 ## A. Jar hand-off (`crates/ktrs-cli/src/ktlint/ktlint_jar.rs`, `jar_providers.rs`)
 
@@ -24,7 +25,7 @@ custom JAR goes to the real ktlint jar. Works in both ktlint modes (2.0.0-ALPHA-
   patterns with a leading `@` doubled), so the output is what `ktrs lint` would print natively. `--list-rules`
   lists the native compose rules too and is a usage error with a JVM-only JAR. On Windows the hand-off's patterns
   go through the `java` launcher's wildcard expansion, which native `ktrs lint` doesn't do (same files in practice).
-- The jar: the `ktlint` release asset (self-executing fat jar) of 1.8.0 or 2.0.0-ALPHA-4, picked by the run's
+- The jar: the `ktlint` release asset (self-executing fat jar) of 1.8.0 or 2.0.0, picked by the run's
   `KtlintVersion`, downloaded with `curl` on first use to `%LOCALAPPDATA%\ktrs`, `~/Library/Caches/ktrs` or
   `$XDG_CACHE_HOME/ktrs` (`~/.cache/ktrs`) as `ktlint-<version>.jar`, SHA-256 pinned in source, via a per-process
   temp file and rename. `KTRS_KTLINT_JAR=<path>` overrides it (not checked; the user picks the version).
@@ -55,38 +56,59 @@ the hand-off attempt for rule set and reporter JARs.
 
 ## B. Native compose-rules (`crates/ktrs-compose`)
 
-- Pin: compose-rules **v0.6.7** (latest; builds against ktlint 1.8.0), `tools/sync-compose-rules.sh`
-  (`third_party/compose-rules` + `tools/compose-rules/lib/ktlint-compose-0.6.7-all.jar`); `upstream.yml` opens an
-  issue when a newer release ships.
-- Detection (`ktrs-cli/src/ktlint/compose_jar.rs`, `zip_directory.rs`): SHA-256 of the sorted
-  `name\tcrc32\tsize` lines of the JAR's `io/nlopez/compose/` file entries (directories excluded since
-  2026-10-03), read from the zip central directory (no inflating), matched against `ktrs_compose::NATIVE_JARS`.
-  That identifies rule set id and release by content; renamed files still match. Per release two fingerprints: the
-  `-all.jar`, and the Maven `ktlint` + `common-ktlint` JARs merged (the Gradle plugin's `-R` JAR; same bytecode up
-  to the `-all.jar`'s `shadow/` psiUtil relocation, research/29). The thin Maven JAR alone goes to the hand-off.
-- Loading mirrors the jar: standard rules then the 34 compose rules (provider order); in 2.0 mode the
-  `RuleSetProviderV3` deprecation WARN and debug lines of `LoadRuleProviders`.
+- Pin: compose-rules **v0.7.0** (the first release built for ktlint 2.0.0; 0.6.10 is the last for ktlint 1.x),
+  `tools/sync-compose-rules.sh` (`third_party/compose-rules` + `tools/compose-rules/lib/ktlint-compose-0.7.0-all.jar`
+  and the Maven `ktlint-0.7.0.jar`); `upstream.yml` opens an issue when a newer release ships. 0.6.10 -> 0.7.0
+  (2026-12-16): no rule logic change; `RuleV2`/`RuleSetV2Provider` (`io.github.ktlint.core.*`), the `Emitter` takes a
+  nullable `autoCorrect` lambda instead of returning a `Decision` (`core/emitter.rs`), PreviewNaming renames through
+  the name identifier leaf. 0.6.7 -> 0.6.8 (2026-10-22): new rule
+  `modifier-should-be-forwarded-to-every-branch`, `KtPsiUtil.deparenthesize` on modifier arguments (Modifiers.kt,
+  KtCallExpressions.kt, ModifierNotUsedAtRoot). 0.6.8 -> 0.6.10 (2026-12-15): new rule
+  `computed-state-never-equal-policy-check` (36 rules), ParameterOrder is lenient only when the defaults are already
+  sorted and the last parameter has none, `computedStateOf` needs `remember`.
+- **ktlint 1.8** (checked 2026-12-16 with the real jars): the pinned release declares only a `RuleSetV2Provider`.
+  - CLI: `ktlint-cli-1.8.0-all.jar -R ktlint-compose-0.7.0-all.jar` (lint, `-F`, `--stdin`, `generateEditorConfig`; the
+    Maven and `-slim` jars too) prints one `ERROR … KtlintServiceLoader -- JAR file '<path>' is missing a class
+    implementing interface '…RuleSetProviderV3' (run in debug mode for more information)` on stdout and exits 1 without
+    linting. `--ktlint-version=1.8` does the same (`jar_providers.rs`: any `-R` JAR goes through `load_from_jar_file`
+    with the V3 interface; test `ktlint_cli_1_8.rs`), so there is no 1.8 engine path into the port and no 1.8 goldens.
+  - ktlint-gradle 14.2.0 on ktlint 1.8.0 (`tools/ktlint-gradle/parity.sh compose-maven compose-all`): the build lints
+    with the standard rules only, no compose row and no message; the ktrs plugin does the same (`KtlintJars.ruleSetJars`
+    finds no V3 provider and passes no `-R`).
+  - Spotless `ktlint("1.8.0")` with the Maven artifact in `customRuleSets`: every file fails with an
+    `ExceptionInInitializerError` (the artifact's ktlint 2.0 dependencies on ktlint 1.8.0's class path). `ktrs serve`
+    answers `status=error` with its own message (`serve_ktlint.rs`; `SpotlessKtlintParityTest`). The LSP warns and
+    lints without the JAR (`ktrs-lsp/src/ktlint.rs`).
+  - compose-rules <= 0.6.10 is not native any more: both modes hand it to the real ktlint jar. The real 2.0.0 CLI
+    loads such a 1.x JAR with the `RuleSetProviderV3` deprecation WARN and reports no compose row (its `ASTNode`
+    moved to `com.intellij`, so the 1.x rules' visit overrides no longer match).
+- Detection (`ktrs-compose/src/jar/`): SHA-256 of the sorted `name\tcrc32\tsize` lines of the JAR's
+  `io/nlopez/compose/` file entries (directories excluded since 2026-10-03), read from the zip central directory (no
+  inflating), matched against `ktrs_compose::NATIVE_JARS`. That identifies rule set id and release by content; renamed
+  files still match. 0.7.0 has one fingerprint: the `-all.jar`, the `-slim.jar` and the Maven `ktlint` artifact hold
+  the same classes (no `common-ktlint` artifact any more).
+- Loading mirrors the jar: standard rules then the 36 compose rules (provider order), with `LoadRuleProviders`'
+  debug lines for a `RuleSetV2Provider`.
 - Port layout mirrors upstream, one Rust file per Kotlin file (`core/`, `core/util/`, `rules/`, `ktlint/` with the
-  `KtlintRule` adapter, config, `.editorconfig` properties, the 34 `*Check`s); conventions in its `lib.rs`. PSI
+  `KtlintRule` adapter, config, `.editorconfig` properties, the 36 `*Check`s); conventions in its `lib.rs`. PSI
   added to `crates/ktrs-ast/src/psi/` (KtAnnotated, KtCallExpression, KtParameter, KtPsiFactory subset, `getChildren`
   semantics, visibility, …; tests `crates/ktrs-ast/tests/psi_accessors.rs`). Two Kotlin 2.2.21 (1.8 jar) vs 2.4.10
   (2.0 jar) PSI differences are switched on the run's version (`EmbeddedKotlin`): `isIdentifier` on Latin-1
   letters (PreviewNaming's `setName` quoting) and `getContextParameters`.
 - Engine fixes found on the way (apply to any rule set): CodeFormatter's "Format was not able to resolve all
   violations…" warnings (both cases) are now logged; 1.8 orders a custom rule set after the standard rules and
-  before the `VisitorModifier` ones (now from the merged 1.8 `RuleProviderSorter`); 2.0 `generateEditorConfig`
-  with a 1.x rule set loaded throws `requireSingularIdentities`' IllegalArgumentException like the jar
-  (`legacy_rule_set.rs`; 1.x properties are wrapped per rule instance, so shared ones have distinct identities).
+  before the `VisitorModifier` ones (now from the merged 1.8 `RuleProviderSorter`).
 
 ## Parity
 
-Goldens: `tools/compose-rules-tests/extract-goldens.sh` records compose-rules' own ktlint tests on ktlint 1.8.0
-(1.8 `CaseRecorder`) and replays every case on 2.0.0-ALPHA-4 (`ReplayOn20.kt`; `.2_0.*` files where 2.0 differs —
-none at this pin). 238 cases in 33 rule dirs (LambdaParameterEventTrailing has no upstream ktlint test; covered by
-the corpus). `cargo test -p ktrs-compose --release --test golden`: **476/476** (238 × both modes).
+Goldens: `tools/compose-rules-tests/extract-goldens.sh` records compose-rules' own ktlint tests on ktlint 2.0.0 (the
+2.0 `CaseRecorder` of `tools/ktlint-tests/extract`), one variant per case: every rule dir of the 36 has cases, and
+`cargo test -p ktrs-compose --release --test golden` passes all of them (count: its summary line).
 
-Real code, testbox, `tools/compose-rules/parity.sh` (ktlint-compare.sh, `-R ktlint-compose-0.6.7-all.jar` on both
-sides, style ktlint_official, lint rows + `-F` trees; branch at 6c76ea2's code):
+Real code at 0.7.0 (2026-12-16, `tools/compose-rules/parity.sh`, now 2.0 only, ktlint 2.0.0 jar vs the `ci` build, dev
+corpus 6,123 files): compose only 99 rows, with standard 236,327 rows; 0 rows on one side only, 0 `-F` files differing,
+exit codes equal. The held-out tree was not rerun. The table below is the 0.6.7 run, testbox (ktlint-compare.sh, `-R ktlint-compose-0.6.7-all.jar` on both sides, style ktlint_official, lint
+rows + `-F` trees; branch at 6c76ea2's code), when the port also ran in 1.8 mode:
 
 | tree | mode | lint rows (jar) | only jar | only ktrs | `-F` files differing |
 |---|---|--:|--:|--:|--:|
@@ -113,9 +135,8 @@ cli-diff with 0.6.7 (native): identical, `ruleset_jar_format` included since ktr
   ~/work/ktlint-bench/bin/ktlint-2.0.0-ALPHA-4 target/release/ktlint <out> ~/work/ktlint-bench/corpus ~/work/holdout/tree`.
 - CLI: `RULESET_JAR=<jar> [KTLINT_VERSION=1.8 JAR=…] tools/ktlint-oracle/cli-diff.sh` (a non-pinned compose release
   exercises the hand-off).
-- Bumping the pin: change `COMPOSE_RULES_TAG`, port the upstream diff, regenerate goldens, add the new `-all.jar`'s
-  and merged Maven JARs' fingerprints to `NATIVE_JARS` (the `compose_jar` unit tests check both and print the
-  merged one), rerun parity.sh.
+- Bumping the pin: change `COMPOSE_RULES_TAG`, port the upstream diff, regenerate goldens, replace the fingerprint in
+  `NATIVE_JARS` (the `jar` unit tests check the `-all.jar` and the Maven artifact), rerun parity.sh.
 
 ## Remaining
 
@@ -125,8 +146,8 @@ cli-diff with 0.6.7 (native): identical, `ruleset_jar_format` included since ktr
 - Fixed 2026-10-03: `ktrs lint` has `-R` (native compose-rules or hand-off, section A); a `--ktlint-version` inside
   an `@argfile` no longer reaches the jar. Tests: `crates/ktrs-cli/tests/ktrs_lint.rs`,
   `ktlint/hand_off_args/tests.rs`.
-- 2.0 `generateEditorConfig` crash text: the JVM's lambda identities (`$$Lambda/0x…@…`) can't be reproduced; ktrs
-  prints the same shape with made-up ids (cli-diff masks them).
+- Spotless Maven parity (`tools/spotless-maven/parity.sh`) has no compose scenario since 0.7.0: stock Spotless can only
+  run ktlint 1.x, which fails on that jar. Add them back once Spotless runs ktlint 2.0.0.
 - Absolute Windows glob outside the working directory (`C:/x/src/*.kt` run from `C:/y`): the jar lints the files, the
   `ktlint` binary says "No files matched". Not ktlint logic: the Windows `java` launcher expands `*`/`?` in arguments
   before `main` (the jar logs no `walkFileTree`; it gets `C:/x/src/A.kt` and takes the existing-file shortcut).

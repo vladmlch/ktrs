@@ -149,10 +149,15 @@ impl KDocFlexLexer<'_> {
                 KDOC_START
             }
             Rule::AsterisksSlash => {
+                // Upstream: three `{KDOC_END}` rules, by state.
                 if self.is_last_token() {
                     KDOC_END
                 } else {
-                    KDOC_TEXT
+                    match self.state {
+                        CodeSpanContents => KDOC_CODE_SPAN_TEXT,
+                        IndentedCodeBlock | CodeBlockContentsBeginning | CodeBlock => KDOC_CODE_BLOCK_TEXT,
+                        _ => KDOC_TEXT,
+                    }
                 }
             }
             Rule::LineBeginningWhiteSpace

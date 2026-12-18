@@ -42,7 +42,7 @@ const DECLARATIONS: [SyntaxKind; 18] = [
 ];
 
 /// `KtExpression` kinds besides the declarations.
-const OTHER_EXPRESSIONS: [SyntaxKind; 42] = [
+const OTHER_EXPRESSIONS: [SyntaxKind; 43] = [
     CONSTRUCTOR_CALLEE,
     CONSTRUCTOR_DELEGATION_REFERENCE,
     NULL,
@@ -82,6 +82,7 @@ const OTHER_EXPRESSIONS: [SyntaxKind; 42] = [
     CALLABLE_REFERENCE_EXPRESSION,
     CLASS_LITERAL_EXPRESSION,
     SAFE_ACCESS_EXPRESSION,
+    ERROR_SAFE_ACCESS_EXPRESSION,
     OBJECT_LITERAL,
     WHEN,
     COLLECTION_LITERAL_EXPRESSION,
@@ -152,7 +153,7 @@ pub fn is_type_parameter_list_owner(kind: SyntaxKind) -> bool {
 }
 
 pub fn is_modifier_list_owner(kind: SyntaxKind) -> bool {
-    is_declaration(kind) || matches!(kind, TYPE_REFERENCE | PACKAGE_DIRECTIVE | TYPE_PROJECTION)
+    is_declaration(kind) || matches!(kind, TYPE_REFERENCE | NULLABLE_TYPE | PACKAGE_DIRECTIVE | TYPE_PROJECTION)
 }
 
 /// `KtAnnotated` besides the file: modifier list owners, annotated expressions and type constraints.

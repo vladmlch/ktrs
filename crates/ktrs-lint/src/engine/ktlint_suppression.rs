@@ -12,6 +12,7 @@ use ktrs_syntax::SyntaxKind::{
 };
 
 use crate::ast_node_extension::AstNodeExtension;
+use crate::editorconfig::KtlintVersion;
 use crate::engine::ast_helpers::{
     psi_is_kt_declaration, psi_is_kt_expression, psi_kind, psi_parent,
 };
@@ -36,43 +37,21 @@ pub(crate) fn insert_ktlint_rule_suppression(
     node: NodeId,
     suppression_ids: &BTreeSet<String>,
     force_file_annotation: bool,
+    ktlint_version: KtlintVersion,
 ) {
     if suppression_ids.is_empty() {
         return;
     }
-    let fully_qualified_suppression_ids: BTreeSet<String> = suppression_ids
-        .iter()
-        .map(|id| to_fully_qualified_ktlint_suppression_id(id))
-        .collect();
+    let ids: BTreeSet<String> = suppression_ids.iter().map(|id| to_fully_qualified_ktlint_suppression_id(id)).collect();
     let target_ast_node = find_parent_declaration_or_expression(ast, node, force_file_annotation);
     let suppression_annotations = find_suppression_annotations(ast, target_ast_node);
-    let find = |t: SuppressAnnotationType| {
-        suppression_annotations
-            .iter()
-            .find(|(k, _)| *k == t)
-            .map(|(_, v)| *v)
-    };
+    let find = |t: SuppressAnnotationType| suppression_annotations.iter().find(|(k, _)| *k == t).map(|(_, v)| *v);
     if let Some(annotation) = find(SuppressAnnotationType::Suppress) {
-        merge_into(
-            ast,
-            &fully_qualified_suppression_ids,
-            annotation,
-            SuppressAnnotationType::Suppress,
-        );
+        merge_into(ast, &ids, annotation, SuppressAnnotationType::Suppress, ktlint_version);
     } else if let Some(annotation) = find(SuppressAnnotationType::SuppressWarnings) {
-        merge_into(
-            ast,
-            &fully_qualified_suppression_ids,
-            annotation,
-            SuppressAnnotationType::SuppressWarnings,
-        );
+        merge_into(ast, &ids, annotation, SuppressAnnotationType::SuppressWarnings, ktlint_version);
     } else {
-        create_suppress_annotation(
-            ast,
-            target_ast_node,
-            SuppressAnnotationType::Suppress,
-            &fully_qualified_suppression_ids,
-        );
+        create_suppress_annotation(ast, target_ast_node, SuppressAnnotationType::Suppress, &ids, ktlint_version);
     }
 }
 

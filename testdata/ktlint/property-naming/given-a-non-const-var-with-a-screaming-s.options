@@ -1,0 +1,4 @@
+rules=standard:property-naming
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=PropertyNamingRuleTest.Given a non-const var with a screaming snake case name in a companion block then report it

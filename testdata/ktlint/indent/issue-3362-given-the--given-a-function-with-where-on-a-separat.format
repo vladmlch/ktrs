@@ -1,6 +1,3 @@
 6:1	standard:indent	auto	Unexpected space character(s)
-6:19	standard:indent	auto	Unexpected space character(s)
-6:19	standard:indent	auto	Unexpected indentation (2) (should be 7)
+7:4	standard:indent	auto	Unexpected space character(s)
 7:18	standard:indent	auto	Unexpected space character(s)
-6:19	standard:indent	auto	Unexpected space character(s)
-6:19	standard:indent	auto	Unexpected indentation (2) (should be 7)

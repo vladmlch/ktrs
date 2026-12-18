@@ -41,7 +41,8 @@ psi_types! {
     KtDeclarationWithInitializer(e) => node_of(e, &[FUN, PROPERTY, DESTRUCTURING_DECLARATION, DESTRUCTURING_DECLARATION_ENTRY, PROPERTY_ACCESSOR, BACKING_FIELD]);
     KtConstructor(e) => node_of(e, &[PRIMARY_CONSTRUCTOR, SECONDARY_CONSTRUCTOR]);
     KtAnonymousInitializer(e) => node_of(e, &[CLASS_INITIALIZER, SCRIPT_INITIALIZER]);
-    KtQualifiedExpression(e) => node_of(e, &[DOT_QUALIFIED_EXPRESSION, SAFE_ACCESS_EXPRESSION]);
+    KtQualifiedExpression(e) =>
+        node_of(e, &[DOT_QUALIFIED_EXPRESSION, SAFE_ACCESS_EXPRESSION, ERROR_SAFE_ACCESS_EXPRESSION]);
     KtReferenceExpression(e) => node_where(e, is_reference_expression);
     KtSimpleNameExpression(e) => node_where(e, is_simple_name_expression);
     KtCallElement(e) => node_of(e, &[CALL_EXPRESSION, ANNOTATION_ENTRY, SUPER_TYPE_CALL_ENTRY, CONSTRUCTOR_DELEGATION_CALL]);
@@ -53,7 +54,8 @@ psi_types! {
     KtContainerNode(e) => node_of(e, &[CONDITION, THEN, ELSE, LOOP_RANGE, BODY, LABEL_QUALIFIER, INDICES]);
     KtContainerNodeForControlStructureBody(e) => node_of(e, &[THEN, ELSE, BODY]);
     KtValueArgument(e) => node_of(e, &[VALUE_ARGUMENT, LAMBDA_ARGUMENT]);
-    KtTypeElement(e) => node_of(e, &[USER_TYPE, DYNAMIC_TYPE, FUNCTION_TYPE, NULLABLE_TYPE, INTERSECTION_TYPE]);
+    KtTypeElement(e) =>
+        node_of(e, &[USER_TYPE, DYNAMIC_TYPE, FUNCTION_TYPE, NULLABLE_TYPE, INTERSECTION_TYPE, UNION_TYPE]);
     KtWhenCondition(e) => node_of(e, &[WHEN_CONDITION_IN_RANGE, WHEN_CONDITION_IS_PATTERN, WHEN_CONDITION_EXPRESSION]);
     KtStringTemplateEntry(e) => node_of(e, &[LONG_STRING_TEMPLATE_ENTRY, SHORT_STRING_TEMPLATE_ENTRY, LITERAL_STRING_TEMPLATE_ENTRY, ESCAPE_STRING_TEMPLATE_ENTRY]);
     KtStringTemplateEntryWithExpression(e) => node_of(e, &[LONG_STRING_TEMPLATE_ENTRY, SHORT_STRING_TEMPLATE_ENTRY]);
@@ -115,6 +117,7 @@ psi_types! {
     KtFunctionTypeReceiver(e) => node_of(e, &[FUNCTION_TYPE_RECEIVER]);
     KtNullableType(e) => node_of(e, &[NULLABLE_TYPE]);
     KtIntersectionType(e) => node_of(e, &[INTERSECTION_TYPE]);
+    KtUnionType(e) => node_of(e, &[UNION_TYPE]);
     KtTypeArgumentList(e) => node_of(e, &[TYPE_ARGUMENT_LIST]);
     KtTypeProjection(e) => node_of(e, &[TYPE_PROJECTION]);
     KtValueArgumentList(e) => node_of(e, &[VALUE_ARGUMENT_LIST]);
@@ -161,6 +164,7 @@ psi_types! {
     KtArrayAccessExpression(e) => node_of(e, &[ARRAY_ACCESS_EXPRESSION]);
     KtDotQualifiedExpression(e) => node_of(e, &[DOT_QUALIFIED_EXPRESSION]);
     KtSafeQualifiedExpression(e) => node_of(e, &[SAFE_ACCESS_EXPRESSION]);
+    KtErrorSafeQualifiedExpression(e) => node_of(e, &[ERROR_SAFE_ACCESS_EXPRESSION]);
     KtCallableReferenceExpression(e) => node_of(e, &[CALLABLE_REFERENCE_EXPRESSION]);
     KtClassLiteralExpression(e) => node_of(e, &[CLASS_LITERAL_EXPRESSION]);
     KtObjectLiteralExpression(e) => node_of(e, &[OBJECT_LITERAL]);

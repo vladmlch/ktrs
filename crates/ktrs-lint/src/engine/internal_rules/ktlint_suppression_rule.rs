@@ -27,17 +27,19 @@ use crate::engine::ktlint_suppression::{
     to_fully_qualified_ktlint_suppression_id,
 };
 use crate::engine::suppression_ids::remove_surrounding;
+use crate::editorconfig::{EditorConfig, KtlintVersion};
 use crate::rule::{About, Emit, RuleId, RuleV2, TokenSet};
 
 const VISITED_TYPES: TokenSet = TokenSet::create(&[STRING_TEMPLATE, EOL_COMMENT, BLOCK_COMMENT]);
 
 pub struct KtlintSuppressionRule {
     allowed_rule_ids: Vec<RuleId>,
+    ktlint_version: KtlintVersion,
 }
 
 impl KtlintSuppressionRule {
     pub fn new(allowed_rule_ids: Vec<RuleId>) -> KtlintSuppressionRule {
-        KtlintSuppressionRule { allowed_rule_ids }
+        KtlintSuppressionRule { allowed_rule_ids, ktlint_version: KtlintVersion::default() }
     }
 
     fn rule_id_validator(&self, rule_id: &str) -> bool {
@@ -63,13 +65,17 @@ impl RuleV2 for KtlintSuppressionRule {
         true
     }
 
+    fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
+    }
+
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         if is_ktlint_rule_suppression_in_annotation(ast, node) {
             self.visit_ktlint_suppression_in_annotation(ast, node, emit);
         }
         let validator = |id: &str| self.rule_id_validator(id);
         if let Some(directive) = ktlint_directive_or_null(ast, node, &validator) {
-            visit_ktlint_directive(ast, &directive, emit);
+            visit_ktlint_directive(ast, &directive, self.ktlint_version, emit);
         }
     }
 }
@@ -157,7 +163,7 @@ fn create_literal_string_template_entry(
     Some(node)
 }
 
-fn visit_ktlint_directive(ast: &mut Ast, directive: &KtLintDirective<'_>, emit: &mut Emit<'_>) {
+fn visit_ktlint_directive(ast: &mut Ast, directive: &KtLintDirective<'_>, ktlint_version: KtlintVersion, emit: &mut Emit<'_>) {
     match directive.ktlint_directive_type {
         KtlintDirectiveType::KtlintDisable => {
             let prev_leaf = ast.prev_leaf(directive.node);
@@ -166,7 +172,7 @@ fn visit_ktlint_directive(ast: &mut Ast, directive: &KtLintDirective<'_>, emit: 
             {
                 remove_dangling_eol_comment_with_ktlint_disable_directive(ast, directive, emit);
             } else {
-                visit_ktlint_disable_directive(ast, directive, emit);
+                visit_ktlint_disable_directive(ast, directive, ktlint_version, emit);
             }
         }
         KtlintDirectiveType::KtlintEnable => remove_ktlint_enable_directive(ast, directive, emit),
@@ -188,6 +194,7 @@ fn remove_dangling_eol_comment_with_ktlint_disable_directive(
 fn visit_ktlint_disable_directive(
     ast: &mut Ast,
     directive: &KtLintDirective<'_>,
+    ktlint_version: KtlintVersion,
     emit: &mut Emit<'_>,
 ) {
     let node = directive.node;
@@ -238,7 +245,7 @@ fn visit_ktlint_disable_directive(
             })
             .collect();
         let target = if ast.element_type(node) == BLOCK_COMMENT
-            && directive.should_be_promoted_to_parent_declaration(ast)
+            && directive.should_be_promoted_to_parent_declaration(ast, ktlint_version)
         {
             ast.parent(node).and_then(|p| ast.parent(p))
         } else {
@@ -246,7 +253,7 @@ fn visit_ktlint_disable_directive(
         };
         let force_file_annotation = should_be_converted_to_file_annotation(ast, node);
         if let Some(target) = target {
-            insert_ktlint_rule_suppression(ast, target, &suppression_ids, force_file_annotation);
+            insert_ktlint_rule_suppression(ast, target, &suppression_ids, force_file_annotation, ktlint_version);
         }
         if ast.element_type(node) == EOL_COMMENT {
             remove_preceding_whitespace(ast, node);

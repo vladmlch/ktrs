@@ -1,4 +1,4 @@
 rules=standard:context-parameter-list-wrapping,standard:max-line-length
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ContextParameterListWrappingRuleTest.Given a function with a context parameter on the same line as the first modifier (annotation) the wrap the first modifier to a newline

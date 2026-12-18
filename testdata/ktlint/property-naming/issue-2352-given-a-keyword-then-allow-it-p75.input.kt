@@ -1,5 +1,5 @@
-var `const` = "some-value"
+var `infix` = "some-value"
 fun foo() {
-    var `const` = "some-value"
-    val `const` = "some-value"
+    var `infix` = "some-value"
+    val `infix` = "some-value"
 }

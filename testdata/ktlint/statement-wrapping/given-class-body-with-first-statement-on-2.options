@@ -1,4 +1,4 @@
 rules=standard:statement-wrapping
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=StatementWrappingRuleTest.Given class body with first statement on same line as rbrace

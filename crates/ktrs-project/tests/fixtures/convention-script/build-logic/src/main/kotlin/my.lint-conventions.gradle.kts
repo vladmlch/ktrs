@@ -4,5 +4,5 @@ plugins {
 }
 
 ktlint {
-    version = "2.0.0-ALPHA-4"
+    version = "2.0.0"
 }

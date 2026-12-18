@@ -12,6 +12,7 @@ use crate::engine::code_formatter::{AutocorrectHandler, format};
 use crate::engine::editor_config_cache::THREAD_SAFE_EDITOR_CONFIG_CACHE;
 use crate::engine::editor_config_defaults::{EditorConfigDefaults, EditorConfigOverride};
 use crate::engine::editor_config_loader::{EditorConfigLoader, EditorConfigLoaderEc4j};
+use crate::engine::lint_error_order::distinct_by_position;
 use crate::engine::rule_execution_context::create_rule_execution_context;
 use crate::rule::AutocorrectDecision;
 use crate::rule_provider::{RuleV2Provider, property_types};
@@ -99,91 +100,75 @@ impl KtLintRuleEngine {
         &self.editor_config_override
     }
 
-    /// `lint(code, callback)`: one pass, no autocorrect; errors sorted by (line, col), duplicates dropped.
-    pub fn lint(
-        &self,
-        code: &Code,
-        callback: &mut dyn FnMut(&LintError),
-    ) -> Result<(), KtLintException> {
-        format(
-            self,
-            code,
-            AutocorrectHandler::None,
-            &mut |e, _| callback(e),
-            1,
-            &mut |_| {},
-        )
-        .map(drop)
+    /// `lint(code, callback)`: one run, no autocorrect; `callback` is invoked for each violation as it is found
+    /// (1.8 mode: once the file is done, distinct and by position, as 1.8.0's engine).
+    pub fn lint(&self, code: &Code, callback: &mut dyn FnMut(&LintError)) -> Result<(), KtLintException> {
+        format(self, code, AutocorrectHandler::NoAutocorrectHandler(callback), &mut |_| {}, 1, &mut |_| {}).map(drop)
     }
 
-    /// `format(code, callback)`: up to [`MAX_FORMAT_RUNS_PER_FILE`] passes; `callback` is asked for every
-    /// error in emit order (duplicates across passes included) and decides whether it is autocorrected.
+    /// [`Self::lint`] with the errors distinct and by (line, col) in either mode: ktrs-only, for consumers that
+    /// show positions (`ktrs lsp`, the kotlinter mode). 2.0.0's CLI reports in emit order.
+    pub fn lint_by_position(&self, code: &Code, callback: &mut dyn FnMut(&LintError)) -> Result<(), KtLintException> {
+        let mut errors = Vec::new();
+        self.lint(code, &mut |e| errors.push(e.clone()))?;
+        distinct_by_position(errors, |e| e).iter().for_each(callback);
+        Ok(())
+    }
+
+    /// `format(code, onAutocorrectDecision)`: up to [`MAX_FORMAT_RUNS_PER_FILE`] runs; `on_autocorrect_decision`
+    /// is asked for every error in emit order (duplicates across runs included).
     pub fn format(
         &self,
         code: &Code,
-        callback: &mut dyn FnMut(&LintError) -> AutocorrectDecision,
+        on_autocorrect_decision: &mut dyn FnMut(&LintError) -> AutocorrectDecision,
     ) -> Result<String, KtLintException> {
-        self.format_with(code, true, callback)
+        self.format_with(code, true, &mut |_| {}, on_autocorrect_decision)
     }
 
-    /// `codeFormatter.format(code, autocorrectHandler, callback)`: `autocorrect` decides per error as in
-    /// [`Self::format`]; once done, `callback` gets the distinct errors sorted by (line, col), with whether each
-    /// was corrected. With `|_| AllowAutocorrect` it is 1.x's deprecated `format(code, callback: (LintError,
-    /// Boolean) -> Unit)` (`AllAutocorrectHandler`), which Spotless calls.
+    /// [`Self::format`]; once done, `callback` gets the distinct errors by (line, col), with whether each was
+    /// corrected: 1.x's `codeFormatter.format(code, autocorrectHandler, callback)`. With `|_| AllowAutocorrect`
+    /// it is the deprecated `format(code, callback: (LintError, Boolean) -> Unit)`, which Spotless calls.
     pub fn format_reporting(
         &self,
         code: &Code,
         autocorrect: &mut dyn FnMut(&LintError) -> AutocorrectDecision,
         callback: &mut dyn FnMut(&LintError, bool),
     ) -> Result<String, KtLintException> {
-        let handler = AutocorrectHandler::LintErrorAutocorrectHandler(autocorrect);
-        format(self, code, handler, callback, MAX_FORMAT_RUNS_PER_FILE, &mut |_| {})
-            .map(|formatted| formatted.into_owned())
+        let mut errors = Vec::new();
+        let formatted = self.format(code, &mut |e| {
+            let autocorrect_decision = autocorrect(e);
+            errors.push((e.clone(), autocorrect_decision == AutocorrectDecision::AllowAutocorrect && e.can_be_auto_corrected));
+            autocorrect_decision
+        })?;
+        distinct_by_position(errors, |(e, _)| e).iter().for_each(|(e, corrected)| callback(e, *corrected));
+        Ok(formatted)
     }
 
-    /// `format(code, rerunAfterAutocorrect, callback)`: without rerun, a single pass (for consumers that
-    /// let a user decide per error).
+    /// `format(code, rerunAfterAutocorrect, onLintAfterMaxFormatRuns, onAutocorrectDecision)`: without rerun, a
+    /// single run (for consumers that let a user decide per error). `on_lint_after_max_format_runs` gets the
+    /// errors found once the maximum number of runs is reached (never in 1.8 mode).
     pub fn format_with(
         &self,
         code: &Code,
         rerun_after_autocorrect: bool,
-        callback: &mut dyn FnMut(&LintError) -> AutocorrectDecision,
+        on_lint_after_max_format_runs: &mut dyn FnMut(&LintError),
+        on_autocorrect_decision: &mut dyn FnMut(&LintError) -> AutocorrectDecision,
     ) -> Result<String, KtLintException> {
-        let max_format_runs_per_file = if rerun_after_autocorrect {
-            MAX_FORMAT_RUNS_PER_FILE
-        } else {
-            1
-        };
-        let handler = AutocorrectHandler::LintErrorAutocorrectHandler(callback);
-        format(
-            self,
-            code,
-            handler,
-            &mut |_, _| {},
-            max_format_runs_per_file,
-            &mut |_| {},
-        )
-        .map(|formatted| formatted.into_owned())
+        let max_format_runs_per_file = if rerun_after_autocorrect { MAX_FORMAT_RUNS_PER_FILE } else { 1 };
+        let handler = AutocorrectHandler::CustomAutocorrectHandler(on_autocorrect_decision);
+        format(self, code, handler, on_lint_after_max_format_runs, max_format_runs_per_file, &mut |_| {}).map(|s| s.into_owned())
     }
 
-    /// [`Self::format`], calling `after_pass` with the tree at the end of every pass (what a last-sorted
+    /// [`Self::format`], calling `after_pass` with the tree at the end of every run (what a last-sorted
     /// probe rule sees in `afterLastNode`, lint-after-format included).
     pub fn format_observed(
         &self,
         code: &Code,
-        callback: &mut dyn FnMut(&LintError) -> AutocorrectDecision,
+        on_autocorrect_decision: &mut dyn FnMut(&LintError) -> AutocorrectDecision,
         after_pass: &mut dyn FnMut(&Ast),
     ) -> Result<String, KtLintException> {
-        let handler = AutocorrectHandler::LintErrorAutocorrectHandler(callback);
-        format(
-            self,
-            code,
-            handler,
-            &mut |_, _| {},
-            MAX_FORMAT_RUNS_PER_FILE,
-            after_pass,
-        )
-        .map(|formatted| formatted.into_owned())
+        let handler = AutocorrectHandler::CustomAutocorrectHandler(on_autocorrect_decision);
+        format(self, code, handler, &mut |_| {}, MAX_FORMAT_RUNS_PER_FILE, after_pass).map(|s| s.into_owned())
     }
 
     /// `transformToAst(code)`: the parsed tree (after the parse-error check and `.editorconfig` load).

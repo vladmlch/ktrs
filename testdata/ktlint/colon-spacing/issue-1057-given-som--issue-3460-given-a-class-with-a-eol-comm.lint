@@ -1,0 +1,4 @@
+2:15	standard:colon-spacing	auto	Unexpected newline before ':'
+3:6	standard:colon-spacing	auto	Missing spacing after ':'
+2:1	standard:indent	auto	Unexpected indentation (4) (should be 0)
+3:1	standard:indent	auto	Unexpected indentation (4) (should be 0)

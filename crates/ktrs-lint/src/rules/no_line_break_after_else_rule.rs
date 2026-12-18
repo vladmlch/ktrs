@@ -5,12 +5,16 @@ use ktrs_syntax::SyntaxKind::{ELSE_KEYWORD, IF_KEYWORD, LBRACE, WHITE_SPACE};
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::AstNodeExtension;
+use crate::editorconfig::{EditorConfig, KtlintVersion};
 use crate::rule::{About, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
 
 const VISITED_TYPES: TokenSet = TokenSet::create(&[WHITE_SPACE]);
 
-pub struct NoLineBreakAfterElseRule;
+#[derive(Default)]
+pub struct NoLineBreakAfterElseRule {
+    ktlint_version: KtlintVersion,
+}
 
 impl RuleV2 for NoLineBreakAfterElseRule {
     fn rule_id(&self) -> RuleId {
@@ -25,13 +29,22 @@ impl RuleV2 for NoLineBreakAfterElseRule {
         STANDARD_RULE_ABOUT
     }
 
+    fn before_first_node(&mut self, editor_config: &EditorConfig) {
+        self.ktlint_version = KtlintVersion::of(editor_config);
+    }
+
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
         if ast.is_white_space_with_newline(node)
             && ast.prev_leaf(node).map(|it| ast.element_type(it)) == Some(ELSE_KEYWORD)
-            && ast.next_leaf(node).is_some_and(|it| matches!(ast.element_type(it), IF_KEYWORD | LBRACE))
+            && is_followed_by_if_or_block(ast, node)
         {
-            emit(ast, ast.start_offset(node) + 1, "Unexpected line break after \"else\"", true)
+            let q = self.ktlint_version.quote();
+            emit(ast, ast.start_offset(node) + 1, &format!("Unexpected line break after {q}else{q}"), true)
                 .if_autocorrect_allowed(|| ast.replace_text_with(node, " "));
         }
     }
+}
+
+fn is_followed_by_if_or_block(ast: &Ast, node: NodeId) -> bool {
+    ast.next_leaf(node).is_some_and(|it| matches!(ast.element_type(it), IF_KEYWORD | LBRACE))
 }

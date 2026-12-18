@@ -1,5 +1,5 @@
-var `catch` = "some-value"
+var `public` = "some-value"
 fun foo() {
-    var `catch` = "some-value"
-    val `catch` = "some-value"
+    var `public` = "some-value"
+    val `public` = "some-value"
 }

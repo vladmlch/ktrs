@@ -148,7 +148,7 @@ impl Processor<'_> {
             });
             formatted.map(|text| (text != code.content).then_some(text))
         } else {
-            self.engine.lint(code, &mut on_error).map(|()| None)
+            self.engine.lint_by_position(code, &mut on_error).map(|()| None)
         };
         match result {
             Ok(formatted) => Ok(Outcome { errors, formatted, exception: None }),

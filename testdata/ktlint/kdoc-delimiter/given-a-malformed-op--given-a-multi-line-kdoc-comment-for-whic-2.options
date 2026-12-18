@@ -1,0 +1,4 @@
+rules=standard:kdoc-delimiter
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given a malformed opening or closing.Given a multi-line KDoc comment for which the body ends on the closing line then do report but not autocorrect

@@ -52,7 +52,7 @@ Milestone 1: the parser's tree must be identical to the Kotlin compiler's PSI (`
   parity `tools/ktlint-maven/parity.sh`). Spotless Maven `implementation=` swap: `java/src/spotlessMaven` (research/30;
   parity `tools/spotless-maven/parity.sh`). Rule set/reporter JAR handling shared by all plugins: `KtlintJars` in the root jar.
 - `crates/ktrs-ast` — mutable arena AST with IntelliJ `TreeElement` semantics, seeded from `Tree` (for ktlint);
-  conventions in `src/lib.rs`. `crates/ktrs-lint` — ktlint 2.0.0-ALPHA-4 engine + ported rules; status
+  conventions in `src/lib.rs`. `crates/ktrs-lint` — ktlint 2.0.0 engine + ported rules; status
   research/15-ktlint-spike.md; corpus counts per rule research/18-ktlint-corpus-counts.md.
   ktlint 1.8 mode (`ktrs_ktlint_version = 1.8` / `--ktlint-version=1.8`; lint rows, CLI, rule-major `-F` order):
   research/26-ktlint-18-mode.md. Default stays 2.0; a 2.0 change touching a switch keeps the 1.8 branch.
@@ -68,7 +68,7 @@ Milestone 1: the parser's tree must be identical to the Kotlin compiler's PSI (`
 - `crates/ktrs-project` — static detection of a build's ktfmt/ktlint setup (Gradle Kotlin/Groovy DSL, convention
   plugins, version catalog, Maven) for `ktrs lsp`; sources and limits in `src/lib.rs` docs; spot check:
   `cargo run -p ktrs-project --example detect -- <file or dir>...`. Its `src/migrate/` backs `ktrs migrate` (swaps
-  in `coords.rs`; must mirror README "Integrations"); tests `cargo test -p ktrs-project --test migrate`
+  in `coords.rs`; must mirror `docs/build-tools.md`); tests `cargo test -p ktrs-project --test migrate`
   (`UPDATE_MIGRATED=1` rewrites `tests/fixtures/migrated/`), CLI `cargo test -p ktrs-cli --test ktrs_migrate`.
 - `tools/psi-accessors/psi-accessors.sh` — JVM oracle for ktrs-psi (`one|hashes|dump <dir> [--fixture] [--script]`);
   Rust mirror: `cargo run -p ktrs-psi --release --example psi_accessors -- one|hashes|compare|dump ...`.
@@ -83,7 +83,8 @@ Milestone 1: the parser's tree must be identical to the Kotlin compiler's PSI (`
   Input convention: CRLF->LF and trailing newlines stripped (matches upstream's test framework).
 - `tools/fetch-corpus.sh` — real-world repos at the pins in `tools/corpus/REVISIONS` into `corpus/` (gitignored).
 - `tools/bench/public.sh` — the README's benchmark (hyperfine vs sha256-pinned jars, pins `tools/bench/REVISIONS`;
-  CI: `.github/workflows/bench.yml`); research/23.
+  CI: `.github/workflows/bench.yml`); research/23. `tools/bench/jvm-warm.sh`, `spotless.py`; numbers and method
+  `docs/performance.md`, native images research/37.
 - `fuzz/` (own workspace, nightly + cargo-fuzz, Linux) and `tools/fuzz/{fuzz,diff}.sh` — fuzzing and the differential
   runner vs the jars; findings and status research/24.
 
@@ -111,9 +112,9 @@ Milestone 1: the parser's tree must be identical to the Kotlin compiler's PSI (`
   totals; `--experimental` = `ktlint_experimental = enabled`. Oracle (JVM, testbox, background): `KTLINT_CODE_STYLE=<style>
   [KTLINT_EXPERIMENTAL=enabled] tools/ktlint-oracle/ktlint-probe.sh corpus target/ktlint-oracle/<style>[-experimental]
   --rules <ported>`; status and commands research/19-ktlint-parity.md. Pass-by-pass tree diff: `tools/ktlint-tests/oracle-diff.sh` (`cargo ktlint-probe`).
-- `cargo test -p ktrs-compose --release` — compose-rules' own tests as goldens (`testdata/compose-rules/`, both ktlint
-  modes; regenerate: `tools/compose-rules-tests/extract-goldens.sh`, JVM, background). Real code (testbox, background):
-  `tools/compose-rules/parity.sh` (jar+`-R` vs ktrs+`-R`, lint and `-F`, 1.8 and 2.0).
+- `cargo test -p ktrs-compose --release` — compose-rules' own tests as goldens (`testdata/compose-rules/`, ktlint 2.0
+  only: 1.8 can't load the jar; regenerate: `tools/compose-rules-tests/extract-goldens.sh`, JVM, background). Real code
+  (testbox, background): `tools/compose-rules/parity.sh` (jar+`-R` vs ktrs+`-R`, lint and `-F`).
 - `tools/holdout/run.sh` (testbox, background, hours) — held-out corpus: the `ktlint`/`ktfmt` binaries vs the jars on
   20 repos never used for fixes (`tools/holdout/REVISIONS`), via `tools/parity/{ktlint,ktfmt}-compare.sh`; research/21.
   `ktlint-compare.sh` also diffs two ktlint versions (1.8 vs 2.0: research/22).
@@ -129,7 +130,7 @@ Milestone 1: the parser's tree must be identical to the Kotlin compiler's PSI (`
 
 ## Rules
 
-- **Kotlin pin is `v2.4.20` everywhere** (psi-dump.sh, sync-kotlin.sh). Bump them together, then rerun
+- **Kotlin pin is `v2.5.0` everywhere** (psi-dump.sh, sync-kotlin.sh). Bump them together, then rerun
   `psi-dump.sh kinds > crates/ktrs-syntax/kinds.tsv` and `cargo xtask codegen`.
 - **Release version** lives in `Cargo.toml` (workspace version + every `workspace.dependencies` ktrs
   entry), `pyproject.toml` (the pre-commit launcher fetches `v<version>`) and `editors/vscode/package.json`

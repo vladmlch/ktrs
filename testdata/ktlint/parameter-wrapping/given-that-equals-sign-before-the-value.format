@@ -1,12 +1,12 @@
-3:41	standard:parameter-wrapping	auto	Missing newline after "="
+3:41	standard:parameter-wrapping	auto	Missing newline after '='
 3:40	standard:max-line-length	manual	Exceeded max line length (39)
-5:1	standard:parameter-wrapping	auto	Missing newline before "Foo()"
+5:1	standard:parameter-wrapping	auto	Missing newline before 'Foo()'
+15:5	standard:parameter-wrapping	auto	Missing newline after '='
+15:4	standard:max-line-length	manual	Exceeded max line length (39)
+18:10	standard:parameter-wrapping	auto	Missing newline before 'Foo()'
 5:2	standard:indent	auto	Unexpected indentation (4) (should be 8)
-15:9	standard:parameter-wrapping	auto	Missing newline after "="
-15:8	standard:max-line-length	manual	Exceeded max line length (39)
-18:14	standard:parameter-wrapping	auto	Missing newline before "Foo()"
 18:15	standard:indent	auto	Unexpected indentation (4) (should be 8)
-3:41	standard:parameter-wrapping	auto	Missing newline after "="
+3:41	standard:parameter-wrapping	auto	Missing newline after '='
 3:40	standard:max-line-length	manual	Exceeded max line length (39)
-15:9	standard:parameter-wrapping	auto	Missing newline after "="
+15:9	standard:parameter-wrapping	auto	Missing newline after '='
 15:8	standard:max-line-length	manual	Exceeded max line length (39)

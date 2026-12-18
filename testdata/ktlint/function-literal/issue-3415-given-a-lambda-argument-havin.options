@@ -1,0 +1,4 @@
+rules=standard:function-literal,standard:max-line-length
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=FunctionLiteralRuleTest.Issue 3415 - Given a lambda argument having a functional literal without a parameter list then do not remove the arrow as it can not be determined whether it is redundant

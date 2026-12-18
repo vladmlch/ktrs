@@ -1,4 +1,4 @@
 rules=standard:modifier-list-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ModifierListSpacingRuleTest.Given a class with an annotated super type call entry

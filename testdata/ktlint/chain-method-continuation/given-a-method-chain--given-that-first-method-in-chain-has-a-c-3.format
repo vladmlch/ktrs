@@ -1,2 +1,1 @@
-6:1	standard:indent	auto	Unexpected indentation (0) (should be 4)
-6:5	standard:chain-method-continuation	auto	Unexpected newline before '.'
+6:1	standard:chain-method-continuation	auto	Unexpected newline before '.'

@@ -1,5 +1,5 @@
-rules=standard:trailing-comma-on-declaration-site,standard:indent
+rules=standard:trailing-comma-on-declaration-site
 ec.ij_kotlin_allow_trailing_comma=true
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=TrailingCommaOnDeclarationSiteRuleTest.Given that the trailing comma is required on declaration site then add it to the parameter list when missing

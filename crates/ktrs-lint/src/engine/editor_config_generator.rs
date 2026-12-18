@@ -45,11 +45,13 @@ impl KtLintRuleEngine {
             .get(&PropertyRef::from(&*KTLINT_VERSION_PROPERTY))
             .and_then(|value| KTLINT_VERSION_PROPERTY_TYPE.parse(value.source()).into_parsed())
             .is_some_and(KtlintVersion::is_1_8);
+        // 2.0.0 lower-cases every value (its enum constants are upper case); 1.8 prints the source value.
+        let source_value = |value: &str| if ktlint_1_8 { value.to_owned() } else { value.to_lowercase() };
         let mut lines: Vec<String> = Vec::new();
         for line in editor_config
-            .map(|p| (p.name().to_owned(), format!("{} = {}", p.name(), p.source_value().unwrap_or("null"))))
+            .map(|p| (p.name().to_owned(), format!("{} = {}", p.name(), source_value(p.source_value().unwrap_or("null")))))
             .into_iter()
-            .filter(|(name, _)| !ktlint_1_8 || kept_names.contains(name))
+            .filter(|(name, _)| !ktlint_1_8 || (kept_names.contains(name) && !PROPERTIES_SINCE_2_0.contains(&name.as_str())))
             .map(|(_, line)| line)
         {
             if !lines.contains(&line) {
@@ -60,6 +62,9 @@ impl KtLintRuleEngine {
         Ok(lines.join(LINE_SEPARATOR))
     }
 }
+
+/// Rule properties 1.8.0 does not have; the rules' `uses_editor_config_properties` lists are not version-aware.
+const PROPERTIES_SINCE_2_0: [&str; 1] = ["ktlint_indent_explicit_constructor"];
 
 /// `DEFAULT_EDITOR_CONFIG_PROPERTIES` of `DefaultEditorConfigProperties.kt`, which the generator adds to the rules'.
 const GENERATOR_DEFAULT_PROPERTIES: [&str; 6] =

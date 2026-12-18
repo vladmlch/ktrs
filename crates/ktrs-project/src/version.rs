@@ -23,7 +23,7 @@ mod tests {
     #[test]
     fn maps_versions() {
         assert_eq!(ktlint_version("1.8.0"), (KtlintVersion::V1_8, None));
-        assert_eq!(ktlint_version("2.0.0-ALPHA-4"), (KtlintVersion::V2_0, None));
+        assert_eq!(ktlint_version("2.0.0"), (KtlintVersion::V2_0, None));
         assert_eq!(ktlint_version("2.0.0-SNAPSHOT").0, KtlintVersion::V2_0);
         let (v, note) = ktlint_version("1.4.0");
         assert_eq!(v, KtlintVersion::V1_8);

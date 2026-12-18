@@ -19,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class KtlintTest {
     /** Fetched by tools/sync-compose-rules.sh; the tests that need it are skipped without it. */
-    static final Path COMPOSE_JAR = Paths.get("../tools/compose-rules/lib/ktlint-compose-0.6.7-all.jar").toAbsolutePath();
+    static final Path COMPOSE_JAR = Paths.get("../tools/compose-rules/lib/ktlint-compose-0.7.0-all.jar").toAbsolutePath();
 
     private static Ktrs ktrs;
 
@@ -77,9 +77,9 @@ class KtlintTest {
 
     @Test
     void versions() {
-        assertEquals("2.0.0-ALPHA-4", KtlintOptions.of(KtlintOptions.VERSION_2_0).version());
+        assertEquals("2.0.0", KtlintOptions.of(KtlintOptions.VERSION_2_0).version());
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> KtlintOptions.of("1.7.1"));
-        assertEquals("ktrs matches ktlint 1.8.0 and 2.0.0-ALPHA-4, not 1.7.1", e.getMessage());
+        assertEquals("ktrs matches ktlint 1.8.0 and 2.0.0, not 1.7.1", e.getMessage());
     }
 
     @Test
@@ -101,9 +101,13 @@ class KtlintTest {
     @Test
     void composeRulesRunNatively() throws Exception {
         assumeTrue(Files.isRegularFile(COMPOSE_JAR), "needs tools/sync-compose-rules.sh");
-        KtlintOptions options = KtlintOptions.defaults().withCustomRuleSets(List.of(COMPOSE_JAR.toFile()));
-        KtlintResult result = ktrs.ktlint("@Composable\nfun MyComposable() {\n    Text(\"x\")\n}\n", options, file(""));
+        String code = "@Composable\nfun MyComposable() {\n    Text(\"x\")\n}\n";
+        KtlintOptions options = KtlintOptions.of(KtlintOptions.VERSION_2_0).withCustomRuleSets(List.of(COMPOSE_JAR.toFile()));
+        KtlintResult result = ktrs.ktlint(code, options, file(""));
         assertTrue(result.violations().stream().anyMatch(v -> v.ruleId().startsWith("compose:")), result.violations().toString());
+        KtlintOptions on18 = KtlintOptions.defaults().withCustomRuleSets(List.of(COMPOSE_JAR.toFile()));
+        KtrsException e = assertThrows(KtrsException.class, () -> ktrs.ktlint(code, on18, file("")));
+        assertTrue(e.getMessage().contains("which ktlint 1.8.0 can't load"), e.getMessage());
     }
 
     @Test

@@ -1,4 +1,4 @@
 rules=standard:wrapping,standard:max-line-length
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=WrappingRuleTest.Given a class for which the supertypes start on a next line but they not all start on the same line then place each supertype on a separate line

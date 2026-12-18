@@ -1,0 +1,4 @@
+rules=standard:wrapping,standard:max-line-length
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=WrappingRuleTest.Given a function with a single line WHERE then do not reformat

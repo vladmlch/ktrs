@@ -1,5 +1,5 @@
-var `lateinit` = "some-value"
+var `final` = "some-value"
 fun foo() {
-    var `lateinit` = "some-value"
-    val `lateinit` = "some-value"
+    var `final` = "some-value"
+    val `final` = "some-value"
 }

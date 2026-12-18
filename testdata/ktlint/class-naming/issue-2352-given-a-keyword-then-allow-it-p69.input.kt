@@ -1,1 +1,1 @@
-class `tailrec`
+class `noinline`

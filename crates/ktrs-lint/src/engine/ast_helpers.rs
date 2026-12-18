@@ -61,8 +61,9 @@ pub(crate) fn text_range(ast: &Ast, n: NodeId) -> (usize, usize) {
 }
 
 /// `isKtAnnotated`: the PSI class of the type implements `KtAnnotated`.
-pub(crate) fn is_kt_annotated(kind: SyntaxKind) -> bool {
-    ktrs_psi::is_modifier_list_owner(kind)
+pub(crate) fn is_kt_annotated(ast: &Ast, n: NodeId) -> bool {
+    let kind = ast.element_type(n);
+    ktrs_ast::psi::is_modifier_list_owner(kind, ast.embedded_kotlin())
         || matches!(kind, ANNOTATED_EXPRESSION | FILE | TYPE_CONSTRAINT)
 }
 

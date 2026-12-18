@@ -1,0 +1,5 @@
+rules=standard:indent
+ec.indent_style=tab
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=IndentationRuleTest.Given a KDoc.Given a correctly indented KDoc with tab indentation

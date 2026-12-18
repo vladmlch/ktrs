@@ -1,5 +1,5 @@
-var `final` = "some-value"
+var `error` = "some-value"
 fun foo() {
-    var `final` = "some-value"
-    val `final` = "some-value"
+    var `error` = "some-value"
+    val `error` = "some-value"
 }

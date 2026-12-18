@@ -1,8 +1,6 @@
 5:10	standard:function-signature	auto	Newline expected before expression body
 6:5	standard:indent	auto	Unexpected indentation (4) (should be 8)
-7:4	standard:max-line-length	manual	Exceeded max line length (35)
 7:9	standard:indent	auto	Unexpected indentation (4) (should be 8)
-1:1	standard:max-line-length	manual	Exceeded max line length (35)
 1:1	standard:indent	auto	Unexpected indentation (0) (should be 4)
 7:4	standard:max-line-length	manual	Exceeded max line length (35)
 1:1	standard:max-line-length	manual	Exceeded max line length (35)

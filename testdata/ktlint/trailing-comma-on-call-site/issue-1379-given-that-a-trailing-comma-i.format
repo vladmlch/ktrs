@@ -1,2 +1,2 @@
-7:6	standard:trailing-comma-on-call-site	auto	Missing trailing comma before ")"
-6:19	standard:trailing-comma-on-call-site	auto	Missing trailing comma before "]"
+6:19	standard:trailing-comma-on-call-site	auto	Missing trailing comma before ']'
+8:1	standard:trailing-comma-on-call-site	auto	Missing trailing comma before ')'

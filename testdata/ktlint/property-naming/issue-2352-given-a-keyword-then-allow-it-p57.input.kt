@@ -1,5 +1,5 @@
-var `vararg` = "some-value"
+var `protected` = "some-value"
 fun foo() {
-    var `vararg` = "some-value"
-    val `vararg` = "some-value"
+    var `protected` = "some-value"
+    val `protected` = "some-value"
 }

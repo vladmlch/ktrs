@@ -1,0 +1,5 @@
+rules=standard:function-literal,standard:max-line-length,standard:chain-method-continuation,standard:indent,standard:multiline-expression-wrapping
+ec.max_line_length=31
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=FunctionLiteralRuleTest.Given a multiline dot qualified expression containing a function literal that exceeds the maximum line length

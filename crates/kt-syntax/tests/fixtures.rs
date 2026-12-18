@@ -92,7 +92,7 @@ fn every_fixture_tree_holds_the_invariants() {
 fn check_invariants(file: &SourceFile, name: &str) {
     let root = file.root();
     let text = file.text();
-    assert_eq!(root.kind(), SyntaxKind::KT_FILE, "{name}");
+    assert_eq!(root.kind(), SyntaxKind::FILE, "{name}");
     assert_eq!(root.range(), 0..text.len(), "{name}");
     assert_eq!(root.parent(), None, "{name}");
     assert_eq!(root.tokens().map(|t| t.text()).collect::<String>(), text, "{name}: tokens spell the text");

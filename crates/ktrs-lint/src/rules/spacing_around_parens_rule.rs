@@ -8,7 +8,7 @@ use ktrs_syntax::SyntaxKind::{
 };
 
 use crate::ast_node_edit::AstNodeEdit;
-use crate::ast_node_extension::AstNodeExtension;
+use crate::ast_node_extension::{AstNodeExtension, text_or_leaf};
 use crate::editorconfig::{EditorConfig, KtlintVersion};
 use crate::rule::{About, Emit, RuleId, RuleV2};
 use crate::rules::STANDARD_RULE_ABOUT;
@@ -46,12 +46,13 @@ impl RuleV2 for SpacingAroundParensRule {
         if ast.element_type(node) == LPAR || ast.element_type(node) == RPAR {
             let spacing_before = is_unexpected_spacing_before_parenthesis(ast, node, self.ktlint_version);
             let spacing_after = is_unexpected_spacing_after_parenthesis(ast, node);
+            let q = self.ktlint_version.quote();
             if spacing_before && spacing_after {
-                fix_unexpected_spacing_around(ast, node, emit);
+                fix_unexpected_spacing_around(ast, node, q, emit);
             } else if spacing_before {
-                fix_unexpected_spacing_before(ast, node, emit);
+                fix_unexpected_spacing_before(ast, node, q, emit);
             } else if spacing_after {
-                fix_unexpect_spacing_after(ast, node, emit);
+                fix_unexpect_spacing_after(ast, node, q, emit);
             }
         }
     }
@@ -174,8 +175,8 @@ fn has_no_newline_after_lpar(ast: &Ast, node: NodeId, ktlint_version: KtlintVers
         .unwrap_or(false)
 }
 
-fn fix_unexpected_spacing_around(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-    let message = format!("Unexpected spacing around \"{}\"", ast.leaf_text(node));
+fn fix_unexpected_spacing_around(ast: &mut Ast, node: NodeId, q: &str, emit: &mut Emit<'_>) {
+    let message = format!("Unexpected spacing around {q}{}{q}", text_or_leaf(ast, node));
     emit(ast, ast.start_offset(node), &message, true).if_autocorrect_allowed(|| {
         let prev_leaf = ast.prev_leaf(node).expect("NullPointerException: prevLeaf!!");
         ast.remove(prev_leaf);
@@ -184,8 +185,8 @@ fn fix_unexpected_spacing_around(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_
     });
 }
 
-fn fix_unexpected_spacing_before(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-    let message = format!("Unexpected spacing before \"{}\"", ast.leaf_text(node));
+fn fix_unexpected_spacing_before(ast: &mut Ast, node: NodeId, q: &str, emit: &mut Emit<'_>) {
+    let message = format!("Unexpected spacing before {q}{}{q}", text_or_leaf(ast, node));
     let prev_leaf = ast.prev_leaf(node).expect("NullPointerException: prevLeaf!!");
     emit(ast, ast.start_offset(prev_leaf), &message, true).if_autocorrect_allowed(|| {
         if let Some(prev_leaf) = ast.prev_leaf(node) {
@@ -194,8 +195,8 @@ fn fix_unexpected_spacing_before(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_
     });
 }
 
-fn fix_unexpect_spacing_after(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
-    let message = format!("Unexpected spacing after \"{}\"", ast.leaf_text(node));
+fn fix_unexpect_spacing_after(ast: &mut Ast, node: NodeId, q: &str, emit: &mut Emit<'_>) {
+    let message = format!("Unexpected spacing after {q}{}{q}", text_or_leaf(ast, node));
     emit(ast, ast.start_offset(node) + 1, &message, true).if_autocorrect_allowed(|| {
         let next_leaf = ast.next_leaf(node).expect("NullPointerException: nextLeaf!!");
         ast.remove(next_leaf);

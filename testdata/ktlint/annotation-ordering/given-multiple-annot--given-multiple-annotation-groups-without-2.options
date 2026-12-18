@@ -1,0 +1,4 @@
+rules=standard:annotation-ordering
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationOrderRuleTest.Given multiple annotation groups without use-site target.Given multiple annotation groups without use-site target and the annotations in the second annotation group are not sorted

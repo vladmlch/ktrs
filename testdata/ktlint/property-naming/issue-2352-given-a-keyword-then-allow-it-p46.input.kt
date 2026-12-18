@@ -1,5 +1,5 @@
-var `enum` = "some-value"
+var `dynamic` = "some-value"
 fun foo() {
-    var `enum` = "some-value"
-    val `enum` = "some-value"
+    var `dynamic` = "some-value"
+    val `dynamic` = "some-value"
 }

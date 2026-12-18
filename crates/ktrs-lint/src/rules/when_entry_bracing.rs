@@ -3,7 +3,7 @@
 use ktrs_ast::{Ast, NodeId};
 use ktrs_syntax::SyntaxKind::{ARROW, BLOCK, WHEN, WHEN_ENTRY, WHITE_SPACE};
 
-use crate::ast_node_extension::AstNodeExtension;
+use crate::ast_node_extension::{AstNodeExtension, AstNodeLines};
 use crate::editorconfig::{INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, KtlintVersion, PropertyRef};
 use crate::engine::kotlin_text::trim_margin;
 use crate::indent_config::IndentConfig;
@@ -65,37 +65,51 @@ impl RuleV2 for WhenEntryBracing {
 
 impl WhenEntryBracing {
     fn visit_when_statement(&self, ast: &mut Ast, node: NodeId, emit_and_approve: &mut Emit<'_>) {
-        if has_any_when_entry_with_block_after_arrow(ast, node) || has_any_when_entry_with_multiline_body(ast, node) {
+        if has_any_when_entry_with_block_after_arrow(ast, node)
+            || has_any_when_entry_with_multiline_body(ast, node, self.ktlint_version)
+        {
             self.add_braces_to_when_entry(ast, node, emit_and_approve);
         }
     }
 
     fn add_braces_to_when_entry(&self, ast: &mut Ast, node: NodeId, emit_and_approve: &mut Emit<'_>) {
-        // A lazy walk of the live children: after a rewrite it continues inside the dummy holder of the removed entry.
-        let mut child = ast.first_child_node(node);
-        while let Some(when_entry) = child {
-            if ast.element_type(when_entry) == WHEN_ENTRY
-                && !has_block_after_arrow(ast, when_entry)
-                && let Some(arrow) = ast.find_child_by_type(when_entry, ARROW)
-            {
-                let non_white_space_sibling = ast.next_sibling_matching(arrow, |it| !ast.is_white_space(it)).unwrap_or(arrow);
-                emit_and_approve(
-                    ast,
-                    ast.start_offset(non_white_space_sibling),
-                    "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces \
-                     or has a multiline body",
-                    true,
-                )
-                .if_autocorrect_allowed(|| {
-                    if self.ktlint_version.is_1_8() {
-                        self.surround_with_braces_1_8(ast, arrow);
-                    } else {
-                        self.surround_with_braces(ast, arrow);
-                    }
-                });
+        if self.ktlint_version.is_1_8() {
+            // A lazy walk of the live children: after a rewrite it continues inside the dummy holder of the removed entry.
+            let mut child = ast.first_child_node(node);
+            while let Some(when_entry) = child {
+                if ast.element_type(when_entry) == WHEN_ENTRY && !has_block_after_arrow(ast, when_entry) {
+                    self.add_braces_to_when_entry_body(ast, when_entry, emit_and_approve);
+                }
+                child = ast.next_sibling(when_entry);
             }
-            child = ast.next_sibling(when_entry);
+            return;
         }
+        // Collect the entries before changing any of them, as replacing an entry ends the lazy sequence of children
+        let when_entries: Vec<NodeId> =
+            ast.children(node).filter(|&it| ast.element_type(it) == WHEN_ENTRY && !has_block_after_arrow(ast, it)).collect();
+        for when_entry in when_entries {
+            self.add_braces_to_when_entry_body(ast, when_entry, emit_and_approve);
+        }
+    }
+
+    /// The `forEach` body of `addBracesToWhenEntry`.
+    fn add_braces_to_when_entry_body(&self, ast: &mut Ast, when_entry: NodeId, emit_and_approve: &mut Emit<'_>) {
+        let Some(arrow) = ast.find_child_by_type(when_entry, ARROW) else { return };
+        let non_white_space_sibling = ast.next_sibling_matching(arrow, |it| !ast.is_white_space(it)).unwrap_or(arrow);
+        emit_and_approve(
+            ast,
+            ast.start_offset(non_white_space_sibling),
+            "Body of when entry should be surrounded by braces if any when entry body is surrounded by braces \
+             or has a multiline body",
+            true,
+        )
+        .if_autocorrect_allowed(|| {
+            if self.ktlint_version.is_1_8() {
+                self.surround_with_braces_1_8(ast, arrow);
+            } else {
+                self.surround_with_braces(ast, arrow);
+            }
+        });
     }
 
     fn surround_with_braces(&self, ast: &mut Ast, arrow: NodeId) {
@@ -103,6 +117,13 @@ impl WhenEntryBracing {
         let parent_indent = self.indent_config.parent_indent_of(ast, arrow);
         let when_entry_indent = parent_indent.strip_prefix('\n').unwrap_or(&parent_indent).to_owned();
         let when_entry = ast.parent(arrow).expect("NullPointerException: parent!!");
+        let first_leaf = ast.first_child_leaf_or_self(when_entry);
+        let text_before_arrow: String = ast
+            .leaves_forwards_including_self(first_leaf)
+            .take_while(|&it| ast.element_type(it) != ARROW)
+            .map(|it| ast.leaf_text(it).to_owned())
+            .collect();
+        let text_before_arrow = text_before_arrow.trim_end_matches(' ');
         // Find the anchor node, e.g. the last node before the current when-entry which is not altered
         let sibling_before_when_entry = ast.prev_sibling(when_entry).expect("NullPointerException: prevSibling!!");
         // Find the first leaf after the when-entry (including the EOL comment after it) that not has to be enclosed within the braces
@@ -112,7 +133,6 @@ impl WhenEntryBracing {
             .last()
             .expect("NoSuchElementException: Sequence is empty.");
         let stop_leaf = ast.first_child_leaf_or_self(ast.next_sibling(last).expect("NullPointerException: nextSibling!!"));
-        let prev_code_sibling = ast.prev_code_sibling(arrow).expect("NullPointerException: prevCodeSibling!!");
         let body: String = ast
             .leaves(arrow, true)
             .skip_while(|&it| ast.is_white_space(it))
@@ -122,8 +142,7 @@ impl WhenEntryBracing {
         // Replace the whitespaces (possibly this could be a proper indent) at the beginning of the body with an indent. In case
         // the body was already a multiline statement, then the second and following lines should already be properly indented.
         let text = format!(
-            "{when_entry_indent}{} -> {{{}{body}\n{when_entry_indent}}}",
-            ast.text(prev_code_sibling),
+            "{when_entry_indent}{text_before_arrow} -> {{{}{body}\n{when_entry_indent}}}",
             self.indent_config.child_indent_of(ast, arrow),
         );
         let when_entry_node = create_when_entry_node(ast, &text);
@@ -170,13 +189,17 @@ fn has_block_after_arrow(ast: &Ast, n: NodeId) -> bool {
     ast.find_child_by_type(n, ARROW).is_some_and(|arrow| ast.siblings(arrow, true).any(|it| ast.element_type(it) == BLOCK))
 }
 
-fn has_any_when_entry_with_multiline_body(ast: &Ast, n: NodeId) -> bool {
-    ast.children(n).any(|it| ast.element_type(it) == WHEN_ENTRY && has_multiline_body(ast, it))
+fn has_any_when_entry_with_multiline_body(ast: &Ast, n: NodeId, version: KtlintVersion) -> bool {
+    ast.children(n).any(|it| ast.element_type(it) == WHEN_ENTRY && has_multiline_body(ast, it, version))
 }
 
-fn has_multiline_body(ast: &Ast, n: NodeId) -> bool {
+fn has_multiline_body(ast: &Ast, n: NodeId, version: KtlintVersion) -> bool {
     assert!(ast.element_type(n) == WHEN_ENTRY, "IllegalArgumentException: Failed requirement.");
-    ast.find_child_by_type(n, ARROW).is_some_and(|arrow| ast.siblings(arrow, true).any(|it| ast.is_white_space_with_newline(it)))
+    ast.find_child_by_type(n, ARROW).is_some_and(|arrow| {
+        // 1.8 only saw a newline between the body's direct children
+        ast.siblings(arrow, true)
+            .any(|it| if version.is_1_8() { ast.is_white_space_with_newline(it) } else { ast.text_contains(it, '\n') })
+    })
 }
 
 fn create_when_entry_node(ast: &mut Ast, when_entry: &str) -> Option<NodeId> {

@@ -1,0 +1,4 @@
+rules=standard:comma-spacing
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=SpacingAroundCommaRuleTest.Given a function with return type and WHERE and unexpected space before comma between type constraints 

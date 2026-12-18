@@ -1,4 +1,4 @@
-//! The PSI accessors compose-rules uses, against the compiler's PSI (Kotlin 2.2.21 / 2.4.10 sources, AST paths).
+//! The PSI accessors compose-rules uses, against the compiler's PSI (Kotlin 2.2.21 / 2.5.0 sources, AST paths).
 
 mod common;
 
@@ -132,18 +132,18 @@ fn factory_create_parameter_and_set_name() {
     let parent = a.tree_parent(parameter).unwrap();
     a.replace_child(parent, parameter, new_parameter.node());
     let function = KtNamedFunction::of(&a, find(&a, FUN, 0));
-    function.set_name(&mut a, "FooPreview", EmbeddedKotlin::V2_4_10);
+    function.set_name(&mut a, "FooPreview", EmbeddedKotlin::V2_5_0);
     assert_eq!(a.text(a.root()), "@Composable fun FooPreview(modifier: Modifier = Modifier) {}");
-    function.set_name(&mut a, "in", EmbeddedKotlin::V2_4_10);
+    function.set_name(&mut a, "in", EmbeddedKotlin::V2_5_0);
     assert_eq!(function.name_identifier(&a).map(|n| a.text(n)).as_deref(), Some("`in`"));
 }
 
 #[test]
 fn quote_if_needed_differs_on_latin1_letters() {
-    // isIdentifier: 2.2.21 accepts only ASCII letters below U+0100, 2.4.10 any Character.isLetter.
+    // isIdentifier: 2.2.21 accepts only ASCII letters below U+0100, 2.5.0 any Character.isLetter.
     assert_eq!(psi::quote_if_needed("caféPreview", EmbeddedKotlin::V2_2_21), "`caféPreview`");
-    assert_eq!(psi::quote_if_needed("caféPreview", EmbeddedKotlin::V2_4_10), "caféPreview");
-    assert_eq!(psi::quote_if_needed("1a", EmbeddedKotlin::V2_4_10), "`1a`");
+    assert_eq!(psi::quote_if_needed("caféPreview", EmbeddedKotlin::V2_5_0), "caféPreview");
+    assert_eq!(psi::quote_if_needed("1a", EmbeddedKotlin::V2_5_0), "`1a`");
     assert!(psi::is_identifier("`a b`", EmbeddedKotlin::V2_2_21) && !psi::is_identifier("`a", EmbeddedKotlin::V2_2_21));
 }
 

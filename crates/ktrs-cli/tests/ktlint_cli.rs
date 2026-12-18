@@ -1,6 +1,6 @@
 //! Port of ktlint-cli's `SimpleCLITest`, in process. Upstream's `too-many-empty-lines` project violates
 //! `no-consecutive-blank-lines`/`no-empty-first-line-in-method-block`, not ported yet: its file here violates
-//! `no-semi` instead.
+//! `semicolon` instead.
 
 mod ktlint_support;
 
@@ -28,7 +28,7 @@ fn given_version_then_return_the_version_information_output() {
     for version in ["-v", "--version"] {
         let run = Project::new("no-code-style-error", NO_CODE_STYLE_ERROR).run(&[version]);
         run.assert_normal_exit_code();
-        assert!(run.out.contains("ktlint version 2.0.0-ALPHA-4"), "{run:?}");
+        assert!(run.out.contains("ktlint version 2.0.0\n"), "{run:?}");
     }
 }
 
@@ -42,7 +42,7 @@ fn given_code_without_errors_then_normal_exit_code_and_no_error_output() {
 fn given_code_with_an_error_then_error_exit_code_and_error_output() {
     let run = with_error().run(&["**/*.test"]);
     run.assert_error_exit_code();
-    assert_line!(run.out, ".*Main.kt.test:2:28: Unnecessary semicolon \\(standard:no-semi\\)");
+    assert_line!(run.out, ".*Main.kt.test:2:28: Unnecessary semicolon \\(can be auto-corrected\\) \\(standard:semicolon\\)");
 }
 
 #[test]
@@ -211,8 +211,8 @@ fn issue_3096_unicode_from_stdin_is_written_to_stdout_in_utf8() {
 
 #[test]
 fn issue_3278_percent_from_stdin_is_not_interpreted_as_format_instruction() {
-    // Upstream's `class Foo { val foo = "%"; }` is also wrapped by statement-wrapping (not ported): a property only.
-    let run = with_error().run_with_stdin(&["--stdin", "--format"], b"val foo = \"%\";\n");
+    // Gotcha: ktlint 2.0.0 keeps the semicolon of a top level `val foo = "%";` before a line break.
+    let run = with_error().run_with_stdin(&["--stdin", "--format"], b"fun f() {\n    val foo = \"%\";\n}\n");
     assert!(run.out.contains("val foo = \"%\"\n"), "{run:?}");
 }
 

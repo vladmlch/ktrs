@@ -1,4 +1,4 @@
 rules=standard:mixed-condition-operators
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=MixedConditionOperatorsRuleTest.Given a condition same logical operators in the expression and different operators in a subexpression

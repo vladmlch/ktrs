@@ -182,3 +182,25 @@ fn changed_since_finds_symlinked_files_without_pruning_directory() {
     assert_no_line!(run.out, r"(other.target|regular)\.kt:.*");
 }
 
+#[test]
+fn lint_changed_since_reports_overlapping_paths_once() {
+    let project = repository();
+    for version in ["1.8", "2.0"] {
+        for extra in ["src/C.kt", "src/*.kt"] {
+            let run = lint(&project, &["--ktlint-version", version, "--changed-since", "base", "src/C.kt", extra]);
+            assert_eq!(run.exit_code, 1, "{run:?}");
+            assert_eq!(run.out.lines().filter(|line| line.contains("C.kt:1:")).count(), 1, "{run:?}");
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn lint_changed_since_resolves_parent_symlinks_but_keeps_entry_identity() {
+    let project = repository();
+    std::os::unix::fs::symlink("src", project.dir().join("linked")).unwrap();
+    let run = lint(&project, &["--changed-since", "base", "linked/C.kt", "src/C.kt"]);
+    assert_eq!(run.exit_code, 1, "{run:?}");
+    assert_eq!(run.out.lines().filter(|line| line.contains("C.kt:1:")).count(), 1, "{run:?}");
+    assert_line!(run.out, r"linked.C\.kt:1:\d+:.*");
+}

@@ -1,5 +1,5 @@
-var `out` = "some-value"
+var `internal` = "some-value"
 fun foo() {
-    var `out` = "some-value"
-    val `out` = "some-value"
+    var `internal` = "some-value"
+    val `internal` = "some-value"
 }

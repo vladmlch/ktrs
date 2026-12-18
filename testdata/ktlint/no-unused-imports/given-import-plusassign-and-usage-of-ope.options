@@ -1,5 +1,5 @@
 rules=standard:no-unused-imports
-ec.ktlint_standard_no-unused-imports=enabled
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_standard_no-unused-imports=ENABLED
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoUnusedImportsRuleTest.Given import plusAssign and usage of += operator then do not return a lint error

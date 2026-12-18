@@ -7,7 +7,7 @@
 //! | `ktlint-version` | `1.8`, `2.0` | `1.8` |
 //! | `editorconfig-defaults` | an `.editorconfig`-format file: values for properties no `.editorconfig` on `path` sets | none |
 //! | `editorconfig-override` | `<property>=<value>`, repeatable: wins over every `.editorconfig` (Spotless's rules, below) | none |
-//! | `ruleset` | a rule set JAR, repeatable; only compose-rules releases ktrs ports natively | none |
+//! | `ruleset` | a rule set JAR, repeatable; only the compose-rules release ktrs ports natively, with `ktlint-version=2.0` | none |
 //! | `path` | the file's path: its `.editorconfig` files and file name rules | none (a snippet) |
 //!
 //! An ok response has one `violation=<line>\t<col>\t<rule id>\t<detail>` header line per error that was not
@@ -118,6 +118,14 @@ fn engine(request: &Request) -> Result<KtLintRuleEngine, String> {
             return Err(format!(
                 "ktrs runs no rule set JAR natively but compose-rules {}, so not '{jar}': lint with the real ktlint for it \
                  (in Spotless, keep `ktlint()` for this rule set)",
+                ktrs_compose::COMPOSE_RULES_VERSION
+            ));
+        }
+        // Gotcha: Spotless's `ktlint("1.8.0")` crashes on every file with that release in `customRuleSets` (research/27 "ktlint 1.8").
+        if request.version.is_1_8() {
+            return Err(format!(
+                "compose-rules {} ('{jar}') is a ktlint 2.0.0 rule set, which ktlint 1.8.0 can't load: set ktlint-version to 2.0 \
+                 (`KtlintOptions.of(\"2.0.0\")`), or lint with the real ktlint and a compose-rules release for ktlint 1.x",
                 ktrs_compose::COMPOSE_RULES_VERSION
             ));
         }

@@ -1,6 +1,0 @@
-3:3	standard:statement-wrapping	auto	Missing newline after ';'
-5:3	standard:statement-wrapping	auto	Missing newline after ';'
-7:23	standard:statement-wrapping	auto	Missing newline after ';'
-3:2	standard:no-semi	auto	Unnecessary semicolon
-5:1	standard:no-semi	auto	Unnecessary semicolon
-7:20	standard:no-semi	auto	Unnecessary semicolon

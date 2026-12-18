@@ -1,3 +1,3 @@
 1:15	standard:string-template-indent	auto	Expected newline before multiline string template
-2:19	standard:string-template-indent	auto	Unexpected indent of raw string literal
-3:9	standard:string-template-indent	auto	Unexpected indent of raw string literal
+2:5	standard:string-template-indent	auto	Unexpected indent inside raw string literal. Expected: 4. Found: 14
+2:18	standard:string-template-indent	auto	Unexpected indent inside raw string literal. Expected: 4. Found: 14

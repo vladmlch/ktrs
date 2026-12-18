@@ -1,4 +1,4 @@
 rules=standard:no-unit-return
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoUnitReturnRuleTest.Given a function having a parameter of type Unit then do not return a lint error

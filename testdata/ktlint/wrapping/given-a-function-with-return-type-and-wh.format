@@ -1,0 +1,8 @@
+3:5	standard:wrapping	auto	No whitespace was expected before ','
+3:2	standard:wrapping	auto	A newline was expected before 'T : Comparable<T>'
+9:4	standard:wrapping	auto	No whitespace was expected before ','
+9:1	standard:wrapping	auto	A newline was expected before 'T : Comparable<T>'
+15:3	standard:wrapping	auto	No whitespace was expected before ','
+3:2	standard:indent	auto	Unexpected indentation (4) (should be 10)
+9:7	standard:indent	auto	Unexpected indentation (4) (should be 10)
+15:12	standard:indent	auto	Unexpected indentation (4) (should be 10)

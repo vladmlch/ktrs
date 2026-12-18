@@ -1,6 +1,5 @@
-ktlint=1.8
 rules=compose:content-slot-reused
 ec.compose_treat_as_composable_lambda=Potato
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=ContentSlotReusedCheckTest.errors when there is a slot being reused

@@ -1,4 +1,4 @@
 rules=standard:kdoc-wrapping,standard:parameter-list-wrapping
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=KdocWrappingRuleTest.Issue 2535 - Given a class with a KDoc on the primary constructor instead of on the class name

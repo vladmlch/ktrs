@@ -1,4 +1,4 @@
 rules=standard:function-literal,standard:max-line-length
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionLiteralRuleTest.Issue 2465 - Given a function literal without parameters and with an empty block then do not remove the arrow

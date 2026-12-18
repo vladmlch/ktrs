@@ -9,11 +9,17 @@ pub struct HtmlReporter {
     acc: JavaConcurrentHashMap<Vec<KtlintCliError>>,
     issue_count: usize,
     corrected_count: usize,
+    ktlint_1_8: bool,
 }
 
 impl HtmlReporter {
     pub fn new(out: Printer) -> HtmlReporter {
-        HtmlReporter { out, acc: JavaConcurrentHashMap::new(), issue_count: 0, corrected_count: 0 }
+        HtmlReporter { out, acc: JavaConcurrentHashMap::new(), issue_count: 0, corrected_count: 0, ktlint_1_8: false }
+    }
+
+    /// 1.8.0's reporter: no line break before `</style>`.
+    pub fn ktlint_1_8(self) -> HtmlReporter {
+        HtmlReporter { ktlint_1_8: true, ..self }
     }
 
     fn head(&mut self) {
@@ -29,7 +35,7 @@ impl HtmlReporter {
         out.print(&format!("}}{LINE_SEPARATOR}"));
         out.print(&format!("h3 {{{LINE_SEPARATOR}"));
         out.print(&format!("    font-size: 12pt;{LINE_SEPARATOR}"));
-        out.print("}");
+        out.print(if self.ktlint_1_8 { "}" } else { "}\n" }.replace('\n', LINE_SEPARATOR).as_str());
         out.print(&format!("</style>{LINE_SEPARATOR}"));
         out.println("</head>");
     }

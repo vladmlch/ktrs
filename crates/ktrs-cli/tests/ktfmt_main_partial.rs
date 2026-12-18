@@ -1,4 +1,4 @@
-//! Port of ktfmt's `cli/MainTest.kt` (v0.65), third part (from `--lines formats the selected file
+//! Port of ktfmt's `cli/MainTest.kt` (v0.65.1), third part (from `--lines formats the selected file
 //! statement`), in order: partial formatting.
 
 mod common;

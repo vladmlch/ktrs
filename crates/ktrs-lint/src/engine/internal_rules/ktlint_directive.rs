@@ -9,6 +9,7 @@ use ktrs_syntax::SyntaxKind::{
 };
 
 use crate::ast_node_extension::AstNodeExtension;
+use crate::editorconfig::KtlintVersion;
 use crate::engine::ktlint_suppression::{
     KTLINT_SUPPRESSION_ID_ALL_RULES, is_top_level, qualified_rule_id_string,
 };
@@ -80,23 +81,23 @@ impl KtLintDirective<'_> {
         None
     }
 
-    pub(super) fn should_be_promoted_to_parent_declaration(&self, ast: &Ast) -> bool {
+    pub(super) fn should_be_promoted_to_parent_declaration(&self, ast: &Ast, ktlint_version: KtlintVersion) -> bool {
         self.require_block_disable(ast);
         if should_be_converted_to_file_annotation(ast, self.node) {
-            return false;
+            false
+        } else if is_suppressible_declaration(ast, self.node) {
+            // 1.8 does not promote a directive without matching enable directive.
+            !self.has_matching_ktlint_enabled_directive(ast)
+                && !(ktlint_version.is_1_8() && self.find_matching_ktlint_enable_directive(ast).is_none())
+        } else {
+            self.surrounds_multiple_list_elements(ast)
         }
-        if is_suppressible_declaration(ast, self.node) {
-            // Matched by the declaration's next sibling, the directive belongs to that declaration only.
-            return self
-                .find_matching_ktlint_enable_directive(ast)
-                .is_some_and(|matching| {
-                    Some(matching)
-                        != ast.parent(self.node).and_then(|p| {
-                            ast.next_sibling_matching(p, |it| !ast.is_white_space(it))
-                        })
-                });
-        }
-        self.surrounds_multiple_list_elements(ast)
+    }
+
+    /// Matched by the declaration's next sibling, the directive belongs to that declaration only.
+    fn has_matching_ktlint_enabled_directive(&self, ast: &Ast) -> bool {
+        self.find_matching_ktlint_enable_directive(ast)
+            == ast.parent(self.node).and_then(|p| ast.next_sibling_matching(p, |it| !ast.is_white_space(it)))
     }
 
     fn surrounds_multiple_list_elements(&self, ast: &Ast) -> bool {

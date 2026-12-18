@@ -1,0 +1,3 @@
+/** @see Bar
+ */
+class Foo

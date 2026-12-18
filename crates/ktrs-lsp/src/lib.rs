@@ -40,7 +40,7 @@
 //! | `ktlint.version` | `1.8`, `2.0` | the ktlint release imitated (default: the build's, else 1.8) |
 //! | `ktlint.android`, `ktlint.experimental` | booleans | `ktlint_code_style = android_studio`, `ktlint_experimental = enabled` |
 //! | `ktlint.editorconfigOverrides` | object of `.editorconfig` properties | win over every `.editorconfig` |
-//! | `ktlint.ruleSets` | array of JAR paths | only compose-rules runs (natively); others are skipped with a warning |
+//! | `ktlint.ruleSets` | array of JAR paths | only compose-rules runs (natively, ktlint 2.0 only); others are skipped with a warning |
 //! | `ktlint.unfixableAsError` | boolean, default `false` | severity Error for non-autocorrectable errors |
 //!
 //! Editor settings win over the build's values key by key; `ktlint.ruleSets` and `ktlint.editorconfigOverrides`

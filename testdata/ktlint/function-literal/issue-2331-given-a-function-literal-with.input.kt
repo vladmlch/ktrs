@@ -1,1 +1,0 @@
-fun foo(block: () -> Unit): Unit = foo { -> block() }

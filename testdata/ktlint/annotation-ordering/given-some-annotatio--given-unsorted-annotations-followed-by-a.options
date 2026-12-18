@@ -1,0 +1,4 @@
+rules=standard:annotation-ordering,standard:annotation
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=AnnotationOrderRuleTest.Given some annotations on the same line.Given unsorted annotations followed by a non-annotation modifier then sort the annotations but keep the other modifiers unchanged

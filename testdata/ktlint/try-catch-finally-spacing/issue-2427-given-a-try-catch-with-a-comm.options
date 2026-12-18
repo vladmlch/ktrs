@@ -1,4 +1,4 @@
 rules=standard:try-catch-finally-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=TryCatchFinallySpacingRuleTest.Issue 2427 - Given a try-catch with a comment at an unexpected location

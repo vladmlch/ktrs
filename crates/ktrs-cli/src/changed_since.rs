@@ -74,7 +74,7 @@ impl ChangedFiles {
 
 /// Canonicalizes parent directories preserving the entry itself, so symlinked files can be identified
 /// without dereferencing to their target files.
-fn canonical_entry(path: &Path) -> Option<PathBuf> {
+pub(crate) fn canonical_entry(path: &Path) -> Option<PathBuf> {
     let file_name = path.file_name()?;
     let parent = path.parent().unwrap_or(Path::new(""));
     let parent = if parent.as_os_str().is_empty() {

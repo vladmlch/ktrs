@@ -103,8 +103,11 @@ fn only_the_compose_rules_jar_runs_natively() {
         .join(format!("../../tools/compose-rules/lib/ktlint-compose-{}-all.jar", ktrs_compose::COMPOSE_RULES_VERSION));
     if jar.is_file() {
         let code = "@Composable\nfun MyComposable() {\n    Text(\"x\")\n}\n";
-        assert!(!ktlint(&file, "", code).contains(":compose:"));
-        let response = ktlint(&file, &format!("ruleset={}\n", jar.display()), code);
+        assert!(!ktlint(&file, "ktlint-version=2.0\n", code).contains("\tcompose:"));
+        let response = ktlint(&file, &format!("ktlint-version=2.0\nruleset={}\n", jar.display()), code);
         assert!(response.contains("violation=2\t5\tcompose:"), "{response}");
+        // Spotless's `ktlint("1.8.0")` with this release in `customRuleSets` crashes in ktlint's class initializers.
+        let response = ktlint(&file, &format!("ruleset={}\n", jar.display()), code);
+        assert!(response.starts_with("status=error\n\ncompose-rules ") && response.contains("which ktlint 1.8.0 can't load"), "{response}");
     }
 }

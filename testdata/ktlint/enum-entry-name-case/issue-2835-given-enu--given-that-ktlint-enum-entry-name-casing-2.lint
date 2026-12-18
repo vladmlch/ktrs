@@ -1,1 +1,1 @@
-2:5	standard:enum-entry-name-case	manual	Enum entry name should be upper camel-case like "EnumEntry"
+2:5	standard:enum-entry-name-case	manual	Enum entry name should be upper camel-case like 'EnumEntry'

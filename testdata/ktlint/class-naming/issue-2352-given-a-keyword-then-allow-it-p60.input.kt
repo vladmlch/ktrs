@@ -1,1 +1,1 @@
-class `companion`
+class `reified`

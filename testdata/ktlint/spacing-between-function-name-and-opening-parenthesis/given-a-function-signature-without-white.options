@@ -1,4 +1,4 @@
 rules=standard:spacing-between-function-name-and-opening-parenthesis
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=SpacingBetweenFunctionNameAndOpeningParenthesisRuleTest.Given a function signature without whitespace between function name and opening parenthesis then do not reformat

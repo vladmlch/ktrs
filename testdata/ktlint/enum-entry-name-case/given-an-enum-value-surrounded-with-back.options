@@ -1,0 +1,4 @@
+rules=standard:enum-entry-name-case
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=EnumEntryNameCaseRuleTest.Given an enum value surrounded with backticks

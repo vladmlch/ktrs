@@ -6,7 +6,7 @@ use std::path::Path;
 use ktrs_lint::editorconfig::{
     CODE_STYLE_PROPERTY, END_OF_LINE_PROPERTY, EXPERIMENTAL_RULES_EXECUTION_PROPERTY, INDENT_SIZE_PROPERTY,
     INDENT_STYLE_PROPERTY, INSERT_FINAL_NEWLINE_PROPERTY, KTLINT_VERSION_PROPERTY, KtlintVersion, MAX_LINE_LENGTH_PROPERTY,
-    PropertyRef, RuleExecution, create_rule_execution_editor_config_property,
+    PropertyRef, RULE_EXECUTION_PROPERTY_TYPE, RuleExecution, create_rule_execution_editor_config_property,
     create_rule_set_execution_editor_config_property,
 };
 use ktrs_lint::{Code, EditorConfigDefaults, EditorConfigOverride, KtLintRuleEngine, RuleV2Provider};
@@ -36,8 +36,8 @@ fn property(name: &str, value: &str, providers: &[RuleV2Provider], property_pool
         return Some(p);
     }
     // `ktlint_<set>` / `ktlint_<set>_<rule>`: rule set ids have no '_', rule ids no ':'. Rule properties also start
-    // with `ktlint_`, but never take a RuleExecution value.
-    let rest = name.strip_prefix("ktlint_").filter(|_| matches!(value, "enabled" | "disabled"))?;
+    // with `ktlint_`, but never take a RuleExecution value (recorded as the constant: `ENABLED` since 2.0.0).
+    let rest = name.strip_prefix("ktlint_").filter(|_| RULE_EXECUTION_PROPERTY_TYPE.parse(Some(value)).into_parsed().is_some())?;
     Some(match rest.split_once('_') {
         None => create_rule_set_execution_editor_config_property(rest, RuleExecution::Enabled).into(),
         Some((set, rule)) => create_rule_execution_editor_config_property(&format!("{set}:{rule}"), RuleExecution::Enabled).into(),

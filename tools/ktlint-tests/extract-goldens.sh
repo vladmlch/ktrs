@@ -28,7 +28,7 @@ fetch net/bytebuddy/byte-buddy/1.18.3/byte-buddy-1.18.3.jar
 fetch com/google/jimfs/jimfs/1.3.1/jimfs-1.3.1.jar
 fetch com/google/guava/guava/33.4.8-jre/guava-33.4.8-jre.jar
 fetch com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar
-fetch org/jetbrains/kotlin/kotlin-reflect/2.4.10/kotlin-reflect-2.4.10.jar
+fetch org/jetbrains/kotlin/kotlin-reflect/2.5.0/kotlin-reflect-2.5.0.jar
 deps=("$jar" "$lib"/*.jar)
 
 rm -rf "$work"; mkdir -p "$work/src/test" "$work/src/rules" "$work/classes" "$work/cases"

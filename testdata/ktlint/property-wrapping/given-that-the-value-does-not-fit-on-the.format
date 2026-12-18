@@ -1,1 +1,1 @@
-2:50	standard:property-wrapping	auto	Missing newline before "TypeWithALongName(123)"
+2:50	standard:property-wrapping	auto	Missing newline before 'TypeWithALongName(123)'

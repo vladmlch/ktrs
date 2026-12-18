@@ -94,7 +94,7 @@ impl ComposeKtVisitor for ModifierReused {
                 }
             }
             for call_expression in reported {
-                emitter.report(ast, call_expression.node(), MODIFIER_SHOULD_BE_USED_ONCE_ONLY, false);
+                emitter.report(ast, call_expression.node(), MODIFIER_SHOULD_BE_USED_ONCE_ONLY, None);
             }
         }
     }

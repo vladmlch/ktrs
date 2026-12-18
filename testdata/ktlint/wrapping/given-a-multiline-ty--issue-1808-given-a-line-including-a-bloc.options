@@ -1,5 +1,5 @@
 rules=standard:wrapping,standard:max-line-length
 ec.max_line_length=42
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=WrappingRuleTest.Given a multiline type argument list.Issue 1808 - Given a line including a block with exact length of line maximum

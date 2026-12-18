@@ -1,4 +1,4 @@
 rules=standard:no-trailing-spaces
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=NoTrailingSpacesRuleTest.Given some statements followed by a trailing space then do return lint errors

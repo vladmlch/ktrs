@@ -8,7 +8,7 @@ use ktrs_syntax::SyntaxKind::{
 
 use crate::ast_node_edit::AstNodeEdit;
 use crate::ast_node_extension::{AstNodeExtension, AstNodeLines};
-use crate::editorconfig::{INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, PropertyRef};
+use crate::editorconfig::{INDENT_SIZE_PROPERTY, INDENT_STYLE_PROPERTY, KtlintVersion, PropertyRef};
 use crate::indent_config::IndentConfig;
 use crate::rule::{About, EditorConfig, Emit, RuleId, RuleV2, TokenSet};
 use crate::rules::STANDARD_RULE_ABOUT;
@@ -17,11 +17,12 @@ const VISITED_TYPES: TokenSet = TokenSet::create(&[BLOCK, CLASS_BODY, WHEN, SEMI
 
 pub struct StatementWrappingRule {
     indent_config: IndentConfig,
+    ktlint_version: KtlintVersion,
 }
 
 impl StatementWrappingRule {
     pub fn new() -> StatementWrappingRule {
-        StatementWrappingRule { indent_config: IndentConfig::default_indent_config() }
+        StatementWrappingRule { indent_config: IndentConfig::default_indent_config(), ktlint_version: KtlintVersion::default() }
     }
 }
 
@@ -50,6 +51,7 @@ impl RuleV2 for StatementWrappingRule {
 
     fn before_first_node(&mut self, editor_config: &EditorConfig) {
         self.indent_config = IndentConfig::new(editor_config.get(&INDENT_STYLE_PROPERTY), editor_config.get(&INDENT_SIZE_PROPERTY));
+        self.ktlint_version = KtlintVersion::of(editor_config);
     }
 
     fn before_visit_child_nodes(&mut self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
@@ -64,7 +66,8 @@ impl RuleV2 for StatementWrappingRule {
                 }
             }
             CLASS_BODY | WHEN => self.visit_block(ast, node, emit),
-            SEMICOLON => visit_semi_colon(ast, node, emit),
+            // 2.0.0 moved the semicolon check to `standard:semicolon`
+            SEMICOLON if self.ktlint_version.is_1_8() => visit_semi_colon(ast, node, emit),
             _ => {}
         }
     }
@@ -171,6 +174,7 @@ fn indent_as_parent(ast: &Ast, node: NodeId) -> String {
     ast.indent(ast.parent(node).expect("NullPointerException: parent!!"))
 }
 
+/// ktlint 1.8 only.
 fn visit_semi_colon(ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {
     let Some(previous_code_leaf) = ast.prev_code_leaf(node).map(|it| ast.last_child_leaf_or_self(it)) else { return };
     let Some(next_code_leaf) = ast.next_code_leaf(node).map(|it| ast.first_child_leaf_or_self(it)) else { return };

@@ -1,1 +1,1 @@
-fun `out`() = "foo"
+fun `internal`() = "foo"

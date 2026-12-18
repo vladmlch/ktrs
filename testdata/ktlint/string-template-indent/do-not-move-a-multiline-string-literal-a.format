@@ -1,2 +1,2 @@
-3:12	standard:string-template-indent	auto	Unexpected indent of raw string literal
-4:9	standard:string-template-indent	auto	Unexpected indent of raw string literal
+3:1	standard:string-template-indent	auto	Unexpected indent inside raw string literal. Expected: 8. Found: 11
+3:18	standard:string-template-indent	auto	Unexpected indent inside raw string literal. Expected: 8. Found: 11

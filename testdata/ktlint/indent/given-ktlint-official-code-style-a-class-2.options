@@ -1,5 +1,0 @@
-rules=standard:indent
-ec.ktlint_code_style=ktlint_official
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
-test=IndentationRuleTest.Given ktlint_official code style, a class with an explicit constructor and multiple super types entry

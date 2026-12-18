@@ -33,7 +33,7 @@ impl ComposeKtVisitor for Material2 {
             })
             .collect();
         for directive in imports {
-            emitter.report(ast, directive.node(), DISALLOWED_USAGE_OF_MATERIAL2, false);
+            emitter.report(ast, directive.node(), DISALLOWED_USAGE_OF_MATERIAL2, None);
         }
         let mut dot_qualified = find_all_children::<KtDotQualifiedExpression>(ast, file.node());
         if let Some(imps) = import_list {
@@ -49,7 +49,7 @@ impl ComposeKtVisitor for Material2 {
             .filter(|it| has_reference_to_m2(ast, *it, &m2, &allowed_fq_names))
             .collect();
         for reference in references {
-            emitter.report(ast, reference.node(), DISALLOWED_USAGE_OF_MATERIAL2, false);
+            emitter.report(ast, reference.node(), DISALLOWED_USAGE_OF_MATERIAL2, None);
         }
     }
 }

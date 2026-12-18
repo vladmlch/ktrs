@@ -1,4 +1,4 @@
 rules=standard:function-type-reference-spacing
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=FunctionTypeReferenceSpacingRuleTest.Given a function signature with whitespace after a non nullable type reference of an extension function then remove this whitespace

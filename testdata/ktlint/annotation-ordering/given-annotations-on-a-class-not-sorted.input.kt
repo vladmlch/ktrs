@@ -1,0 +1,3 @@
+@Beta
+@Alpha
+class Foo

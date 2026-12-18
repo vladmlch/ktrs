@@ -1,1 +1,1 @@
-fun `finally`() = "foo"
+fun `sealed`() = "foo"

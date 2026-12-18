@@ -176,7 +176,7 @@ impl ParameterListWrappingRule {
                     .and_then(|it| ast.prev_leaf(it))
                     .filter(|&it| ast.is_white_space_with_newline(it))
                 {
-                    emit(ast, ast.start_offset(child), error_message(ast, child), true).if_autocorrect_allowed(|| ast.remove(whitespace));
+                    emit(ast, ast.start_offset(child), error_message(ast, child, self.ktlint_version), true).if_autocorrect_allowed(|| ast.remove(whitespace));
                 }
             }
 
@@ -192,11 +192,11 @@ impl ParameterListWrappingRule {
                 } else if let Some(prev_leaf) = prev_leaf.filter(|&it| ast.is_white_space(it)) {
                     // The current child needs to be wrapped to a newline. The indent is purely based on the previous leaf;
                     // the indent rule, if enabled, runs after this rule and determines the final indentation.
-                    emit(ast, ast.start_offset(child), error_message(ast, child), true)
+                    emit(ast, ast.start_offset(child), error_message(ast, child, self.ktlint_version), true)
                         .if_autocorrect_allowed(|| ast.replace_text_with(prev_leaf, &intended_indent));
                 } else {
                     // Insert a new whitespace element in order to wrap the current child to a new line.
-                    emit(ast, ast.start_offset(child), error_message(ast, child), true).if_autocorrect_allowed(|| {
+                    emit(ast, ast.start_offset(child), error_message(ast, child, self.ktlint_version), true).if_autocorrect_allowed(|| {
                         if let Some(parent) = ast.parent(child) {
                             let white_space = ast.new_leaf(WHITE_SPACE, &intended_indent);
                             ast.add_child(parent, white_space, Some(child));
@@ -279,11 +279,13 @@ fn is_preceded_by_comment(ast: &Ast, node: NodeId) -> bool {
         .is_some_and(|it| ast.is_part_of_comment(it))
 }
 
-fn error_message(ast: &Ast, node: NodeId) -> &'static str {
-    match ast.element_type(node) {
-        LPAR => "Unnecessary newline before \"(\"",
-        VALUE_PARAMETER => "Parameter should start on a newline",
-        RPAR => "Missing newline before \")\"",
+fn error_message(ast: &Ast, node: NodeId, version: KtlintVersion) -> &'static str {
+    match (ast.element_type(node), version.is_1_8()) {
+        (LPAR, true) => "Unnecessary newline before \"(\"",
+        (LPAR, false) => "Unnecessary newline before '('",
+        (VALUE_PARAMETER, _) => "Parameter should start on a newline",
+        (RPAR, true) => "Missing newline before \")\"",
+        (RPAR, false) => "Missing newline before ')'",
         _ => panic!("UnsupportedOperationException"),
     }
 }

@@ -42,19 +42,13 @@ fn is_followed_by(ast: &Ast, node: NodeId, call_expression_name: &str) -> bool {
 /// but rejects `for (\nfoo in listOf(...)\n) {`.
 pub(super) fn is_part_of_for_loop_condition_with_multiline_expression(ast: &Ast, n: NodeId) -> bool {
     let Some(parent) = ast.parent(n).filter(|&it| ast.element_type(it) == FOR) else { return false };
-    if ast.element_type(n) != LPAR {
+    if ast.element_type(n) == LPAR {
+        ast.next_sibling_matching(n, |it| ast.element_type(it) == RPAR || ast.is_white_space_with_newline(Some(it)))
+            .is_some_and(|it| ast.element_type(it) == RPAR)
+    } else {
         let lpar = ast.find_child_by_type(parent, LPAR).expect("NullPointerException: findChildByType(LPAR)!!");
-        return is_part_of_for_loop_condition_with_multiline_expression(ast, lpar);
+        is_part_of_for_loop_condition_with_multiline_expression(ast, lpar)
     }
-
-    let mut node = Some(n);
-    while let Some(x) = node.filter(|&x| ast.element_type(x) != RPAR) {
-        if ast.is_white_space_with_newline(x) {
-            return false;
-        }
-        node = ast.next_sibling(x);
-    }
-    true
 }
 
 impl WrappingRule {

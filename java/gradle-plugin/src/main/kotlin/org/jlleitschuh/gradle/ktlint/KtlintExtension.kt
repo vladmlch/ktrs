@@ -16,7 +16,7 @@ import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 
 /**
  * ktlint-gradle 14.2.0's `ktlint { }` extension. `version` takes "1.8.0" (the default) or
- * "2.0.0-ALPHA-4"; `android` and `enableExperimentalRules` are accepted and, as upstream with
+ * "2.0.0"; `android` and `enableExperimentalRules` are accepted and, as upstream with
  * ktlint 1.x, have no effect (use `ktlint_code_style` / `ktlint_experimental` in `.editorconfig`).
  *
  * @param filterTargetApplier When [KtlintExtension.filter] is called, this function is executed.
@@ -32,7 +32,7 @@ internal constructor(
     public val reporterExtension: ReporterExtension =
         objectFactory.newInstance(ReporterExtension::class.java)
 
-    /** The version of KtLint to use: "1.8.0" or "2.0.0-ALPHA-4". */
+    /** The version of KtLint to use: "1.8.0" or "2.0.0". */
     public val version: Property<String> =
         objectFactory.property(String::class.java).value(DEFAULT_KTLINT_VERSION)
 

@@ -1,0 +1,4 @@
+rules=standard:kdoc-delimiter
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=KdocDelimiterRuleTest.Given an empty line inside a multi-line KDoc comment.Given consecutive empty lines between tags then do reformat but keep one blank line

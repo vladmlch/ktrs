@@ -1,5 +1,4 @@
-ktlint=1.8
 rules=compose:defaults-visibility
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=DefaultsVisibilityCheckTest.passes when defaults object has reduced visibility but file is suppressed

@@ -1,1 +1,1 @@
-class `vararg`
+class `protected`

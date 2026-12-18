@@ -1,5 +1,5 @@
+4:8	standard:kdoc-wrapping	auto	A KDoc comment may not be followed by any other element on that same line
+4:8	standard:parameter-list-wrapping	manual	Parameter list should not be preceded by a comment
 2:1	standard:indent	auto	Unexpected indentation (4) (should be 0)
 3:1	standard:indent	auto	Unexpected indentation (5) (should be 1)
 4:1	standard:indent	auto	Unexpected indentation (5) (should be 1)
-4:8	standard:kdoc-wrapping	auto	A KDoc comment may not be followed by any other element on that same line
-4:8	standard:parameter-list-wrapping	manual	Parameter list should not be preceded by a comment

@@ -7,7 +7,7 @@ plugins {
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     configure<KtlintExtension> {
-        version.set("2.0.0-ALPHA-4")
+        version.set("2.0.0")
         android.set(true)
         additionalEditorconfig.set(mapOf("max_line_length" to "120"))
     }

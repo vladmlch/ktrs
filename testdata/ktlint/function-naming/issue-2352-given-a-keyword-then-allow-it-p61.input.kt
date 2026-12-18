@@ -1,1 +1,1 @@
-fun `sealed`() = "foo"
+fun `companion`() = "foo"

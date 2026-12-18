@@ -102,7 +102,7 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
 name = "kt-syntax"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "ktrs-lexer",
  "ktrs-parser",
@@ -112,7 +112,7 @@ dependencies = [
 
 [[package]]
 name = "ktrs"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "ktrs-cli",
  "mimalloc",
@@ -120,7 +120,7 @@ dependencies = [
 
 [[package]]
 name = "ktrs-ast"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "ktrs-parser",
  "ktrs-psi",
@@ -130,7 +130,7 @@ dependencies = [
 
 [[package]]
 name = "ktrs-cli"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "ktrs-compose",
  "ktrs-editorconfig",
@@ -147,7 +147,7 @@ dependencies = [
 
 [[package]]
 name = "ktrs-compose"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "ktrs-ast",
  "ktrs-editorconfig",
@@ -160,7 +160,7 @@ dependencies = [
 
 [[package]]
 name = "ktrs-detekt"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "ktrs-editorconfig",
  "ktrs-lint",
@@ -174,14 +174,14 @@ dependencies = [
 
 [[package]]
 name = "ktrs-editorconfig"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "regex",
 ]
 
 [[package]]
 name = "ktrs-fmt"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "ec4rs",
  "expect-test",
@@ -194,7 +194,7 @@ dependencies = [
 
 [[package]]
 name = "ktrs-lexer"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "expect-test",
  "ktrs-syntax",
@@ -202,7 +202,7 @@ dependencies = [
 
 [[package]]
 name = "ktrs-lint"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "ktrs-ast",
  "ktrs-editorconfig",
@@ -215,7 +215,7 @@ dependencies = [
 
 [[package]]
 name = "ktrs-lsp"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "crossbeam-channel",
  "ktrs-compose",
@@ -232,7 +232,7 @@ dependencies = [
 
 [[package]]
 name = "ktrs-parser"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "expect-test",
  "ktrs-lexer",
@@ -242,7 +242,7 @@ dependencies = [
 
 [[package]]
 name = "ktrs-project"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "ktrs-parser",
  "ktrs-psi",
@@ -251,7 +251,7 @@ dependencies = [
 
 [[package]]
 name = "ktrs-psi"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "expect-test",
  "ktrs-parser",
@@ -260,14 +260,14 @@ dependencies = [
 
 [[package]]
 name = "ktrs-syntax"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "text-size",
 ]
 
 [[package]]
 name = "ktrs-wasm"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "ktrs-fmt",
 ]
@@ -519,7 +519,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.5.1"
+version = "0.5.3"
 dependencies = [
  "ktrs-detekt",
  "ktrs-fmt",

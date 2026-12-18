@@ -1,1 +1,1 @@
-class `contract`
+class `finally`

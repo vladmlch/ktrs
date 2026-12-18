@@ -27,7 +27,7 @@ impl ComposeKtVisitor for ParameterNaming {
             .map(|(it, _)| it)
             .collect();
         for error in errors {
-            emitter.report(ast, error.node(), LAMBDA_PARAMETERS_IN_PRESENT_TENSE, false);
+            emitter.report(ast, error.node(), LAMBDA_PARAMETERS_IN_PRESENT_TENSE, None);
         }
     }
 }

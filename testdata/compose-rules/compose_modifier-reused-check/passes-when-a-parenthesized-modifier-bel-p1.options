@@ -1,0 +1,4 @@
+rules=compose:modifier-reused-check
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
+test=ModifierReusedCheckTest.passes when a parenthesized modifier belongs to a lambda[1]

@@ -1,6 +1,5 @@
-ktlint=1.8
 rules=compose:param-order-check
 ec.compose_treat_as_lambda=LambdaType
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=ParameterOrderCheckTest.no errors when ordering is correct

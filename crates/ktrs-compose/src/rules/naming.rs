@@ -38,10 +38,10 @@ impl ComposeKtVisitor for Naming {
                 if is_allowed {
                     return;
                 }
-                emitter.report(ast, function.node(), COMPOSABLES_THAT_RETURN_RESULTS_SHOULD_BE_LOWERCASE, false);
+                emitter.report(ast, function.node(), COMPOSABLES_THAT_RETURN_RESULTS_SHOULD_BE_LOWERCASE, None);
             }
         } else if first_letter.is_some_and(char::is_lowercase) && !has_receiver_type(ast, function) {
-            emitter.report(ast, function.node(), COMPOSABLES_THAT_DO_NOT_RETURN_RESULTS_SHOULD_BE_CAPITALIZED, false);
+            emitter.report(ast, function.node(), COMPOSABLES_THAT_DO_NOT_RETURN_RESULTS_SHOULD_BE_CAPITALIZED, None);
         }
     }
 }

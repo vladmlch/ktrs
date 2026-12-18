@@ -1,0 +1,5 @@
+rules=standard:indent
+ec.ktlint_indent_explicit_constructor=true
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
+test=IndentationRuleTest.Issue 1916, issue 2115 - Given a class declaration with an annotation before the constructor keyword.Issue 1916, issue 2115 - Given indent explicit constructor is enabled

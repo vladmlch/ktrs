@@ -1,4 +1,4 @@
 rules=standard:blank-line-before-file-annotation,standard:no-consecutive-blank-lines
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=BlankLineBeforeFileAnnotationTest.Given a copyright comment and file annotation separated by exactly one blank line then do not insert another blank line in between

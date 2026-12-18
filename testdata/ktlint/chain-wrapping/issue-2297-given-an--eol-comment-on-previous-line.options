@@ -1,4 +1,4 @@
 rules=standard:chain-wrapping,standard:multiline-expression-wrapping
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=ChainWrappingRuleTest.Issue 2297 - Given an && starting on new line should not result in malformed AST which causes NPE in multiline-expression rule.EOL comment on previous line

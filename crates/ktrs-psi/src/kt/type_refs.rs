@@ -60,6 +60,12 @@ impl KtIntersectionType {
     }
 }
 
+impl KtUnionType {
+    pub fn types(&self) -> Vec<KtTypeReference> {
+        self.get_stub_or_psi_children(TYPE_REFERENCE)
+    }
+}
+
 impl KtTypeArgumentList {
     pub fn arguments(&self) -> Vec<KtTypeProjection> {
         self.get_stub_or_psi_children(TYPE_PROJECTION)

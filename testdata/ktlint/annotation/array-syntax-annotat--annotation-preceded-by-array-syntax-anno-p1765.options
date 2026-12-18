@@ -1,4 +1,4 @@
 rules=standard:annotation
-ec.ktlint_experimental=enabled
-ec.ktlint_standard=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_standard=ENABLED
 test=AnnotationRuleTest.Array syntax annotations, Issue #1765.annotation preceded by array syntax annotation[1765]

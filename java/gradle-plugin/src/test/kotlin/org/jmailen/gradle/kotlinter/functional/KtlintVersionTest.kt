@@ -42,8 +42,8 @@ internal class KtlintVersionTest : WithGradleTest.Kotlin() {
     }
 
     @Test
-    fun `lintKotlinMain succeeds with ktlint 2_0_0-ALPHA-4`() {
-        buildFile(ktlintVersion = "2.0.0-ALPHA-4")
+    fun `lintKotlinMain succeeds with ktlint 2_0_0`() {
+        buildFile(ktlintVersion = "2.0.0")
 
         build("lintKotlinMain").apply { assertEquals(SUCCESS, task(":lintKotlinMain")?.outcome) }
     }
@@ -54,13 +54,13 @@ internal class KtlintVersionTest : WithGradleTest.Kotlin() {
         build("lintKotlinMain").apply { assertEquals(SUCCESS, task(":lintKotlinMain")?.outcome) }
         build("lintKotlinMain").apply { assertEquals(UP_TO_DATE, task(":lintKotlinMain")?.outcome) }
 
-        buildFile(ktlintVersion = "2.0.0-ALPHA-4")
+        buildFile(ktlintVersion = "2.0.0")
         build("lintKotlinMain").apply { assertEquals(SUCCESS, task(":lintKotlinMain")?.outcome) }
         build("lintKotlinMain").apply { assertEquals(UP_TO_DATE, task(":lintKotlinMain")?.outcome) }
     }
 
     private fun assertUnsupportedVersionMessage(output: String) {
-        assertTrue(output.contains("ktrs runs ktlint 1.8.0 or 2.0.0-ALPHA-4, not ktlint 1.5.0"))
+        assertTrue(output.contains("ktrs runs ktlint 1.8.0 or 2.0.0, not ktlint 1.5.0"))
         assertTrue(output.contains("set `kotlinter { ktlintVersion }` to one of them"))
     }
 

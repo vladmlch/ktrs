@@ -1,2 +1,2 @@
-2:12	standard:wrapping	auto	Missing newline after "("
-6:20	standard:wrapping	auto	Missing newline before ")"
+2:12	standard:wrapping	auto	Missing newline after '('
+6:20	standard:wrapping	auto	Missing newline before ')'

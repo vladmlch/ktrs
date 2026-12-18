@@ -1,0 +1,2 @@
+1:10	standard:kdoc-delimiter	auto	Expected a single space before '*/' in a single-line KDoc comment
+1:9	standard:kdoc-delimiter	auto	Unexpected '*' before closing delimiter '*/' in a single-line KDoc comment

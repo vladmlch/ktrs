@@ -1,1 +1,1 @@
-class `inline`
+class `value`

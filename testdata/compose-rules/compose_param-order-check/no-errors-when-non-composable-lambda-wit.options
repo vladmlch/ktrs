@@ -1,5 +1,4 @@
-ktlint=1.8
 rules=compose:param-order-check
-ec.ktlint_experimental=enabled
-ec.ktlint_compose=enabled
+ec.ktlint_experimental=ENABLED
+ec.ktlint_compose=ENABLED
 test=ParameterOrderCheckTest.no errors when non-composable lambda with default value comes before required params - issue 416

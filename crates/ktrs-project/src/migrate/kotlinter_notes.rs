@@ -37,7 +37,7 @@ pub(crate) fn check_ktlint_version(s: &Script, notes: &mut Notes) {
             }
             if let Some(v) = s.plain_str(i + 2).filter(|v| !VERSIONS_2_0_AND_1_8.contains(v)) {
                 notes.gradle(format!(
-                    "kotlinter {{ ktlintVersion = \"{v}\" }}: the kotlinter drop-in runs only 1.8.0 or 2.0.0-ALPHA-4; pick one"
+                    "kotlinter {{ ktlintVersion = \"{v}\" }}: the kotlinter drop-in runs only 1.8.0 or 2.0.0; pick one"
                 ));
             }
         }

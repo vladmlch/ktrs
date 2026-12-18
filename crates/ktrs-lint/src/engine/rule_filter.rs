@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use crate::editorconfig::{
     ALL_RULES_EXECUTION_PROPERTY, CODE_STYLE_PROPERTY, CodeStyleValue,
-    EXPERIMENTAL_RULES_EXECUTION_PROPERTY, EditorConfig, RULE_EXECUTION_PROPERTY_TYPE,
+    EXPERIMENTAL_RULES_EXECUTION_PROPERTY, EditorConfig, KtlintVersion, RULE_EXECUTION_PROPERTY_TYPE,
     RuleExecution, rule_execution_property_name, rule_set_execution_property_name,
 };
 use crate::engine::internal_rules::{KTLINT_SUPPRESSION_RULE_ID, ktlint_suppression_rule_provider};
@@ -134,7 +134,9 @@ impl RuleFilter for RuleExecutionRuleFilter<'_> {
         if self.disable_ktlint_entirely() {
             return Vec::new();
         }
+        let version = KtlintVersion::of(self.editor_config);
         let rule_execution_filter = RuleExecutionFilter {
+            version,
             rule_execution_properties: self.rule_execution_properties(&rule_providers),
             code_style_value: self.editor_config.get(&CODE_STYLE_PROPERTY),
             warnings: &self.warnings,
@@ -148,6 +150,7 @@ impl RuleFilter for RuleExecutionRuleFilter<'_> {
 
 /// The rule execution properties of the `.editorconfig` (no `EditorConfigProperty` exists for them).
 struct RuleExecutionFilter<'a> {
+    version: KtlintVersion,
     rule_execution_properties: HashMap<String, Option<RuleExecution>>,
     code_style_value: CodeStyleValue,
     warnings: &'a RefCell<Vec<String>>,
@@ -173,13 +176,26 @@ impl RuleExecutionFilter<'_> {
     }
 
     fn is_rule_conditionally_enabled(&self, rule: &dyn RuleV2) -> bool {
-        if rule.is_experimental() && rule.is_official_code_style() {
+        // The 1.5 Rule.Experimental markers predate these rules becoming stable.
+        // KdocWrappingRule is distinct from KdocRule and was already stable.
+        let experimental = rule.is_experimental()
+            || (self.version.is_1_5()
+                && matches!(
+                    rule.rule_id().value(),
+                    "standard:kdoc"
+                        | "standard:blank-line-between-when-conditions"
+                        | "standard:square-brackets-spacing"
+                        | "standard:when-entry-bracing"
+                ));
+        if experimental && rule.is_official_code_style() {
             self.is_experimental_enabled(rule) && self.is_official_code_style_enabled(rule)
-        } else if rule.is_experimental() {
+        } else if experimental {
             self.is_experimental_enabled(rule)
         } else if rule.is_official_code_style() {
             self.is_official_code_style_enabled(rule)
-        } else if rule.is_only_when_enabled_in_editorconfig() {
+        } else if rule.is_only_when_enabled_in_editorconfig()
+            && !(self.version.is_1_5() && rule.rule_id().value() == "standard:no-unused-imports")
+        {
             self.rule_execution(&rule_execution_property_name(rule.rule_id().value()))
                 == Some(RuleExecution::Disabled)
         } else {

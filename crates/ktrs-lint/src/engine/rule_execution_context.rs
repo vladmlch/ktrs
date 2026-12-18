@@ -1,6 +1,6 @@
 //! Port of ktlint-rule-engine `internal/RuleExecutionContext.kt`: the parsed file, its `.editorconfig`
 //! and enabled rules. Each group of rules (`RuleProviderSorter`) traverses the whole tree before the next
-//! (`traversal.rs`); in 1.8 mode each rule does (`rule_major.rs`).
+//! (`traversal.rs`); in 1.x mode each rule does (`rule_major.rs`).
 
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -79,7 +79,7 @@ impl RuleExecutionContext<'_> {
         lint_mode: bool,
         emit_and_approve: &mut EmitAndApprove<'_>,
     ) -> Result<(), KtLintRuleException> {
-        if self.setup.ktlint_version.is_1_8() {
+        if self.setup.ktlint_version.is_1_x() {
             for rule in grouped_rules.into_iter().flatten() {
                 self.execute_rule_1_8(rule, lint_mode, emit_and_approve)?;
             }

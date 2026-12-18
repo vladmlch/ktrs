@@ -282,11 +282,11 @@ fn create_suppression_hint_from_annotations(ast: &Ast, n: NodeId, ktlint_version
     Some(SuppressionHint { range, disabled_rule_ids })
 }
 
-/// `suppressionRange()`: 2.0.0 includes the owner's end offset, 1.8 stopped before it.
+/// `suppressionRange()`: 2.0.0 includes the owner's end offset, 1.x stopped before it.
 fn suppression_range(ast: &Ast, n: NodeId, ktlint_version: KtlintVersion) -> Option<(i64, i64)> {
     let owner = ast.parent_matching(n, |it| is_kt_annotated(ast, it))?;
     let (start, end) = text_range(ast, owner);
-    Some((start as i64, end as i64 - i64::from(ktlint_version.is_1_8())))
+    Some((start as i64, end as i64 - i64::from(ktlint_version.is_1_x())))
 }
 
 fn start_offset(ast: &Ast, n: NodeId) -> i64 {

@@ -176,3 +176,102 @@ fn help_and_code_style_errors_use_legacy_options() {
         "{invalid:?}"
     );
 }
+
+#[test]
+fn activation_15_unused_imports_and_bracket_spacing() {
+    let brackets = "val a = listOf(1, 2)[ 0 ]\n";
+    let imports = "import kotlin.math.abs\n\nval a = 1\n";
+    let p = Project::new(
+        "activation15",
+        &[
+            (".editorconfig", EC),
+            ("A.kt", imports),
+            ("B.kt", brackets),
+            (
+                "override/.editorconfig",
+                "[*.kt]\nktlint_standard_no-unused-imports = disabled\nktlint_standard_square-brackets-spacing = enabled\n",
+            ),
+            ("override/A.kt", imports),
+            ("override/B.kt", brackets),
+        ],
+    );
+    let check = |file: &str| p.run(&[V15, "--log-level=none", "--reporter=json", file]);
+    let unused = check("A.kt");
+    assert_eq!(unused.exit_code, 1, "{unused:?}");
+    assert!(
+        unused.out.contains("standard:no-unused-imports"),
+        "{unused:?}"
+    );
+    check("B.kt").assert_normal_exit_code();
+    check("override/A.kt").assert_normal_exit_code();
+    let active = check("override/B.kt");
+    assert_eq!(
+        active
+            .out
+            .matches("standard:square-brackets-spacing")
+            .count(),
+        2,
+        "{active:?}"
+    );
+    p.run(&[V15, "-F", "B.kt", "override/B.kt"])
+        .assert_normal_exit_code();
+    assert_eq!(p.read("B.kt"), brackets);
+    assert_eq!(p.read("override/B.kt"), "val a = listOf(1, 2)[0]\n");
+}
+
+#[test]
+fn suppression_15_uses_the_loaded_ids_and_excludes_the_owner_end() {
+    let p = Project::new(
+        "suppression15",
+        &[
+            (".editorconfig", EC),
+            (
+                "A.kt",
+                "@Suppress(\"ktlint:standard:then-spacing\")\nval a = 1\n",
+            ),
+            (
+                "B.kt",
+                "@Suppress(\"ktlint:standard:no-trailing-spaces\")\nval a = 1 \n",
+            ),
+            ("C.kt", "@Suppress(\"ktlint:op-spacing\")\nval a=1\n"),
+        ],
+    );
+    let check = |file: &str| p.run(&[V15, "--log-level=none", "--reporter=json", file]);
+    let unknown = check("A.kt");
+    assert!(
+        unknown.out.contains(
+            "Ktlint rule with id 'ktlint:standard:then-spacing' is unknown or not loaded"
+        ),
+        "{unknown:?}"
+    );
+    let boundary = check("B.kt");
+    assert!(
+        boundary.out.contains("standard:no-trailing-spaces"),
+        "{boundary:?}"
+    );
+    let alias = check("C.kt");
+    assert!(
+        alias
+            .out
+            .contains("Identifier to suppress ktlint rule must be fully qualified"),
+        "{alias:?}"
+    );
+    assert!(!alias.out.contains("standard:op-spacing"), "{alias:?}");
+}
+
+#[test]
+fn required_wrapping_dependency_is_enforced_in_15() {
+    let ec = format!("{EC}ktlint_standard_wrapping = disabled\n");
+    let p = Project::new(
+        "required15",
+        &[(".editorconfig", &ec), ("X.kt", "val x = 1\n")],
+    );
+    let run = p.run(&[V15, "X.kt"]);
+    assert_eq!(run.exit_code, 1, "{run:?}");
+    for site in ["call", "declaration"] {
+        let detail = format!(
+            "Rule with id 'RuleId(value=standard:trailing-comma-on-{site}-site)' requires rule with id 'RuleId(value=standard:wrapping)' to be loaded"
+        );
+        assert!(run.err.contains(&detail), "{run:?}");
+    }
+}

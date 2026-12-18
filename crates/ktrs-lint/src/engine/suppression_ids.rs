@@ -6,12 +6,12 @@ use crate::rule::RuleSetId;
 
 pub(crate) const ALL_KTLINT_RULES_SUPPRESSION_ID: &str = "ktlint:suppress-all-rules";
 
-/// 1.8 prefixes an id without rule set with `standard:` (backwards compatibility); 2.0 takes it as is.
+/// 1.x prefixes an id without rule set with `standard:` (backwards compatibility); 2.0 takes it as is.
 pub(crate) fn find_rule_suppression_ids(value: &str, ktlint_version: KtlintVersion) -> Vec<String> {
     if value == "ktlint" {
         vec![ALL_KTLINT_RULES_SUPPRESSION_ID.to_owned()]
     } else if let Some(rule_id) = value.strip_prefix("ktlint:") {
-        if ktlint_version.is_1_8() {
+        if ktlint_version.is_1_x() {
             vec![prefix_with_standard_rule_set_id_when_missing(rule_id)]
         } else {
             vec![rule_id.to_owned()]
@@ -24,7 +24,7 @@ pub(crate) fn find_rule_suppression_ids(value: &str, ktlint_version: KtlintVersi
     }
 }
 
-/// 1.8 `RuleId.prefixWithStandardRuleSetIdWhenMissing(id)`.
+/// 1.x `RuleId.prefixWithStandardRuleSetIdWhenMissing(id)`.
 pub(crate) fn prefix_with_standard_rule_set_id_when_missing(id: &str) -> String {
     if id.contains(':') {
         id.to_owned()

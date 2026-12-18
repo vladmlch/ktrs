@@ -59,10 +59,10 @@ impl VisitorProvider {
         VisitorProvider::for_version(rule_providers, KtlintVersion::V2_0)
     }
 
-    /// With that release's sorter: 1.8 honours the rules' `VisitorModifier`s and has no groups (one list).
+    /// With that release's sorter: 1.x honours the rules' `VisitorModifier`s and has no groups (one list).
     pub fn for_version(rule_providers: &[RuleV2Provider], ktlint_version: KtlintVersion) -> VisitorProvider {
         VisitorProvider {
-            rule_providers_grouped_and_sorted: if !ktlint_version.is_1_8() {
+            rule_providers_grouped_and_sorted: if !ktlint_version.is_1_x() {
                 get_grouped_and_sorted_rule_providers(rule_providers)
             } else if rule_providers.is_empty() {
                 Vec::new()

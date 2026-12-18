@@ -24,7 +24,7 @@ pub(crate) struct RuleSetup {
     pub(crate) visitor_provider: VisitorProvider,
     /// One dispatch table for every 2.0 visitor group, in traversal order.
     pub(crate) dispatch: Vec<RuleDispatch>,
-    /// 1.8's `RunAfterRuleFilter` failed: the `IllegalStateException` message every file then throws.
+    /// 1.x's `RunAfterRuleFilter` failed: the `IllegalStateException` message every file then throws.
     pub(crate) rule_filter_error: Option<String>,
     /// `RuleExecutionRuleFilter`'s WARNs, which upstream logs for every file.
     pub(crate) rule_filter_warnings: Vec<String>,
@@ -65,7 +65,7 @@ impl RuleSetupCache {
         );
         let rule_filter_warnings = rule_execution_rule_filter.into_warnings();
         let mut rule_filter_error = None;
-        if ktlint_version.is_1_8() {
+        if ktlint_version.is_1_x() {
             match run_after_rule_filter(rule_providers) {
                 Ok(filtered) => rule_providers = filtered,
                 Err(message) => {
@@ -75,7 +75,7 @@ impl RuleSetupCache {
             }
         }
         let visitor_provider = VisitorProvider::for_version(&rule_providers, ktlint_version);
-        let dispatch = if ktlint_version.is_1_8() {
+        let dispatch = if ktlint_version.is_1_x() {
             Vec::new() // Legacy traversal is rule-major and does not index groups.
         } else {
             visitor_provider.rules().iter()

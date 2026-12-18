@@ -225,7 +225,7 @@ pub use wrapping_rule::WrappingRule;
 
 use std::sync::LazyLock;
 
-use crate::editorconfig::KtlintVersion::{V1_8, V2_0};
+use crate::editorconfig::KtlintVersion::{V1_5, V1_8, V2_0};
 use crate::rule::{About, RuleV2};
 use crate::rule_provider::RuleV2Provider;
 
@@ -236,8 +236,7 @@ pub const STANDARD_RULE_ABOUT: About = About {
     issue_tracker_url: "https://github.com/ktlint/ktlint/issues",
 };
 
-/// The ported slice of `StandardRuleSetProvider().getRuleProviders()`, in its order, plus the rules that only
-/// ktlint 1.8's rule set has (`only_in(V1_8)`; the 2.0 counterparts are `only_in(V2_0)`). Built once per process:
+/// Standard providers across releases, filtered per file by `rule_providers_in`. Built once per process:
 /// each `RuleV2Provider::new` instantiates its rule for the metadata, so callers clone the cached list.
 pub fn standard_rule_providers() -> Vec<RuleV2Provider> {
     STANDARD_RULE_PROVIDERS.clone()
@@ -254,7 +253,7 @@ fn standard_rule_providers_list() -> Vec<RuleV2Provider> {
         RuleV2Provider::new(|| Box::new(BackingPropertyNamingRule::new()) as Box<dyn RuleV2>),
         RuleV2Provider::new(|| Box::new(BinaryExpressionWrappingRule::new())),
         RuleV2Provider::new(|| Box::new(BlankLineBeforeDeclarationRule::default())).only_in(V2_0),
-        RuleV2Provider::new(|| Box::new(BlankLineBeforeDeclarationRule::ktlint_1_8())).only_in(V1_8),
+        RuleV2Provider::new(|| Box::new(BlankLineBeforeDeclarationRule::ktlint_1_8())).only_in_versions(&[V1_5, V1_8]),
         RuleV2Provider::new(|| Box::new(BlankLineBeforeFileAnnotation::default())).only_in(V2_0),
         RuleV2Provider::new(|| Box::new(BlankLineBeforeImports::default())).only_in(V2_0),
         RuleV2Provider::new(|| Box::new(BlankLineBeforePackage::default())).only_in(V2_0),
@@ -267,14 +266,14 @@ fn standard_rule_providers_list() -> Vec<RuleV2Provider> {
         RuleV2Provider::new(|| Box::new(ClassSignatureRule::new())),
         RuleV2Provider::new(|| Box::new(CommentSpacingRule)),
         RuleV2Provider::new(|| Box::new(CommentWrappingRule)),
-        RuleV2Provider::new(|| Box::new(ConditionWrappingRule)).only_in(V1_8),
+        RuleV2Provider::new(|| Box::new(ConditionWrappingRule)).only_in_versions(&[V1_5, V1_8]),
         RuleV2Provider::new(|| Box::new(ContextParameterListWrappingRule::new())).only_in(V2_0),
         RuleV2Provider::new(|| Box::new(ContextParameterListWrappingRule::context_receiver_list_wrapping())).only_in(V1_8),
         RuleV2Provider::new(|| Box::new(ContextReceiverWrappingRule::new())),
-        RuleV2Provider::new(|| Box::new(DiscouragedCommentLocationRule)).only_in(V1_8),
+        RuleV2Provider::new(|| Box::new(DiscouragedCommentLocationRule)).only_in_versions(&[V1_5, V1_8]),
         RuleV2Provider::new(|| Box::new(EnumEntryNameCaseRule::default())),
         RuleV2Provider::new(|| Box::new(EnumWrappingRule::new())),
-        RuleV2Provider::new(|| Box::new(ExpressionOperandWrappingRule::new())),
+        RuleV2Provider::new(|| Box::new(ExpressionOperandWrappingRule::new())).only_in_versions(&[V1_8, V2_0]),
         RuleV2Provider::new(|| Box::new(FilenameRule::default())),
         RuleV2Provider::new(|| Box::new(FinalNewlineRule::new())),
         RuleV2Provider::new(|| Box::new(FunKeywordSpacingRule)),
@@ -295,8 +294,10 @@ fn standard_rule_providers_list() -> Vec<RuleV2Provider> {
         RuleV2Provider::new(|| Box::new(KdocWrappingRule)),
         RuleV2Provider::new(|| Box::new(LambdaReturnRule)).only_in(V2_0),
         RuleV2Provider::new(|| Box::new(MaxLineLengthRule::new())),
-        RuleV2Provider::new(|| Box::new(MixedConditionOperatorsRule)),
-        RuleV2Provider::new(|| Box::new(ModifierListSpacingRule::new())),
+        // In 1.5 this had the same id as ConditionWrappingRule; first registration wins.
+        RuleV2Provider::new(|| Box::new(MixedConditionOperatorsRule)).only_in_versions(&[V1_8, V2_0]),
+        // 1.5 has no run-after edges to annotation and modifier-order on this rule.
+        RuleV2Provider::new(|| Box::new(ModifierListSpacingRule::new())).with_modifiers_since_1_8(),
         RuleV2Provider::new(|| Box::new(ModifierOrderRule::default())),
         RuleV2Provider::new(|| Box::new(MultiLineIfElseRule::new())),
         RuleV2Provider::new(|| Box::new(MultilineExpressionWrappingRule::new())),
@@ -314,7 +315,7 @@ fn standard_rule_providers_list() -> Vec<RuleV2Provider> {
         RuleV2Provider::new(|| Box::new(NoLineBreakAfterElseRule::default())),
         RuleV2Provider::new(|| Box::new(NoLineBreakBeforeAssignmentRule)),
         RuleV2Provider::new(|| Box::new(NoMultipleSpacesRule::default())),
-        RuleV2Provider::new(|| Box::new(NoSemicolonsRule)).only_in(V1_8),
+        RuleV2Provider::new(|| Box::new(NoSemicolonsRule)).only_in_versions(&[V1_5, V1_8]),
         RuleV2Provider::new(|| Box::new(NoSingleLineBlockCommentRule)),
         RuleV2Provider::new(|| Box::new(NoTrailingSpacesRule)),
         RuleV2Provider::new(|| Box::new(NoUnitReturnRule::default())),
@@ -346,7 +347,7 @@ fn standard_rule_providers_list() -> Vec<RuleV2Provider> {
         RuleV2Provider::new(|| Box::new(StatementWrappingRule::new())),
         RuleV2Provider::new(|| Box::new(StringTemplateIndentRule::new())),
         RuleV2Provider::new(|| Box::new(StringTemplateRule::default())),
-        RuleV2Provider::new(|| Box::new(ThenSpacingRule)),
+        RuleV2Provider::new(|| Box::new(ThenSpacingRule)).only_in_versions(&[V1_8, V2_0]),
         RuleV2Provider::new(|| Box::new(TrailingCommaOnCallSiteRule::new())),
         RuleV2Provider::new(|| Box::new(TrailingCommaOnDeclarationSiteRule::new())),
         RuleV2Provider::new(|| Box::new(TryCatchFinallySpacingRule::new())),

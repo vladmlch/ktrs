@@ -15,8 +15,13 @@ pub struct RuleV2Provider {
     rule_id: RuleId,
     uses_editor_config_properties: Vec<PropertyRef>,
     visitor_modifiers: &'static [VisitorModifier],
-    /// ktrs: registered only for files in this ktlint version (`None`: in every version).
-    only_in: Option<KtlintVersion>,
+    /// One bit per KtlintVersion; unrestricted providers have all bits set.
+    versions: u8,
+    modifiers_since_1_8: bool,
+}
+
+fn version_bit(version: KtlintVersion) -> u8 {
+    1 << version as u8
 }
 
 impl RuleV2Provider {
@@ -28,17 +33,27 @@ impl RuleV2Provider {
             uses_editor_config_properties: rule.uses_editor_config_properties(),
             visitor_modifiers: rule.visitor_modifiers(),
             provider: Arc::new(provider),
-            only_in: None,
+            versions: u8::MAX,
+            modifiers_since_1_8: false,
         }
     }
 
     /// The rule exists only in `version`'s rule set (added, removed or redefined between releases).
     pub fn only_in(self, version: KtlintVersion) -> RuleV2Provider {
-        RuleV2Provider { only_in: Some(version), ..self }
+        RuleV2Provider { versions: version_bit(version), ..self }
+    }
+
+    pub(crate) fn only_in_versions(self, versions: &'static [KtlintVersion]) -> Self {
+        let versions = versions.iter().fold(0, |mask, &v| mask | version_bit(v));
+        Self { versions, ..self }
+    }
+
+    pub(crate) fn with_modifiers_since_1_8(self) -> Self {
+        Self { modifiers_since_1_8: true, ..self }
     }
 
     pub fn runs_in(&self, version: KtlintVersion) -> bool {
-        self.only_in.is_none_or(|v| v == version)
+        self.versions & version_bit(version) != 0
     }
 
     pub fn create_new_rule_instance(&self) -> Box<dyn RuleV2> {
@@ -75,7 +90,17 @@ impl fmt::Debug for RuleV2Provider {
 
 /// The providers registered in `version`'s rule set.
 pub fn rule_providers_in(rule_providers: &[RuleV2Provider], version: KtlintVersion) -> Vec<RuleV2Provider> {
-    rule_providers.iter().filter(|p| p.runs_in(version)).cloned().collect()
+    rule_providers
+        .iter()
+        .filter(|p| p.runs_in(version))
+        .cloned()
+        .map(|mut p| {
+            if version.is_1_5() && p.modifiers_since_1_8 {
+                p.visitor_modifiers = &[];
+            }
+            p
+        })
+        .collect()
 }
 
 /// `Collection<RuleV2Provider>.propertyTypes()`: the types of all properties the rules use.

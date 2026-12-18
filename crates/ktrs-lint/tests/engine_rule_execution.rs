@@ -323,3 +323,117 @@ fn visited_after_types_filters_calls_to_after_visit_child_nodes() {
     // Only FILE should be visited in 1.8 too
     assert_eq!(counter_1_8.load(Ordering::SeqCst), 1);
 }
+
+mod engine_editorconfig_support;
+
+fn enabled_15(style: &str, switches: &[(&str, &str)]) -> Vec<&'static str> {
+    use ktrs_editorconfig::Property;
+    use ktrs_lint::editorconfig::{
+        CODE_STYLE_PROPERTY_TYPE, KTLINT_VERSION_PROPERTY_TYPE, RULE_EXECUTION_PROPERTY_TYPE,
+    };
+    use ktrs_lint::engine::rule_filter::{RuleExecutionRuleFilter, RuleFilter};
+    use ktrs_lint::rule_provider::rule_providers_in;
+    use ktrs_lint::rules::standard_rule_providers;
+
+    let mut properties = vec![
+        Property::new(
+            "ktrs_ktlint_version",
+            Some(&KTLINT_VERSION_PROPERTY_TYPE),
+            Some("1.5"),
+        ),
+        Property::new(
+            "ktlint_code_style",
+            Some(&CODE_STYLE_PROPERTY_TYPE),
+            Some(style),
+        ),
+    ];
+    properties.extend(switches.iter().map(|&(name, value)| {
+        Property::new(name, Some(&RULE_EXECUTION_PROPERTY_TYPE), Some(value))
+    }));
+    let config = EditorConfig::new(properties);
+    RuleExecutionRuleFilter::new(&config)
+        .filter(rule_providers_in(
+            &standard_rule_providers(),
+            KtlintVersion::V1_5,
+        ))
+        .iter()
+        .map(|p| p.rule_id().value())
+        .collect()
+}
+
+#[test]
+fn experimental_rules_15_obey_style_and_explicit_overrides() {
+    let official = "ktlint_official";
+    let idea = "intellij_idea";
+    let default = enabled_15(official, &[]);
+    let experimental = ("ktlint_experimental", "enabled");
+    let all = enabled_15(official, &[experimental]);
+    let non_official = enabled_15(idea, &[experimental]);
+    assert_eq!(all.len(), 97);
+    assert_eq!(default.len(), 93);
+    assert!(default.contains(&"standard:kdoc-wrapping"));
+    assert!(default.contains(&"standard:no-unused-imports"));
+    for id in [
+        "standard:kdoc",
+        "standard:square-brackets-spacing",
+        "standard:blank-line-between-when-conditions",
+        "standard:when-entry-bracing",
+    ] {
+        assert!(!default.contains(&id), "{id}");
+        assert!(all.contains(&id), "{id}");
+        assert_eq!(
+            non_official.contains(&id),
+            id != "standard:when-entry-bracing",
+            "{id}"
+        );
+        let property = ktrs_lint::editorconfig::rule_execution_property_name(id);
+        assert!(!enabled_15(official, &[experimental, (&property, "disabled")]).contains(&id));
+        let turn_on = (property.as_str(), "enabled");
+        assert_eq!(
+            enabled_15(idea, &[("ktlint_standard", "disabled"), turn_on]),
+            [id]
+        );
+        assert!(enabled_15(idea, &[("ktlint", "disabled"), turn_on]).is_empty());
+    }
+}
+
+#[test]
+fn setup_cache_15_isolated_on_version_switch_and_new_child_config() {
+    use engine_editorconfig_support::TestFileSystem;
+    use ktrs_lint::rules::standard_rule_providers;
+
+    let fs = TestFileSystem::new();
+    let engine = KtLintRuleEngine::new(standard_rule_providers());
+    let bracket_errors = |file: &str| {
+        let code =
+            Code::from_file_content(&fs.resolve(file), "val a = listOf(1, 2)[ 0 ]\n".to_owned());
+        let mut count = 0;
+        engine
+            .lint(&code, &mut |err| {
+                if err.rule_id.value() == "standard:square-brackets-spacing" {
+                    count += 1;
+                }
+            })
+            .unwrap();
+        count
+    };
+    for (version, expected) in [("1.5", 0), ("2.0", 2), ("1.8", 2), ("1.5", 0)] {
+        fs.write_root_editor_config_file(&format!(
+            "root = true\n[*.kt]\nktlint_code_style = intellij_idea\nktrs_ktlint_version = {version}\n"
+        ));
+        engine
+            .reload_editor_config_file(&fs.resolve(".editorconfig"))
+            .unwrap();
+        assert_eq!(bracket_errors("child/A.kt"), expected, "version {version}");
+    }
+    fs.write_editor_config_file(
+        "child",
+        "[*.kt]\nktlint_standard_square-brackets-spacing = enabled\n",
+    );
+    engine
+        .reload_editor_config_file(&fs.resolve("child/.editorconfig"))
+        .unwrap();
+    assert_eq!(bracket_errors("child/A.kt"), 2);
+    assert_eq!(bracket_errors("sibling/A.kt"), 0);
+    assert_eq!(bracket_errors("child/B.kt"), 2);
+}

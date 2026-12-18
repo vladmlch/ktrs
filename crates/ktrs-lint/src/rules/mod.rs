@@ -343,7 +343,7 @@ fn standard_rule_providers_list() -> Vec<RuleV2Provider> {
         RuleV2Provider::new(|| Box::new(SpacingAroundSquareBracketsRule)),
         RuleV2Provider::new(|| Box::new(SpacingAroundUnaryOperatorRule)),
         RuleV2Provider::new(|| Box::new(SpacingBetweenDeclarationsWithAnnotationsRule::default())),
-        RuleV2Provider::new(|| Box::new(SpacingBetweenDeclarationsWithCommentsRule)),
+        RuleV2Provider::new(|| Box::new(SpacingBetweenDeclarationsWithCommentsRule::default())),
         RuleV2Provider::new(|| Box::new(SpacingBetweenFunctionNameAndOpeningParenthesisRule)),
         RuleV2Provider::new(|| Box::new(StatementWrappingRule::new())),
         RuleV2Provider::new(|| Box::new(StringTemplateIndentRule::new())),

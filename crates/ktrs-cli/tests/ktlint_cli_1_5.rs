@@ -1004,3 +1004,104 @@ fn annotation_spacing_distinguishes_modifier_children_from_following_comments() 
         }
     }
 }
+
+#[test]
+fn commented_declarations_respect_intervening_comments_and_count_newlines_in_15() {
+    let sibling = "fun ring() = 0\n// stage\n/** Note */\nfun hush() = 7\n";
+    let moved = "fun ring() = 0\n// stage\n\n/** Note */\nfun hush() = 7\n";
+    let one = "val day = 15\n// tide\nval wave = 2\n";
+    let spaced = "val day = 15\n   \n// tide\nval wave = 2\n";
+    let two = "val day = 15\n\n// tide\nval wave = 2\n";
+    let p = Project::new("declaration-comments", &[(".editorconfig", EC)]);
+    for flag in [V15, "--ktlint-version=1.8", "--ktlint-version=2.0"] {
+        let args = [
+            flag,
+            "--log-level=none",
+            "--relative",
+            "--reporter=json",
+            "Bell.kt",
+            "Line.kt",
+            "Spaces.kt",
+        ];
+        p.write("Bell.kt", sibling);
+        p.write("Line.kt", one);
+        p.write("Spaces.kt", spaced);
+        let run = p.run(&args);
+        assert_eq!((run.exit_code, run.err.as_str()), (1, ""), "{flag}");
+        let rows: serde_json::Value = serde_json::from_str(&run.out).unwrap();
+        let suffix = if flag == "--ktlint-version=2.0" {
+            " (can be auto-corrected)"
+        } else {
+            ""
+        };
+        let gap = |line: usize| {
+            serde_json::json!({
+                "line": line, "column": 1, "rule": "standard:spacing-between-declarations-with-comments",
+                "message": format!("Declarations and declarations with comments should have an empty space between.{suffix}")
+            })
+        };
+        let trailing = serde_json::json!({
+            "line": 2, "column": 1, "rule": "standard:no-trailing-spaces", "message": format!("Trailing space(s){suffix}")
+        });
+        let expected = if flag == V15 {
+            serde_json::json!([
+                {"file":"Line.kt","errors":[gap(2)]},
+                {"file":"Spaces.kt","errors":[trailing]}
+            ])
+        } else {
+            serde_json::json!([
+                {"file":"Bell.kt","errors":[gap(3)]},
+                {"file":"Line.kt","errors":[gap(2)]},
+                {"file":"Spaces.kt","errors":[trailing, gap(3)]}
+            ])
+        };
+        assert_eq!(rows, expected, "{flag}");
+        assert_eq!(p.read("Bell.kt"), sibling);
+        assert_eq!(p.read("Line.kt"), one);
+        assert_eq!(p.read("Spaces.kt"), spaced);
+        for _ in 0..2 {
+            p.run(&[&args[..], &["-F"]].concat())
+                .assert_normal_exit_code()
+                .assert_error_output_is_empty();
+            assert_eq!(p.read("Bell.kt"), if flag == V15 { sibling } else { moved });
+            assert_eq!(p.read("Line.kt"), two);
+            assert_eq!(p.read("Spaces.kt"), two);
+            p.run(&args)
+                .assert_normal_exit_code()
+                .assert_error_output_is_empty();
+        }
+    }
+}
+
+#[test]
+fn no_declaration_spacing_edit_without_a_whitespace_sibling_in_15() {
+    let p = Project::new(
+        "attached-kdoc",
+        &[
+            (".editorconfig", EC),
+            ("A.kt", "val day = 15;/** night */ val wave = 2\n"),
+        ],
+    );
+    let args = [
+        V15,
+        "--log-level=none",
+        "--relative",
+        "--reporter=json",
+        "A.kt",
+    ];
+    let run = p.run(&args);
+    assert_eq!((run.exit_code, run.err.as_str()), (1, ""));
+    let rows: serde_json::Value = serde_json::from_str(&run.out).unwrap();
+    let errors = rows[0]["errors"].as_array().unwrap();
+    assert!(
+        errors
+            .iter()
+            .all(|row| row["rule"] != "standard:spacing-between-declarations-with-comments")
+    );
+    let formatted = p.run(&[&args[..], &["-F"]].concat());
+    assert!(!formatted.out.contains("Internal Error"), "{formatted:?}");
+    assert_eq!(
+        p.read("A.kt"),
+        "val day = 15\n\n/** night */\nval wave = 2\n"
+    );
+}

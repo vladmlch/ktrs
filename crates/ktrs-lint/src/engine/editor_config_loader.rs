@@ -117,9 +117,26 @@ impl EditorConfigLoader {
         };
         let service = self.create_resource_properties_service();
         let chain = self.dir_chain(&editor_config_path, &service)?;
-        let mut properties = service
-            .apply_chain(&editor_config_path, &chain)
-            .into_properties();
+        Ok(self.with_overrides(service.apply_chain(&editor_config_path, &chain).into_properties()))
+    }
+
+    /// The 1.5 CLI passes an unexpanded relative path to ec4j. Only the parents
+    /// named in it are visited: A.kt has none, ./A.kt includes the working dir.
+    /// Do not share the absolute directory cache: these walks have different roots.
+    pub(crate) fn load_relative_stdin(&self, base: &Path, path: &Path) -> Result<EditorConfig, ParseException> {
+        let resource = base.join(path);
+        let mut service = self.create_resource_properties_service();
+        let chain = match path.parent().and_then(|p| p.components().next()) {
+            Some(first) => {
+                service.root_directories.push(base.join(first));
+                service.discover_chain(&resource)?
+            }
+            None => Vec::new(),
+        };
+        Ok(self.with_overrides(service.apply_chain(&resource, &chain).into_properties()))
+    }
+
+    fn with_overrides(&self, mut properties: Vec<Property>) -> EditorConfig {
         let source = |properties: &[Property], name: &str| {
             properties
                 .iter()
@@ -150,16 +167,14 @@ impl EditorConfigLoader {
                 to_property_with_parsed_value(&**key, value.clone()),
             );
         }
-        Ok(
-            EditorConfig::new(properties).add_properties_with_default_value_if_missing(&[
-                PropertyRef::from(&*CODE_STYLE_PROPERTY),
-                PropertyRef::from(&*END_OF_LINE_PROPERTY),
-                PropertyRef::from(&*EXPERIMENTAL_RULES_EXECUTION_PROPERTY),
-                PropertyRef::from(&*FORMATTER_TAGS_ENABLED_PROPERTY),
-                PropertyRef::from(&*FORMATTER_TAG_OFF_ENABLED_PROPERTY),
-                PropertyRef::from(&*FORMATTER_TAG_ON_ENABLED_PROPERTY),
-            ]),
-        )
+        EditorConfig::new(properties).add_properties_with_default_value_if_missing(&[
+            PropertyRef::from(&*CODE_STYLE_PROPERTY),
+            PropertyRef::from(&*END_OF_LINE_PROPERTY),
+            PropertyRef::from(&*EXPERIMENTAL_RULES_EXECUTION_PROPERTY),
+            PropertyRef::from(&*FORMATTER_TAGS_ENABLED_PROPERTY),
+            PropertyRef::from(&*FORMATTER_TAG_OFF_ENABLED_PROPERTY),
+            PropertyRef::from(&*FORMATTER_TAG_ON_ENABLED_PROPERTY),
+        ])
     }
 
     /// The `discover_chain` walk's result for `resource`, memoized on `resource`'s directory: the walk

@@ -166,7 +166,12 @@ impl Run<'_> {
         let code = match &self.args.stdin_path {
             Some(path) => {
                 let path = expand_tilde_to_full_path(path, &cli.user_home);
-                let virtual_path = cli.working_dir.resolve(&path).map(|p| p.to_path_buf()).unwrap_or_else(|| path.into());
+                let virtual_path = if self.args.ktlint_version.is_1_5() {
+                    // Preserve lexical parents for 1.5 EditorConfig discovery.
+                    path.into()
+                } else {
+                    cli.working_dir.resolve(&path).map(|p| p.to_path_buf()).unwrap_or_else(|| path.into())
+                };
                 Code::from_snippet_with_path(&content, Some(&virtual_path))
             }
             None => Code::from_snippet_with_path(&content, None),

@@ -437,3 +437,77 @@ fn setup_cache_15_isolated_on_version_switch_and_new_child_config() {
     assert_eq!(bracket_errors("sibling/A.kt"), 0);
     assert_eq!(bracket_errors("child/B.kt"), 2);
 }
+
+#[test]
+fn format_15_decisions_span_passes_but_final_callbacks_are_distinct() {
+    let engine = KtLintRuleEngine::with_editor_config(
+        ktrs_lint::rules::standard_rule_providers(),
+        Default::default(),
+        EditorConfigOverride::empty().with(&KTLINT_VERSION_PROPERTY, KtlintVersion::V1_5),
+    );
+    let mut source = "import kotlin.math.*\n\nval n=abs(-1)\n".to_owned();
+    let wildcard = ("standard:no-wildcard-imports", false);
+    let spacing = ("standard:op-spacing", true);
+    for correcting in [true, false] {
+        let mut decisions = Vec::new();
+        let mut statuses = Vec::new();
+        source = engine
+            .format_reporting(
+                &Code::from_snippet(&source, false),
+                &mut |e| {
+                    decisions.push((e.rule_id.value(), e.can_be_auto_corrected));
+                    if e.can_be_auto_corrected {
+                        AutocorrectDecision::AllowAutocorrect
+                    } else {
+                        AutocorrectDecision::NoAutocorrect
+                    }
+                },
+                &mut |e, corrected| statuses.push((e.rule_id.value(), corrected)),
+            )
+            .unwrap();
+        assert_eq!(source, "import kotlin.math.*\n\nval n = abs(-1)\n");
+        assert_eq!(
+            decisions,
+            if correcting {
+                vec![wildcard, spacing, wildcard]
+            } else {
+                vec![wildcard]
+            }
+        );
+        assert_eq!(
+            statuses,
+            if correcting {
+                vec![wildcard, spacing]
+            } else {
+                vec![wildcard]
+            }
+        );
+    }
+}
+
+#[test]
+fn lint_15_orders_by_position_preserving_ties_in_rule_order() {
+    let engine = KtLintRuleEngine::with_editor_config(
+        ktrs_lint::rules::standard_rule_providers(),
+        Default::default(),
+        EditorConfigOverride::empty().with(&KTLINT_VERSION_PROPERTY, KtlintVersion::V1_5),
+    );
+    let code = Code::from_snippet(
+        "import kotlin.math.abs\nimport kotlin.math.abs\n\nval a = 1\n",
+        false,
+    );
+    let mut calls = Vec::new();
+    engine
+        .lint(&code, &mut |e| {
+            calls.push((e.line, e.col, e.rule_id.value()))
+        })
+        .unwrap();
+    assert_eq!(
+        calls,
+        [
+            (1, 1, "standard:no-unused-imports"),
+            (2, 1, "standard:import-ordering"),
+            (2, 1, "standard:no-unused-imports"),
+        ]
+    );
+}

@@ -17,7 +17,7 @@ use crate::engine::position_in_text_locator::PositionInTextLocator;
 use crate::engine::rule_filter::RULE_EXECUTION_RULE_FILTER_LOGGER;
 use crate::engine::suppression_locator::SuppressionLocator;
 
-const RULE_EXECUTION_CONTEXT_LOGGER_1_8: &str =
+const RULE_EXECUTION_CONTEXT_LOGGER_1_X: &str =
     "com.pinterest.ktlint.rule.engine.internal.RuleExecutionContext";
 
 /// The `.editorconfig` is loaded before parsing (its version decides the BOM handling), but its error
@@ -26,9 +26,14 @@ pub(crate) fn create_rule_execution_context<'a>(
     engine: &KtLintRuleEngine,
     code: &'a Code,
 ) -> Result<RuleExecutionContext<'a>, KtLintException> {
-    let editor_config = engine
-        .editor_config_loader()
-        .load(code.file_path.as_deref());
+    let editor_config = if code.is_std_in
+        && let Some(base) = &engine.relative_stdin_base
+        && let Some(path) = code.file_path.as_deref().filter(|p| p.is_relative())
+    {
+        engine.editor_config_loader().load_relative_stdin(base, path)
+    } else {
+        engine.editor_config_loader().load(code.file_path.as_deref())
+    };
     let ktlint_version = editor_config
         .as_ref()
         .map_or(KtlintVersion::default(), KtlintVersion::of);
@@ -61,7 +66,7 @@ pub(crate) fn create_rule_execution_context<'a>(
         .into());
     }
     let editor_config = editor_config?;
-    if ktlint_version.is_1_8() {
+    if ktlint_version.is_1_x() {
         warn_if_property_is_obsolete(engine, &editor_config, "disabled_rules", "0.49");
         warn_if_property_is_obsolete(engine, &editor_config, "ktlint_disabled_rules", "0.49");
     }
@@ -73,8 +78,8 @@ pub(crate) fn create_rule_execution_context<'a>(
         return Err(KtLintException::IllegalState(message.clone()));
     }
     Ok(RuleExecutionContext {
-        // 1.8 names the file, 2.0 gives its path.
-        file_path_or_stdin: if ktlint_version.is_1_8() {
+        // 1.x names the file, 2.0 gives its path.
+        file_path_or_stdin: if ktlint_version.is_1_x() {
             code.file_name_or_stdin()
         } else {
             code.file_path_or_stdin()
@@ -94,7 +99,7 @@ fn normalize_text<'a>(text: &'a str, ktlint_version: KtlintVersion) -> Cow<'a, s
     } else {
         Cow::Borrowed(text)
     };
-    if ktlint_version.is_1_8() {
+    if ktlint_version.is_1_x() {
         // `replacen(UTF8_BOM, "", 1)`: the first BOM wherever it is.
         let mut text = text;
         if let Some(index) = text.find(UTF8_BOM) {
@@ -114,7 +119,7 @@ fn normalize_text<'a>(text: &'a str, ktlint_version: KtlintVersion) -> Cow<'a, s
     }
 }
 
-/// 1.8 `EditorConfig.warnIfPropertyIsObsolete` (removed in 2.0).
+/// 1.x `EditorConfig.warnIfPropertyIsObsolete` (removed in 2.0).
 fn warn_if_property_is_obsolete(
     engine: &KtLintRuleEngine,
     editor_config: &EditorConfig,
@@ -122,7 +127,7 @@ fn warn_if_property_is_obsolete(
     ktlint_version: &str,
 ) {
     if editor_config.contains(property_name) {
-        engine.warn(RULE_EXECUTION_CONTEXT_LOGGER_1_8, || {
+        engine.warn(RULE_EXECUTION_CONTEXT_LOGGER_1_X, || {
             format!(
                 "Editorconfig property '{property_name}' is obsolete and is not used by KtLint starting from version \
                  {ktlint_version}. Remove the property from all '.editorconfig' files."

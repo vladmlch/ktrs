@@ -51,10 +51,10 @@ impl Processor<'_> {
         match result {
             Ok(formatted_file_content) => self.process_format_results(code, &formatted_file_content, &ktlint_cli_errors)?,
             Err(KtLintException::MissedTokens(missed)) if self.ends_the_run(code) => return Err(self.missed_tokens(&missed, code)),
-            Err(e @ KtLintException::Parse(_)) if code.is_std_in && self.ktlint_version.is_1_8() => {
-                return self.stdin_parse_exception_1_8(&e, code, |code| self.format_code(code, baseline_lint_errors));
+            Err(e @ KtLintException::Parse(_)) if code.is_std_in && self.ktlint_version.is_1_x() => {
+                return self.stdin_parse_exception_1_x(&e, code, |code| self.format_code(code, baseline_lint_errors));
             }
-            Err(e) if code.is_std_in && !self.ktlint_version.is_1_8() => {
+            Err(e) if code.is_std_in && !self.ktlint_version.is_1_x() => {
                 return match e {
                     KtLintException::Parse(_) if code.script => {
                         self.log_stdin_script_parse_error(&e, code);
@@ -140,9 +140,9 @@ impl Processor<'_> {
         }
     }
 
-    /// 2.0 writes a `.tmp` sibling first and moves it over the file; 1.8 writes the file in place.
+    /// 2.0 writes a `.tmp` sibling first and moves it over the file; 1.x writes the file in place.
     fn replace_file(&self, target: &Path, formatted_file_content: &str) -> Result<(), Exit> {
-        if self.ktlint_version.is_1_8() {
+        if self.ktlint_version.is_1_x() {
             return std::fs::write(target, formatted_file_content)
                 .map_err(|e| Exit::Crash(format!("java.io.FileNotFoundException: {} ({e})", target.display())));
         }
@@ -173,10 +173,10 @@ impl Processor<'_> {
         match result {
             Ok(()) => {}
             Err(KtLintException::MissedTokens(missed)) if self.ends_the_run(code) => return Err(self.missed_tokens(&missed, code)),
-            Err(e @ KtLintException::Parse(_)) if code.is_std_in && self.ktlint_version.is_1_8() => {
-                return self.stdin_parse_exception_1_8(&e, code, |code| self.lint_code(code, baseline_lint_errors));
+            Err(e @ KtLintException::Parse(_)) if code.is_std_in && self.ktlint_version.is_1_x() => {
+                return self.stdin_parse_exception_1_x(&e, code, |code| self.lint_code(code, baseline_lint_errors));
             }
-            Err(e) if code.is_std_in && !self.ktlint_version.is_1_8() => {
+            Err(e) if code.is_std_in && !self.ktlint_version.is_1_x() => {
                 return match e {
                     KtLintException::Parse(_) if code.script => {
                         self.log_stdin_script_parse_error(&e, code);
@@ -203,12 +203,12 @@ impl Processor<'_> {
 
     /// Whether the parser's `AssertionError` passes the `catch`: not 2.0's `catch (t: Throwable)` around stdin.
     fn ends_the_run(&self, code: &Code) -> bool {
-        !code.is_std_in || self.ktlint_version.is_1_8()
+        !code.is_std_in || self.ktlint_version.is_1_x()
     }
 
-    /// 1.8 reports the rule's detail as is.
+    /// 1.x reports the rule's detail as is.
     fn to_lint_ktlint_cli_error(&self, lint_error: &LintError) -> KtlintCliError {
-        let detail = match (self.ktlint_version.is_1_8(), lint_error.can_be_auto_corrected) {
+        let detail = match (self.ktlint_version.is_1_x(), lint_error.can_be_auto_corrected) {
             (true, _) => lint_error.detail.clone(),
             (false, true) => format!("{} (can be auto-corrected)", lint_error.detail),
             (false, false) => format!("{} (cannot be auto-corrected)", lint_error.detail),

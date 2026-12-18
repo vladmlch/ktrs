@@ -147,7 +147,7 @@ impl SuppressionLocator {
         self.annotation_entries
             .iter()
             .filter(|&&n| n != root_node && ast.parent_matching(n, |p| p == root_node).is_some())
-            .filter(|&&n| is_suppress_annotation(ast, n))
+            .filter(|&&n| is_suppress_annotation(ast, n, self.ktlint_version))
             .filter_map(|&n| create_suppression_hint_from_annotations(ast, n, self.ktlint_version))
             .collect()
     }
@@ -162,7 +162,7 @@ impl SuppressionLocator {
                     comment_suppressions_hints.push(hint);
                 }
             } else if element_type == ANNOTATION_ENTRY
-                && is_suppress_annotation(ast, node)
+                && is_suppress_annotation(ast, node, self.ktlint_version)
                 && let Some(hint) = create_suppression_hint_from_annotations(ast, node, self.ktlint_version)
             {
                 suppression_hints.push(hint);
@@ -258,7 +258,17 @@ fn rbrace_of_containing_block(ast: &Ast, n: NodeId) -> Option<NodeId> {
         .filter(|&it| ast.element_type(it) == RBRACE)
 }
 
-fn is_suppress_annotation(ast: &Ast, n: NodeId) -> bool {
+fn is_suppress_annotation(ast: &Ast, n: NodeId, version: KtlintVersion) -> bool {
+    if version.is_1_5() {
+        // KtConstructorCalleeExpression.getConstructorReferenceExpression().getReferencedName()
+        // resolves the short name, including for @kotlin.Suppress.
+        let name = ktrs_ast::psi::KtAnnotationEntry::cast(ast, n)
+            .and_then(|entry| entry.type_reference(ast))
+            .and_then(|ty| ty.type_element(ast))
+            .and_then(|element| element.as_user_type(ast))
+            .and_then(|user| user.referenced_name(ast));
+        return matches!(name.as_deref(), Some("Suppress" | "SuppressWarnings"));
+    }
     ast.find_child_by_type(n, CONSTRUCTOR_CALLEE)
         .and_then(|it| ast.find_child_by_type(it, TYPE_REFERENCE))
         .is_some_and(|it| ast.text_matches(it, "Suppress") || ast.text_matches(it, "SuppressWarnings"))

@@ -595,3 +595,309 @@ fn unused_imports_can_be_disabled_in_15_and_remain_opt_in_later() {
         assert_eq!(p.read("on/A.kt"), "val a = 1\n");
     }
 }
+
+#[test]
+fn format_15_repeats_unfixed_errors_only_on_the_correcting_pass() {
+    let source = "import kotlin.math.*\n\nval n=abs(-1)\n";
+    let p = Project::new(
+        "fmt15",
+        &[(".editorconfig", "root = true\n"), ("Math.kt", source)],
+    );
+    let check = p.run(&[
+        V15,
+        "--log-level=none",
+        "--relative",
+        "--reporter=json",
+        "Math.kt",
+    ]);
+    assert_eq!(check.exit_code, 1);
+    assert_eq!(p.read("Math.kt"), source);
+    assert_eq!(check.out.matches("standard:no-wildcard-imports").count(), 1);
+    assert_eq!(check.out.matches("standard:op-spacing").count(), 1);
+    for expected in [2, 1] {
+        let run = p.run(&[
+            V15,
+            "--log-level=none",
+            "--relative",
+            "--reporter=json",
+            "-F",
+            "Math.kt",
+        ]);
+        assert_eq!((run.exit_code, run.err.as_str()), (1, ""));
+        assert_eq!(
+            run.out.matches("standard:no-wildcard-imports").count(),
+            expected
+        );
+        assert_eq!(
+            run.out
+                .matches("Wildcard import (cannot be auto-corrected)")
+                .count(),
+            expected
+        );
+        assert!(!run.out.contains("standard:op-spacing"));
+        assert_eq!(
+            p.read("Math.kt"),
+            "import kotlin.math.*\n\nval n = abs(-1)\n"
+        );
+    }
+}
+
+#[test]
+fn format_15_grouped_plain_keeps_the_first_and_last_pass_distinct() {
+    let source = "import kotlin.math.*\n\nval n=abs(-1)\n";
+    let p = Project::new(
+        "fmt15plain",
+        &[(".editorconfig", "root = true\n"), ("Math.kt", source)],
+    );
+    let args = [
+        V15,
+        "--log-level=none",
+        "--relative",
+        "--reporter=plain?group_by_file",
+        "Math.kt",
+    ];
+    let check = p.run(&args);
+    assert_eq!((check.exit_code, check.err.as_str()), (1, ""));
+    assert_eq!(p.read("Math.kt"), source);
+    assert_eq!(
+        check.out,
+        concat!(
+            "Math.kt\n",
+            "  1:1 Wildcard import (standard:no-wildcard-imports)\n",
+            "  3:6 Missing spacing around \"=\" (standard:op-spacing)\n\n",
+            "Summary error count (descending) by rule:\n",
+            "  standard:no-wildcard-imports: 1\n",
+            "  standard:op-spacing: 1\n"
+        )
+    );
+    for count in [2, 1] {
+        let run = p.run(&[&args[..], &["-F"]].concat());
+        assert_eq!((run.exit_code, run.err.as_str()), (1, ""));
+        let row =
+            "  1:1 Wildcard import (cannot be auto-corrected) (standard:no-wildcard-imports)\n";
+        assert_eq!(
+            run.out,
+            format!(
+                "Math.kt\n{}\nSummary error count (descending) by rule:\n  standard:no-wildcard-imports: {count}\n",
+                row.repeat(count)
+            )
+        );
+    }
+}
+
+#[test]
+fn format_15_json_matches_jvm_positions_messages_and_bytes() {
+    use serde_json::json;
+    let config = format!("{EC}[gen/**]\nktlint = disabled\n");
+    let p = Project::new("fmt15json", &[(".editorconfig", &config)]);
+    let spacing = |line: u32, column: u32| json!({"line":line,"column":column,"rule":"standard:op-spacing","message":"Missing spacing around \"=\""});
+    let suppressed = "@file:Suppress(\"ktlint:standard:op-spacing\")\n\nval x=1\n";
+    let qualified = "@kotlin.Suppress(\"ktlint:standard:op-spacing\")\nval a=1\n";
+    let cases = [
+        (
+            "val answer=42",
+            json!([spacing(1,11),{"line":1,"column":13,"rule":"standard:final-newline","message":"File must end with a newline (\\n)"}]),
+            "val answer = 42\n",
+        ),
+        (
+            "val answer = \"😂\" +1\n",
+            json!([{"line":1,"column":20,"rule":"standard:op-spacing","message":"Missing spacing after \"+\""}]),
+            "val answer = \"😂\" + 1\n",
+        ),
+        ("\u{feff}val a = 1\r\n", json!([]), "\u{feff}val a = 1\r\n"),
+        (
+            "\u{feff}val a=1\r\n",
+            json!([spacing(1, 6)]),
+            "\u{feff}val a = 1\n",
+        ),
+        // The JVM's replaceFirst strips even a non-leading BOM during a correction.
+        (
+            "val s=\"a\u{feff}b\"\n",
+            json!([spacing(1, 6)]),
+            "val s = \"ab\"\n",
+        ),
+        (suppressed, json!([]), suppressed),
+        (qualified, json!([]), qualified),
+        (
+            "@abc.NotSuppress(\"ktlint:standard:op-spacing\")\nval a=1\n",
+            json!([spacing(2, 6)]),
+            "@abc.NotSuppress(\"ktlint:standard:op-spacing\")\nval a = 1\n",
+        ),
+        (
+            "val x =\n",
+            json!([{"line":1,"column":8,"rule":"","message":"Not a valid Kotlin file (1:8 expecting an expression)"}]),
+            "val x =\n",
+        ),
+    ];
+    for ext in ["kt", "kts"] {
+        let file = format!("B.{ext}");
+        let disabled = format!("gen/B.{ext}");
+        p.write(&disabled, "val answer=42");
+        for (src, errors, expected) in &cases {
+            p.write(&file, src);
+            for format in [false, true, true] {
+                let mut args = vec![
+                    V15,
+                    "--log-level=none",
+                    "--relative",
+                    "--reporter=json",
+                    &file,
+                    &disabled,
+                ];
+                if format {
+                    args.push("-F");
+                }
+                let run = p.run(&args);
+                let rows: serde_json::Value = serde_json::from_str(&run.out).unwrap();
+                let has_errors = errors != &json!([]) && (!format || src == expected);
+                let diagnostics = if has_errors {
+                    json!([{"file":file,"errors":errors}])
+                } else {
+                    json!([])
+                };
+                assert_eq!(
+                    (run.exit_code, run.err.as_str()),
+                    (has_errors.into(), ""),
+                    "{run:?}"
+                );
+                assert_eq!(rows, diagnostics, "{file}: {src:?}, format={format}");
+                assert_eq!(p.read(&file), if format { *expected } else { *src });
+                assert_eq!(p.read(&disabled), "val answer=42");
+            }
+        }
+    }
+}
+
+#[test]
+fn format_15_stdin_parse_errors_go_to_the_reporter_and_modulo_is_literal() {
+    let p = Project::new("fmt15stdin", &[(".editorconfig", EC)]);
+    let args = [
+        V15,
+        "--log-level=none",
+        "--relative",
+        "--reporter=json",
+        "--stdin",
+        "-F",
+    ];
+    let invalid = p.run_with_stdin(&args, b"val x =\n");
+    assert_eq!((invalid.exit_code, invalid.out.as_str()), (0, ""));
+    let rows: serde_json::Value = serde_json::from_str(&invalid.err).unwrap();
+    assert_eq!(
+        rows,
+        serde_json::json!([{"file":"<stdin>","errors":[
+            {"line":1,"column":8,"rule":"","message":"Not a valid Kotlin file (1:8 expecting an expression)"}
+        ]}])
+    );
+    let check = p.run_with_stdin(&args[..args.len() - 1], b"val x =\n");
+    assert_eq!(
+        (check.exit_code, check.out.as_str(), check.err),
+        (0, "", invalid.err)
+    );
+    let modulo = p.run_with_stdin(&args, b"val x = 1 % 2\n");
+    assert_eq!(
+        (modulo.exit_code, modulo.out.as_str(), modulo.err.as_str()),
+        (0, "val x = 1 % 2\n", "[\n]\n")
+    );
+}
+
+#[test]
+fn format_15_stdin_path_uses_only_lexical_parents() {
+    // The disabled ancestor applies only if an absolute path reaches it.
+    let p = Project::new(
+        "fmt15paths",
+        &[
+            (
+                "../.editorconfig",
+                "root = true\n[*.kt]\nktlint = disabled\n",
+            ),
+            (
+                ".editorconfig",
+                "[*.kt]\nktlint_code_style = intellij_idea\n",
+            ),
+            (
+                "cond/.editorconfig",
+                "[*.kt]\nktlint_standard_condition-wrapping = disabled\n",
+            ),
+            ("A.kt", "untouched"),
+            ("cond/A.kt", "untouched"),
+        ],
+    );
+    let src = "val a = true && false ||\n    true\n";
+    for (path, expected) in [
+        (
+            "A.kt",
+            "val a =\n    true &&\n        false ||\n        true\n",
+        ),
+        ("cond/A.kt", "val a =\n    true && false ||\n        true\n"),
+        ("./A.kt", "val a = true &&\n    false ||\n    true\n"),
+        ("./cond/A.kt", src),
+        (p.dir().join("A.kt").to_str().unwrap(), src),
+        (p.dir().join("cond/A.kt").to_str().unwrap(), src),
+    ] {
+        let run = p.run_with_stdin(
+            &[
+                V15,
+                "--log-level=none",
+                "--relative",
+                "--stdin",
+                "--stdin-path",
+                path,
+                "-F",
+            ],
+            src.as_bytes(),
+        );
+        assert_eq!(
+            (run.exit_code, run.out.as_str(), run.err.as_str()),
+            (0, expected, ""),
+            "{path}"
+        );
+        assert_eq!(p.read("A.kt"), "untouched");
+        assert_eq!(p.read("cond/A.kt"), "untouched");
+    }
+}
+
+#[test]
+fn format_15_wrapping_rules_quote_parentheses_and_keep_neighbor_files() {
+    let source = "val a = true && (false ||\n    true)\n";
+    let p = Project::new(
+        "fmt15wrap",
+        &[
+            (".editorconfig", EC),
+            ("A.kt", source),
+            ("A.kt.tmp", "untouched"),
+        ],
+    );
+    let args = [
+        V15,
+        "--log-level=none",
+        "--relative",
+        "--reporter=json",
+        "A.kt",
+    ];
+    let check = p.run(&args);
+    let rows: serde_json::Value = serde_json::from_str(&check.out).unwrap();
+    assert_eq!((check.exit_code, check.err.as_str()), (1, ""));
+    assert_eq!(p.read("A.kt"), source);
+    assert_eq!(
+        rows,
+        serde_json::json!([{"file":"A.kt","errors":[
+            {"line":1,"column":17,"rule":"standard:condition-wrapping","message":"Newline expected before operand in multiline condition"},
+            {"line":1,"column":18,"rule":"standard:wrapping","message":"Missing newline after \"(\""},
+            {"line":2,"column":8,"rule":"standard:wrapping","message":"Missing newline before \")\""}
+        ]}])
+    );
+    let formatted = p.run(&[&args[..], &["-F"]].concat());
+    assert_eq!(
+        (
+            formatted.exit_code,
+            formatted.out.as_str(),
+            formatted.err.as_str()
+        ),
+        (0, "[\n]\n", "")
+    );
+    assert_eq!(
+        p.read("A.kt"),
+        "val a = true &&\n    (\n        false ||\n            true\n        )\n"
+    );
+    assert_eq!(p.read("A.kt.tmp"), "untouched");
+}

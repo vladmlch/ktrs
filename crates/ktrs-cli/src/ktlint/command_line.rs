@@ -145,6 +145,11 @@ impl KtlintCli {
         let engine_logger = logger.clone();
         let engine = KtLintRuleEngine::with_editor_config(rule_providers, editor_config_defaults, editor_config_override)
             .with_engine_warnings(Arc::new(move |name, message| engine_logger.warn(name, || message.to_owned())));
+        let engine = if args.stdin && args.ktlint_version.is_1_5() && args.stdin_path.is_some() {
+            engine.with_relative_stdin_base(self.working_dir.to_path_buf())
+        } else {
+            engine
+        };
         let baseline = match baseline_2_0 {
             Some(baseline) => baseline,
             None => self.build_baseline(args, logger)?,

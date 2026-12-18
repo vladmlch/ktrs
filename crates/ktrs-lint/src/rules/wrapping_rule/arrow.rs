@@ -44,9 +44,9 @@ impl WrappingRule {
         blank
     }
 
-    /// 2.0.0 quotes the leaf with `'` (#3512); 1.8 with `"`.
     fn quoted(&self, text: impl std::fmt::Display) -> String {
-        if self.ktlint_version.is_1_8() { format!("\"{text}\"") } else { format!("'{text}'") }
+        let quote = self.ktlint_version.quote();
+        format!("{quote}{text}{quote}")
     }
 
     pub(super) fn rearrange_arrow(&self, ast: &mut Ast, node: NodeId, emit: &mut Emit<'_>) {

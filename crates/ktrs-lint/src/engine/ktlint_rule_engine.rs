@@ -1,6 +1,6 @@
 //! Port of ktlint-rule-engine `api/KtLintRuleEngine.kt`.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use ktrs_ast::Ast;
@@ -31,6 +31,7 @@ pub struct KtLintRuleEngine {
     /// Values that win over every `.editorconfig`.
     editor_config_override: EditorConfigOverride,
     editor_config_loader: EditorConfigLoader,
+    pub(crate) relative_stdin_base: Option<PathBuf>,
     rule_setup_cache: RuleSetupCache,
     engine_warnings: Option<EngineWarnings>,
 }
@@ -63,9 +64,17 @@ impl KtLintRuleEngine {
             editor_config_defaults,
             editor_config_override,
             editor_config_loader,
+            relative_stdin_base: None,
             rule_setup_cache: RuleSetupCache::default(),
             engine_warnings: None,
         }
+    }
+
+    /// Resolve relative stdin paths against this working directory without looking for
+    /// configuration above their lexical parents, as in the 1.5 CLI.
+    pub fn with_relative_stdin_base(mut self, working_dir: PathBuf) -> Self {
+        self.relative_stdin_base = Some(working_dir);
+        self
     }
 
     /// Routes the engine's warnings (logger name, message) to `engine_warnings`.
@@ -101,7 +110,7 @@ impl KtLintRuleEngine {
     }
 
     /// `lint(code, callback)`: one run, no autocorrect; `callback` is invoked for each violation as it is found
-    /// (1.8 mode: once the file is done, distinct and by position, as 1.8.0's engine).
+    /// (1.x mode: once the file is done, distinct and by position).
     pub fn lint(&self, code: &Code, callback: &mut dyn FnMut(&LintError)) -> Result<(), KtLintException> {
         format(self, code, AutocorrectHandler::NoAutocorrectHandler(callback), &mut |_| {}, 1, &mut |_| {}).map(drop)
     }
@@ -146,7 +155,7 @@ impl KtLintRuleEngine {
 
     /// `format(code, rerunAfterAutocorrect, onLintAfterMaxFormatRuns, onAutocorrectDecision)`: without rerun, a
     /// single run (for consumers that let a user decide per error). `on_lint_after_max_format_runs` gets the
-    /// errors found once the maximum number of runs is reached (never in 1.8 mode).
+    /// errors found once the maximum number of runs is reached (never in 1.x mode).
     pub fn format_with(
         &self,
         code: &Code,

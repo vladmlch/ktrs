@@ -18,7 +18,7 @@ impl Processor<'_> {
         match self.engine.lint(&Code::from_snippet(formatted_file_content, code.script), &mut |_| {}) {
             Err(KtLintException::Parse(e)) => {
                 let file_path = code.file_path.as_ref().map_or("null".to_owned(), |p| p.display().to_string());
-                let hint = if self.ktlint_version.is_1_8() {
+                let hint = if self.ktlint_version.is_1_x() {
                     String::new()
                 } else if self.logger.is_enabled(Level::Debug) {
                     let indent = " ".repeat(32);
@@ -43,9 +43,9 @@ impl Processor<'_> {
         }
     }
 
-    /// 1.8: retry as a script, then log the error (still "as Kotlin") and report the parse error as a row;
+    /// 1.x: retry as a script, then log the error (still "as Kotlin") and report the parse error as a row;
     /// nothing goes to stdout and the exit code stays 0.
-    pub(super) fn stdin_parse_exception_1_8(
+    pub(super) fn stdin_parse_exception_1_x(
         &self,
         e: &KtLintException,
         code: &Code,

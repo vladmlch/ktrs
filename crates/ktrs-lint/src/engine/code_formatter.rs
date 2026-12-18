@@ -1,6 +1,6 @@
 //! Port of ktlint-rule-engine `internal/CodeFormatter.kt` (the format loop) and `AutocorrectHandler.kt`.
-//! 1.8 mode keeps what 1.8.0's `CodeFormatter` did differently: lint errors are delivered once the file is
-//! done, distinct and by position, and the lint run after the last format run reports nothing.
+//! In 1.x, distinct lint errors are delivered by position once the file is done. The lint run after
+//! the last format pass does not report any additional errors.
 
 use std::borrow::Cow;
 
@@ -51,7 +51,7 @@ pub(crate) fn format<'a>(
     after_pass: &mut dyn FnMut(&Ast),
 ) -> Result<Cow<'a, str>, KtLintException> {
     let mut context = create_rule_execution_context(engine, code)?;
-    let ktlint_1_8 = context.setup.ktlint_version.is_1_8();
+    let ktlint_1_x = context.setup.ktlint_version.is_1_x();
     let line_separator = determine_line_separator(code, context.setup.editor_config.get(&END_OF_LINE_PROPERTY));
     // NoAutocorrectHandler cannot approve a mutation, so lint never needs a text snapshot.
     let mut code_content = if autocorrect_handler.is_no_autocorrect_handler() {
@@ -59,11 +59,11 @@ pub(crate) fn format<'a>(
     } else {
         formatted_code(&context, line_separator)
     };
-    let mut lint_errors_1_8: Option<Vec<LintError>> = (ktlint_1_8 && autocorrect_handler.is_no_autocorrect_handler()).then(Vec::new);
+    let mut lint_errors_1_x: Option<Vec<LintError>> = (ktlint_1_x && autocorrect_handler.is_no_autocorrect_handler()).then(Vec::new);
     let mut format_run_count = 0;
     let mut mutated = false;
     loop {
-        let any_autocorrected = format_run(&mut context, &mut autocorrect_handler, lint_errors_1_8.as_mut(), after_pass)?;
+        let any_autocorrected = format_run(&mut context, &mut autocorrect_handler, lint_errors_1_x.as_mut(), after_pass)?;
         if !any_autocorrected {
             break;
         }
@@ -83,14 +83,14 @@ pub(crate) fn format<'a>(
     if mutated && format_run_count == max_format_runs_per_file && !autocorrect_handler.is_no_autocorrect_handler() {
         // The last format run may have introduced violations: lint once more to tell the user.
         let mut not_reported = |_: &LintError| {};
-        let on_lint: &mut dyn FnMut(&LintError) = if ktlint_1_8 { &mut not_reported } else { on_lint_after_max_format_runs };
-        if has_lint_errors_that_can_be_autocorrected_after_format(&mut context, on_lint, after_pass)? || ktlint_1_8 {
+        let on_lint: &mut dyn FnMut(&LintError) = if ktlint_1_x { &mut not_reported } else { on_lint_after_max_format_runs };
+        if has_lint_errors_that_can_be_autocorrected_after_format(&mut context, on_lint, after_pass)? || ktlint_1_x {
             engine.warn(CODE_FORMATTER_LOGGER, || {
                 format!("{NOT_RESOLVED} {} in {max_format_runs_per_file} consecutive runs of format.", code.file_path_or_stdin())
             });
         }
     }
-    if let (Some(lint_errors), AutocorrectHandler::NoAutocorrectHandler(on_lint)) = (lint_errors_1_8, &mut autocorrect_handler) {
+    if let (Some(lint_errors), AutocorrectHandler::NoAutocorrectHandler(on_lint)) = (lint_errors_1_x, &mut autocorrect_handler) {
         distinct_by_position(lint_errors, |e| e).iter().for_each(|e| on_lint(e));
     }
     Ok(if mutated {
@@ -115,7 +115,7 @@ fn formatted_code(context: &RuleExecutionContext<'_>, line_separator: &str) -> S
 
 /// `RuleExecutionContext.format(autocorrectHandler, code)`: one run of all rules. Upstream returns the errors
 /// with whether each was autocorrected and only asks whether any was; that answer is returned.
-/// `deferred_lint_errors` (1.8 lint): collect the errors instead of calling the handler.
+/// `deferred_lint_errors` (1.x lint): collect the errors instead of calling the handler.
 fn format_run(
     context: &mut RuleExecutionContext<'_>,
     autocorrect_handler: &mut AutocorrectHandler<'_>,

@@ -1105,3 +1105,78 @@ fn no_declaration_spacing_edit_without_a_whitespace_sibling_in_15() {
         "val day = 15\n\n/** night */\nval wave = 2\n"
     );
 }
+
+#[test]
+fn expression_body_conversion_uses_one_space_in_1x_before_signature_reflow() {
+    // Signature reflow can mask the initial choice of whitespace after '='.
+    let short = "fun chips(): Int {\n    return 5\n}\n";
+    let split = "fun chips(): Int {\n    return add(\n        4,\n        5,\n    )\n}\n";
+    let ready = "fun chips(): Int = 5\n";
+    for reflow in ["disabled", "enabled"] {
+        let config =
+            format!("root = true\n[*.kt]\nktlint_standard_function-signature = {reflow}\n");
+        for flag in [V15, "--ktlint-version=1.8", "--ktlint-version=2.0"] {
+            let p = Project::new(
+                "expression-body",
+                &[
+                    (".editorconfig", &config),
+                    ("Short.kt", short),
+                    ("Split.kt", split),
+                    ("Ready.kt", ready),
+                ],
+            );
+            let args = [
+                flag,
+                "--log-level=none",
+                "--relative",
+                "--reporter=json",
+                "Short.kt",
+                "Split.kt",
+                "Ready.kt",
+            ];
+            let check = p.run(&args);
+            assert_eq!((check.exit_code, check.err.as_str()), (1, ""), "{flag}");
+            let rows: serde_json::Value = serde_json::from_str(&check.out).unwrap();
+            let modern = flag == "--ktlint-version=2.0";
+            let suffix = if modern {
+                " (can be auto-corrected)"
+            } else {
+                ""
+            };
+            let diagnostic = |file: &str| {
+                serde_json::json!({
+                    "file": file, "errors": [{
+                        "line": 1, "column": 18, "rule": "standard:function-expression-body",
+                        "message": format!("Function body should be replaced with body expression{suffix}")
+                    }]
+                })
+            };
+            assert_eq!(
+                rows,
+                serde_json::json!([diagnostic("Short.kt"), diagnostic("Split.kt")]),
+                "{flag}"
+            );
+            assert_eq!(p.read("Short.kt"), short);
+            assert_eq!(p.read("Split.kt"), split);
+            let expected_short = if modern && reflow == "disabled" {
+                "fun chips(): Int =\n    5\n"
+            } else {
+                ready
+            };
+            for _ in 0..2 {
+                p.run(&[&args[..], &["-F"]].concat())
+                    .assert_normal_exit_code()
+                    .assert_error_output_is_empty();
+                assert_eq!(p.read("Short.kt"), expected_short, "{flag} {reflow}");
+                assert_eq!(
+                    p.read("Split.kt"),
+                    "fun chips(): Int =\n    add(\n        4,\n        5,\n    )\n"
+                );
+                assert_eq!(p.read("Ready.kt"), ready);
+                p.run(&args)
+                    .assert_normal_exit_code()
+                    .assert_error_output_is_empty();
+            }
+        }
+    }
+}

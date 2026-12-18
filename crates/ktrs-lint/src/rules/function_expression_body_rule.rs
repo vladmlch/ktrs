@@ -99,7 +99,7 @@ fn visit_function_body(ast: &mut Ast, block: NodeId, version: KtlintVersion, emi
             // 2.0.0 retains the whitespace after the block's brace, so a multiline body stays on its own line
             let white_space = ast
                 .find_child_by_type(block, LBRACE)
-                .filter(|_| !version.is_1_8())
+                .filter(|_| !version.is_1_x())
                 .and_then(|it| ast.next_leaf(it))
                 .filter(|&it| ast.is_white_space(it))
                 .unwrap_or_else(|| ast.new_leaf(WHITE_SPACE, " "));

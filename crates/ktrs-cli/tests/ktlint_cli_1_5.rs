@@ -901,3 +901,53 @@ fn format_15_wrapping_rules_quote_parentheses_and_keep_neighbor_files() {
     );
     assert_eq!(p.read("A.kt.tmp"), "untouched");
 }
+
+#[test]
+fn parameter_list_parentheses_keep_version_specific_quotes_and_positions() {
+    let source = "fun read\n(\n    title: String,\n    count: Int) = count\n";
+    let fixed = "fun read(\n    title: String,\n    count: Int,\n) = count\n";
+    let p = Project::new("parameter-quotes", &[(".editorconfig", EC)]);
+    for (flag, quote, suffix) in [
+        (V15, '"', ""),
+        ("--ktlint-version=1.8", '"', ""),
+        ("--ktlint-version=2.0", '\'', " (can be auto-corrected)"),
+    ] {
+        p.write("A.kt", source);
+        let check = || {
+            p.run(&[
+                flag,
+                "--log-level=none",
+                "--relative",
+                "--reporter=json",
+                "A.kt",
+            ])
+        };
+        let run = check();
+        assert_eq!(run.exit_code, 1, "{run:?}");
+        run.assert_error_output_is_empty();
+        let data: serde_json::Value = serde_json::from_str(&run.out).unwrap();
+        let rule = "standard:parameter-list-wrapping";
+        let messages: Vec<_> = data[0]["errors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["rule"] == rule)
+            .collect();
+        assert_eq!(
+            messages,
+            [
+                &serde_json::json!({"line": 2, "column": 1, "rule": rule, "message":
+                    format!("Unnecessary newline before {quote}({quote}{suffix}")}),
+                &serde_json::json!({"line": 4, "column": 15, "rule": rule, "message":
+                    format!("Missing newline before {quote}){quote}{suffix}")}),
+            ],
+            "{flag}"
+        );
+        assert_eq!(p.read("A.kt"), source);
+        p.run(&[flag, "-F", "A.kt"]).assert_normal_exit_code();
+        assert_eq!(p.read("A.kt"), fixed);
+        check().assert_normal_exit_code();
+        p.run(&[flag, "-F", "A.kt"]).assert_normal_exit_code();
+        assert_eq!(p.read("A.kt"), fixed);
+    }
+}

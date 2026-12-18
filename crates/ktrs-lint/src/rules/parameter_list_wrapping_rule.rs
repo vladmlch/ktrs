@@ -280,7 +280,7 @@ fn is_preceded_by_comment(ast: &Ast, node: NodeId) -> bool {
 }
 
 fn error_message(ast: &Ast, node: NodeId, version: KtlintVersion) -> &'static str {
-    match (ast.element_type(node), version.is_1_8()) {
+    match (ast.element_type(node), version.is_1_x()) {
         (LPAR, true) => "Unnecessary newline before \"(\"",
         (LPAR, false) => "Unnecessary newline before '('",
         (VALUE_PARAMETER, _) => "Parameter should start on a newline",

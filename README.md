@@ -79,6 +79,24 @@ ktlint --relative "src/**/*.kt" "!src/**/generated/**"
 natively, and any other `-R` rule set runs through the real ktlint jar at JVM speed. Details and limits:
 [docs/compatibility.md](docs/compatibility.md).
 
+### Opt in to ktlint 1.5.0 on the command line
+
+This fork also supports native checks and in-place formatting with the standard ktlint 1.5.0 rules.
+Select the version explicitly on each invocation; the default stays at 2.0 and the existing
+`--ktlint-version=1.8` mode is unchanged. For example:
+
+```sh
+ktrs ktlint --ktlint-version=1.5.0 --relative A.kt
+ktrs ktlint --ktlint-version=1.5.0 --format A.kt
+ktlint --ktlint-version=1.5.0 A.kt
+```
+
+The first command reports violations without writing. The second edits the file, and the third
+checks it again with the standalone binary. Standard rules run without a JVM. This option is for
+the CLI, not Gradle or IDE integrations. It does not guarantee identical results for every input:
+known differences include filename diagnostics, some comment and statement wrapping, and
+formatting around context receivers. Review the diff before committing formatted files.
+
 ## Performance
 
 Each tool runs from the command line with the same flags and files. Times are the median wall time of 5
